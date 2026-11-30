@@ -601,14 +601,19 @@ public static class DependencyInjection
         }
 
         var loginMethods = configuration.GetSection(LoginMethodsOptions.SectionName).Get<LoginMethodsOptions>() ?? new LoginMethodsOptions();
+        var otpDelivery = configuration.GetSection(OtpDeliveryOptions.SectionName).Get<OtpDeliveryOptions>() ?? new OtpDeliveryOptions();
+        var useWidget = loginMethods.Otp && otpDelivery.Provider == OtpDeliveryProviders.Msg91Widget;
+        if (!useWidget)
+        {
+            services.AddSingleton<IOtpWidget, NoOtpWidget>();
+        }
+
         if (!loginMethods.Otp)
         {
             // OTP switched off: no SMS provider or secrets needed. Turn it back on once a DLT-registered sender exists.
             services.AddSingleton<IOtpSender, DisabledOtpSender>();
             return services;
         }
-
-        var otpDelivery = configuration.GetSection(OtpDeliveryOptions.SectionName).Get<OtpDeliveryOptions>() ?? new OtpDeliveryOptions();
 
         switch (otpDelivery.Provider)
         {
@@ -621,6 +626,27 @@ public static class DependencyInjection
                 throw new InvalidOperationException(
                     $"{OtpDeliveryOptions.SectionName}:Provider '{OtpDeliveryProviders.Log}' writes OTP codes to the log and is allowed only in " +
                     $"Development (current environment: '{environment.EnvironmentName}'). Configure a real SMS/WhatsApp provider.");
+
+            case OtpDeliveryProviders.Msg91Widget:
+                var widget = configuration.GetSection(Msg91Options.SectionName).Get<Msg91Options>() ?? new Msg91Options();
+                if (!environment.IsDevelopment()
+                    && (string.IsNullOrWhiteSpace(widget.AuthKey) || string.IsNullOrWhiteSpace(widget.WidgetId)
+                        || string.IsNullOrWhiteSpace(widget.WidgetTokenAuth)))
+                {
+                    throw new InvalidOperationException(
+                        $"{Msg91Options.SectionName}: AuthKey, WidgetId and WidgetTokenAuth are required for the OTP widget.");
+                }
+
+                services.Configure<Msg91Options>(configuration.GetSection(Msg91Options.SectionName));
+                services.AddHttpClient(Msg91OtpSender.HttpClientName, c =>
+                {
+                    c.BaseAddress = new Uri("https://control.msg91.com");
+                    c.Timeout = TimeSpan.FromSeconds(15);
+                });
+                services.AddSingleton<IOtpWidget, Msg91OtpWidget>();
+                // The widget sends the codes; the server sends none.
+                services.AddSingleton<IOtpSender, DisabledOtpSender>();
+                break;
 
             case OtpDeliveryProviders.Msg91:
                 var msg91 = configuration.GetSection(Msg91Options.SectionName).Get<Msg91Options>() ?? new Msg91Options();

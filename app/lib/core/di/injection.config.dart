@@ -35,7 +35,7 @@ import 'package:mol_bhav/core/session/token_refresher.dart' as _i444;
 import 'package:mol_bhav/core/session/token_renewal.dart' as _i550;
 import 'package:mol_bhav/core/settings/home_weather_animation_cubit.dart'
     as _i286;
-import 'package:mol_bhav/core/storage/saved_credentials_store.dart' as _i1065;
+import 'package:mol_bhav/core/storage/saved_credentials_store.dart' as _i1066;
 import 'package:mol_bhav/core/storage/token_storage.dart' as _i411;
 import 'package:mol_bhav/core/utils/countdown.dart' as _i1044;
 import 'package:mol_bhav/features/account/data/account_data.dart' as _i968;
@@ -123,7 +123,7 @@ import 'package:mol_bhav/features/admin/presentation/admin_products_cubit.dart'
 import 'package:mol_bhav/features/admin/presentation/admin_states_cubit.dart'
     as _i538;
 import 'package:mol_bhav/features/admin/presentation/admin_subscriptions_cubit.dart'
-    as _i971;
+    as _i970;
 import 'package:mol_bhav/features/admin/presentation/admin_suppliers_cubit.dart'
     as _i105;
 import 'package:mol_bhav/features/admin/presentation/admin_ticket_thread_cubit.dart'
@@ -137,7 +137,7 @@ import 'package:mol_bhav/features/admin/presentation/admin_user_detail_cubit.dar
 import 'package:mol_bhav/features/admin/presentation/admin_users_cubit.dart'
     as _i90;
 import 'package:mol_bhav/features/admin/presentation/admin_version_cubit.dart'
-    as _i697;
+    as _i696;
 import 'package:mol_bhav/features/admin/presentation/pull_history_cubit.dart'
     as _i582;
 import 'package:mol_bhav/features/admin/presentation/pull_job_cubit.dart'
@@ -166,18 +166,20 @@ import 'package:mol_bhav/features/app_version/presentation/app_version_cubit.dar
     as _i990;
 import 'package:mol_bhav/features/auth/data/datasources/auth_remote_data_source.dart'
     as _i875;
+import 'package:mol_bhav/features/auth/data/msg91_otp_widget.dart' as _i900;
 import 'package:mol_bhav/features/auth/data/password_reset_data.dart' as _i757;
 import 'package:mol_bhav/features/auth/data/repositories/auth_repository_impl.dart'
     as _i155;
 import 'package:mol_bhav/features/auth/domain/entities/otp_challenge.dart'
     as _i769;
+import 'package:mol_bhav/features/auth/domain/otp_widget.dart' as _i1065;
 import 'package:mol_bhav/features/auth/domain/password_reset.dart' as _i955;
 import 'package:mol_bhav/features/auth/domain/repositories/auth_repository.dart'
-    as _i696;
+    as _i697;
 import 'package:mol_bhav/features/auth/domain/usecases/password_auth.dart'
     as _i1050;
 import 'package:mol_bhav/features/auth/domain/usecases/request_otp.dart'
-    as _i970;
+    as _i971;
 import 'package:mol_bhav/features/auth/domain/usecases/verify_otp.dart'
     as _i446;
 import 'package:mol_bhav/features/auth/presentation/cubit/forgot_password_cubit.dart'
@@ -300,9 +302,12 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.secureStorage,
     );
     gh.lazySingleton<_i923.RazorpayService>(() => _i923.RazorpayService());
+    gh.lazySingleton<_i1065.OtpWidgetGateway>(
+      () => _i900.Msg91OtpWidgetGateway(),
+    );
     gh.lazySingleton<_i444.TokenRefresher>(() => _i444.DioTokenRefresher());
-    gh.lazySingleton<_i1065.SavedCredentialsStore>(
-      () => _i1065.SavedCredentialsStore(gh<_i558.FlutterSecureStorage>()),
+    gh.lazySingleton<_i1066.SavedCredentialsStore>(
+      () => _i1066.SavedCredentialsStore(gh<_i558.FlutterSecureStorage>()),
     );
     gh.lazySingleton<_i411.TokenStorage>(
       () => _i411.TokenStorage(gh<_i558.FlutterSecureStorage>()),
@@ -477,12 +482,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i249.PromotionsRepository>(
       () => _i292.PromotionsRepositoryImpl(gh<_i361.Dio>()),
-    );
-    gh.lazySingleton<_i696.AuthRepository>(
-      () => _i155.AuthRepositoryImpl(
-        gh<_i875.AuthRemoteDataSource>(),
-        gh<_i115.SessionManager>(),
-      ),
     );
     gh.lazySingleton<_i919.AdminIngestionRepository>(
       () => _i688.AdminIngestionRepositoryImpl(gh<_i361.Dio>()),
@@ -687,8 +686,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i297.CompleteUnlockWithoutAds>(
       () => _i297.CompleteUnlockWithoutAds(gh<_i297.MonetizationRepository>()),
     );
-    gh.factory<_i697.AdminVersionCubit>(
-      () => _i697.AdminVersionCubit(
+    gh.factory<_i696.AdminVersionCubit>(
+      () => _i696.AdminVersionCubit(
         gh<_i540.AppVersionRepository>(),
         gh<_i990.AppVersionCubit>(),
       ),
@@ -703,24 +702,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i756.ResponseCache>(),
       ),
     );
-    gh.factory<_i1050.GetLoginMethods>(
-      () => _i1050.GetLoginMethods(gh<_i696.AuthRepository>()),
-    );
-    gh.factory<_i1050.LoginWithPassword>(
-      () => _i1050.LoginWithPassword(gh<_i696.AuthRepository>()),
-    );
-    gh.factory<_i1050.RegisterWithPassword>(
-      () => _i1050.RegisterWithPassword(gh<_i696.AuthRepository>()),
-    );
-    gh.factory<_i1050.LoginWithGoogle>(
-      () => _i1050.LoginWithGoogle(gh<_i696.AuthRepository>()),
-    );
-    gh.factory<_i970.RequestOtp>(
-      () => _i970.RequestOtp(gh<_i696.AuthRepository>()),
-    );
-    gh.factory<_i446.VerifyOtp>(
-      () => _i446.VerifyOtp(gh<_i696.AuthRepository>()),
-    );
     gh.factory<_i804.MandiPricesCubit>(
       () => _i804.MandiPricesCubit(gh<_i995.GetMandiPrices>()),
     );
@@ -730,18 +711,17 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i756.ResponseCache>(),
       ),
     );
+    gh.lazySingleton<_i697.AuthRepository>(
+      () => _i155.AuthRepositoryImpl(
+        gh<_i875.AuthRemoteDataSource>(),
+        gh<_i115.SessionManager>(),
+        gh<_i1065.OtpWidgetGateway>(),
+      ),
+    );
     gh.factory<_i313.AdminMarketsCubit>(
       () => _i313.AdminMarketsCubit(
         gh<_i919.AdminIngestionRepository>(),
         gh<_i530.AdminMarketsRepository>(),
-      ),
-    );
-    gh.factoryParam<_i245.OtpCubit, _i769.OtpChallenge, dynamic>(
-      (challenge, _) => _i245.OtpCubit(
-        challenge,
-        gh<_i446.VerifyOtp>(),
-        gh<_i970.RequestOtp>(),
-        gh<_i1044.Countdown>(),
       ),
     );
     gh.factory<_i628.CouponCubit>(
@@ -762,8 +742,8 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i919.AdminIngestionRepository>(),
       ),
     );
-    gh.factory<_i971.AdminSubscriptionsCubit>(
-      () => _i971.AdminSubscriptionsCubit(
+    gh.factory<_i970.AdminSubscriptionsCubit>(
+      () => _i970.AdminSubscriptionsCubit(
         gh<_i570.AdminSubscriptionsRepository>(),
       ),
     );
@@ -931,9 +911,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i737.ProfileCubit>(),
       ),
     );
-    gh.factory<_i597.LoginCubit>(
-      () => _i597.LoginCubit(gh<_i970.RequestOtp>()),
-    );
     gh.factory<_i806.GetCommodities>(
       () => _i806.GetCommodities(gh<_i806.MarketsRepository>()),
     );
@@ -949,8 +926,34 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i333.BuyingOpportunityCubit>(
       () => _i333.BuyingOpportunityCubit(gh<_i806.GetBuyingOpportunity>()),
     );
+    gh.factory<_i1050.GetLoginMethods>(
+      () => _i1050.GetLoginMethods(gh<_i697.AuthRepository>()),
+    );
+    gh.factory<_i1050.LoginWithPassword>(
+      () => _i1050.LoginWithPassword(gh<_i697.AuthRepository>()),
+    );
+    gh.factory<_i1050.RegisterWithPassword>(
+      () => _i1050.RegisterWithPassword(gh<_i697.AuthRepository>()),
+    );
+    gh.factory<_i1050.LoginWithGoogle>(
+      () => _i1050.LoginWithGoogle(gh<_i697.AuthRepository>()),
+    );
+    gh.factory<_i971.RequestOtp>(
+      () => _i971.RequestOtp(gh<_i697.AuthRepository>()),
+    );
+    gh.factory<_i446.VerifyOtp>(
+      () => _i446.VerifyOtp(gh<_i697.AuthRepository>()),
+    );
     gh.factory<_i760.RaiseTicketCubit>(
       () => _i760.RaiseTicketCubit(gh<_i339.CreateSupportTicket>()),
+    );
+    gh.factoryParam<_i245.OtpCubit, _i769.OtpChallenge, dynamic>(
+      (challenge, _) => _i245.OtpCubit(
+        challenge,
+        gh<_i446.VerifyOtp>(),
+        gh<_i971.RequestOtp>(),
+        gh<_i1044.Countdown>(),
+      ),
     );
     gh.factory<_i61.SubscriptionCubit>(
       () => _i61.SubscriptionCubit(
@@ -1027,6 +1030,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i243.LocaleCubit>(),
         gh<_i894.HomePrefetcher>(),
       ),
+    );
+    gh.factory<_i597.LoginCubit>(
+      () => _i597.LoginCubit(gh<_i971.RequestOtp>()),
     );
     return this;
   }

@@ -189,12 +189,22 @@ async Task<Counts> Store(DateOnly day, List<Row> rows)
     var pending = new List<(Guid Product, Guid? Variant, Guid Unit, Guid Mandi, decimal? Min, decimal? Max, decimal Modal)>();
     var unknownVariety = new List<(Row Row, Guid Product, Guid Unit, decimal Factor, Guid Mandi)>();
 
+    // As in the API: a price more than ten times off the day's middle price of its commodity is a typing mistake.
+    var middles = rows.GroupBy(r => r.Commodity)
+        .Select(g => (g.Key, Prices: g.Select(r => Number(r.Modal)).Where(p => p > 0).Select(p => p!.Value).Order().ToList()))
+        .Where(g => g.Prices.Count >= 5)
+        .ToDictionary(g => g.Key, g => g.Prices[g.Prices.Count / 2]);
+    static bool Plausible(decimal price, decimal reference) => price >= reference / 10 && price <= reference * 10;
+
     void Add(Row row, Guid product, Guid? variant, Guid unit, decimal factor, Guid mandi, bool fallback)
     {
         var modal = Number(row.Modal);
         var min = Positive(Number(row.Min));
         var max = Positive(Number(row.Max));
         if (modal is not > 0 || decimal.Round(modal.Value, 2) != modal.Value || min > modal || max < modal) { invalid++; return; }
+        if (middles.TryGetValue(row.Commodity, out var middle) && !Plausible(modal.Value, middle)) { invalid++; return; }
+        if (min is { } low && !Plausible(low, modal.Value)) min = null;
+        if (max is { } high && !Plausible(high, modal.Value)) max = null;
         var identity = (product, variant, unit, mandi);
         if (!seen.Add(identity)) { if (!fallback) duplicate++; return; }
         if (stored.Contains(identity)) { existing++; return; }

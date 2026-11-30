@@ -11,6 +11,7 @@ import 'package:mol_bhav/features/auth/domain/entities/auth_session.dart';
 import 'package:mol_bhav/features/auth/domain/entities/login_methods.dart';
 import 'package:mol_bhav/features/auth/domain/entities/mobile_number.dart';
 import 'package:mol_bhav/features/auth/domain/entities/otp_challenge.dart';
+import 'package:mol_bhav/features/auth/domain/otp_widget.dart';
 
 class _MockRemote extends Mock implements AuthRemoteDataSource {}
 
@@ -25,6 +26,8 @@ DioException _badResponse(int status) {
   );
 }
 
+class _MockWidget extends Mock implements OtpWidgetGateway {}
+
 void main() {
   late _MockRemote remote;
   late _MockSession tokens;
@@ -34,7 +37,7 @@ void main() {
   setUp(() {
     remote = _MockRemote();
     tokens = _MockSession();
-    repository = AuthRepositoryImpl(remote, tokens);
+    repository = AuthRepositoryImpl(remote, tokens, _MockWidget());
   });
 
   test('requestOtp sends E.164 and returns the challenge', () async {

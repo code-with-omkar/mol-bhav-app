@@ -73,7 +73,7 @@ internal sealed class IngestionRecordWriter(
 
         // A big batch (a national feed has ~12,000 rows) would otherwise ask the database about every row: remember
         // each product and location once, and fetch the day's live records in one go.
-        var lookups = new Lookups();
+        var lookups = new Lookups { MiddlePrices = FeedPriceCheck.MiddlePrices(rows) };
         if (rows.Count >= PreloadThreshold)
         {
             var days = rows.Select(r => r.RecordDate).Distinct().ToList();
@@ -146,6 +146,9 @@ internal sealed class IngestionRecordWriter(
 
         /// <summary>Price multiplier from a source's quoted unit to a product unit; null when they cannot be converted.</summary>
         public Dictionary<(string Quoted, Guid Unit), decimal?> UnitFactors { get; } = [];
+
+        /// <summary>The batch's middle price of each product, to catch typing mistakes.</summary>
+        public required IReadOnlyDictionary<(string Product, string? Unit), decimal> MiddlePrices { get; init; }
 
         /// <summary>The source's live records for the batch's days, or null for a small batch (looked up per row).</summary>
         public Dictionary<RecordKey, PriceRecord>? Existing { get; set; }
@@ -283,6 +286,22 @@ internal sealed class IngestionRecordWriter(
             }
 
             supplierId = supplier.Id;
+        }
+
+        if (lookups.MiddlePrices.TryGetValue((raw.ProductCode, raw.QuotedUnitCode), out var middle))
+        {
+            if (!FeedPriceCheck.IsPlausible(raw.ModalPrice, middle))
+            {
+                return Error.Validation(
+                    "Ingestion.ImplausiblePrice",
+                    $"Price {raw.ModalPrice} for '{raw.ProductCode}' is more than ten times off the day's middle price {middle}; it was not stored.");
+            }
+
+            raw = raw with
+            {
+                MinPrice = raw.MinPrice is { } low && FeedPriceCheck.IsPlausible(low, raw.ModalPrice) ? low : null,
+                MaxPrice = raw.MaxPrice is { } high && FeedPriceCheck.IsPlausible(high, raw.ModalPrice) ? high : null,
+            };
         }
 
         // Ingestion always records at the product's default unit; a source quoting another unit is converted first.

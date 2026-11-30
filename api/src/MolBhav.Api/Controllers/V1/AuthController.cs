@@ -21,6 +21,8 @@ using MolBhav.Application.Features.Identity.RequestPasswordReset;
 using MolBhav.Application.Features.Identity.ResetPassword;
 using MolBhav.Application.Features.Identity.UnlinkGoogle;
 using MolBhav.Application.Features.Identity.VerifyOtp;
+using MolBhav.Application.Features.Identity.VerifyOtpWidget;
+using MolBhav.Domain.Common.Results;
 using MolBhav.Domain.Identity;
 
 namespace MolBhav.Api.Controllers.V1;
@@ -43,7 +45,8 @@ public sealed class AuthController(ISender sender, TimeProvider timeProvider) : 
         var result = await Sender.Send(new GetLoginMethodsQuery(), cancellationToken);
 
         return result.IsSuccess
-            ? Ok(ApiResponse.Ok(new LoginMethodsDto(result.Value.Otp, result.Value.Password, result.Value.Google, result.Value.GoogleClientId, result.Value.PasswordReset)))
+            ? Ok(ApiResponse.Ok(new LoginMethodsDto(result.Value.Otp, result.Value.Password, result.Value.Google, result.Value.GoogleClientId, result.Value.PasswordReset,
+                result.Value.OtpWidgetId, result.Value.OtpWidgetToken)))
             : ToProblem(result.Error);
     }
 
@@ -251,6 +254,27 @@ public sealed class AuthController(ISender sender, TimeProvider timeProvider) : 
             new VerifyOtpCommand(request.PhoneNumber ?? string.Empty, request.Code ?? string.Empty),
             cancellationToken);
 
+        return ToOtpLoginResult(result);
+    }
+
+    /// <summary>OTP login through the provider's widget: the server confirms the widget's token and signs the number in.</summary>
+    /// <response code="200">Logged in (or registered).</response>
+    /// <response code="400">The token could not be confirmed for this number (<c>Otp.Incorrect</c>).</response>
+    /// <response code="403">OTP login is off (<c>Auth.MethodDisabled</c>) or the account is suspended.</response>
+    [HttpPost("otp/widget")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.OtpVerify)]
+    [Consumes(MediaTypeNames.Application.Json)]
+    [ProducesResponseType<ApiResponse<LoginResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, MediaTypeNames.Application.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, MediaTypeNames.Application.ProblemJson)]
+    public async Task<IActionResult> VerifyOtpWidget([FromBody] VerifyOtpWidgetRequest request, CancellationToken cancellationToken) =>
+        ToOtpLoginResult(await Sender.Send(
+            new VerifyOtpWidgetCommand(request.PhoneNumber ?? string.Empty, request.AccessToken ?? string.Empty),
+            cancellationToken));
+
+    private IActionResult ToOtpLoginResult(Result<VerifyOtpResponse> result)
+    {
         if (result.IsFailure)
         {
             return ToProblem(result.Error);

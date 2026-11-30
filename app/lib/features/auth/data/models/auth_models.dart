@@ -49,6 +49,8 @@ class LoginMethodsResponse {
     this.google = false,
     this.googleClientId,
     this.passwordReset = false,
+    this.otpWidgetId,
+    this.otpWidgetToken,
   });
 
   factory LoginMethodsResponse.fromJson(Map<String, dynamic> json) {
@@ -58,6 +60,8 @@ class LoginMethodsResponse {
       google: json['google'] as bool? ?? false,
       googleClientId: json['googleClientId'] as String?,
       passwordReset: json['passwordReset'] as bool? ?? false,
+      otpWidgetId: json['otpWidgetId'] as String?,
+      otpWidgetToken: json['otpWidgetToken'] as String?,
     );
   }
 
@@ -66,4 +70,8 @@ class LoginMethodsResponse {
   final bool google;
   final String? googleClientId;
   final bool passwordReset;
+
+  /// Set when login codes go through the provider's widget.
+  final String? otpWidgetId;
+  final String? otpWidgetToken;
 }

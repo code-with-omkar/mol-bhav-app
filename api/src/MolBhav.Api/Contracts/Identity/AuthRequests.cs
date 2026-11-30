@@ -10,6 +10,11 @@ public sealed record RequestOtpRequest(string? PhoneNumber);
 /// <param name="Code">6-digit code.</param>
 public sealed record VerifyOtpRequest(string? PhoneNumber, string? Code);
 
+/// <summary>OTP login through the provider's widget.</summary>
+/// <param name="PhoneNumber">The number the code was sent to.</param>
+/// <param name="AccessToken">The token the widget returned after the code was accepted.</param>
+public sealed record VerifyOtpWidgetRequest(string? PhoneNumber, string? AccessToken);
+
 /// <param name="PhoneNumber">10-digit Indian mobile; +91/0 prefixes, spaces and dashes are accepted.</param>
 /// <param name="Password">The account password (login) or the new password (register: 8–128 chars, a letter and a digit).</param>
 public sealed record PasswordCredentialsRequest(string? PhoneNumber, string? Password);

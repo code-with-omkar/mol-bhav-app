@@ -43,6 +43,12 @@ abstract interface class AuthRemoteDataSource {
   /// `POST /auth/otp/verify` with `{ "phoneNumber": "…", "code": "123456" }`.
   /// Responds 400 or 422 when the code is wrong or expired.
   Future<OtpVerifyResponse> verifyOtp(String phoneNumber, String code);
+
+  /// `POST /auth/otp/widget` with the token the provider's widget returned.
+  Future<OtpVerifyResponse> verifyOtpWidget(
+    String phoneNumber,
+    String accessToken,
+  );
 }
 
 @LazySingleton(as: AuthRemoteDataSource)
@@ -122,6 +128,19 @@ class DioAuthRemoteDataSource implements AuthRemoteDataSource {
       options: _noSession,
     );
     return OtpRequestResponse.fromJson(response.data!);
+  }
+
+  @override
+  Future<OtpVerifyResponse> verifyOtpWidget(
+    String phoneNumber,
+    String accessToken,
+  ) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/auth/otp/widget',
+      data: {'phoneNumber': phoneNumber, 'accessToken': accessToken},
+      options: _noSession,
+    );
+    return OtpVerifyResponse.fromJson(response.data!);
   }
 
   @override
