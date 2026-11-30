@@ -86,7 +86,7 @@ internal sealed partial class WhatsAppCloudSender(
 
     private static object Parameter(string text) => new { type = "text", text = Clean(text) };
 
-    private static string Clean(string text)
+    internal static string Clean(string text)
     {
         var flat = WhitespaceRun().Replace(text.Replace('\n', ' ').Replace('\r', ' ').Replace('\t', ' '), " ").Trim();
         return flat.Length <= ParameterMaxLength ? flat : flat[..ParameterMaxLength];

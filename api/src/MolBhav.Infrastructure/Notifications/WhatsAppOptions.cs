@@ -1,10 +1,20 @@
 namespace MolBhav.Infrastructure.Notifications;
 
+public static class WhatsAppProviders
+{
+    public const string Meta = "Meta";
+    public const string Msg91 = "Msg91";
+}
+
 /// <summary>Bound from the <c>Push:WhatsApp</c> section. The access token must come from user-secrets (dev) or an
 /// environment variable / Key Vault (prod) — never from appsettings.json.</summary>
 public sealed class WhatsAppOptions
 {
     public const string SectionName = "Push:WhatsApp";
+
+    /// <summary>Who delivers alert messages: <c>Meta</c> (default, the settings below) or <c>Msg91</c>
+    /// (<see cref="Msg91WhatsAppOptions"/>).</summary>
+    public string Provider { get; init; } = WhatsAppProviders.Meta;
 
     /// <summary>Meta access token (temporary for testing, System User permanent token in production).</summary>
     public string AccessToken { get; init; } = string.Empty;

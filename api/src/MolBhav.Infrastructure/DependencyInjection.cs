@@ -204,13 +204,28 @@ public static class DependencyInjection
         var wa = configuration.GetSection(WhatsAppOptions.SectionName).Get<WhatsAppOptions>() ?? new WhatsAppOptions();
 
         var hasFcm = !string.IsNullOrWhiteSpace(fcm.ServiceAccountJson);
-        var hasWhatsApp = wa.IsConfigured;
+        var useMsg91 = string.Equals(wa.Provider, WhatsAppProviders.Msg91, StringComparison.OrdinalIgnoreCase);
+        if (!useMsg91 && !string.Equals(wa.Provider, WhatsAppProviders.Meta, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException(
+                $"{WhatsAppOptions.SectionName}:Provider must be '{WhatsAppProviders.Meta}' or '{WhatsAppProviders.Msg91}'.");
+        }
+
+        var msg91 = configuration.GetSection(Msg91WhatsAppOptions.SectionName).Get<Msg91WhatsAppOptions>() ?? new Msg91WhatsAppOptions();
+        if (string.IsNullOrWhiteSpace(msg91.AuthKey))
+        {
+            // One MSG91 account serves SMS and WhatsApp.
+            msg91.AuthKey = configuration[$"{Msg91Options.SectionName}:AuthKey"] ?? string.Empty;
+        }
+
+        var hasWhatsApp = useMsg91 ? msg91.IsConfigured : wa.IsConfigured;
 
         if (!environment.IsDevelopment() && (!hasFcm || !hasWhatsApp))
         {
             throw new InvalidOperationException(
                 "Push notification credentials are required in non-Development environments. " +
-                $"Supply '{FcmCredentialOptions.SectionName}:ServiceAccountJson' and '{WhatsAppOptions.SectionName}:AccessToken' / 'PhoneNumberId' " +
+                $"Supply '{FcmCredentialOptions.SectionName}:ServiceAccountJson' and the '{WhatsAppOptions.SectionName}' provider's settings " +
+                $"(Meta: 'AccessToken' / 'PhoneNumberId'; Msg91: '{Msg91WhatsAppOptions.SectionName}:IntegratedNumber' and an auth key) " +
                 "via user-secrets or environment variables.");
         }
 
@@ -237,7 +252,16 @@ public static class DependencyInjection
                 NotificationChannel.Push, (sp, _) => sp.GetRequiredService<LoggingNotificationSender>());
         }
 
-        if (hasWhatsApp)
+        if (hasWhatsApp && useMsg91)
+        {
+            services.AddSingleton(Options.Create(msg91));
+            services.AddHttpClient(Msg91WhatsAppSender.HttpClientName, client =>
+                client.BaseAddress = new Uri("https://api.msg91.com/"));
+            services.AddScoped<Msg91WhatsAppSender>();
+            services.AddKeyedScoped<INotificationSender>(
+                NotificationChannel.WhatsApp, (sp, _) => sp.GetRequiredService<Msg91WhatsAppSender>());
+        }
+        else if (hasWhatsApp)
         {
             services.Configure<WhatsAppOptions>(configuration.GetSection(WhatsAppOptions.SectionName));
             services.AddHttpClient(WhatsAppCloudSender.HttpClientName, (sp, client) =>
