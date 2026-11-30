@@ -307,19 +307,19 @@ public static class DependencyInjection
         services.AddScoped<ICouponRepository, CouponRepository>();
         services.AddScoped<IBillingReadService, BillingReadService>();
 
-        // Exactly one gateway. The stub (orders always succeed, signatures always verify) is Development-only; a real
-        // configuration must carry all three secrets or startup fails.
+        // Exactly one gateway. The stub (orders always succeed, signatures always verify) is Development-only. Without
+        // keys elsewhere, payments are simply unavailable; with a key id, all three secrets must be there.
         var razorpaySection = configuration.GetSection(RazorpayOptions.Section);
         if (string.IsNullOrWhiteSpace(razorpaySection[nameof(RazorpayOptions.KeyId)]))
         {
-            if (!environment.IsDevelopment())
+            if (environment.IsDevelopment())
             {
-                throw new InvalidOperationException(
-                    $"'{RazorpayOptions.Section}:KeyId' is required outside Development. " +
-                    "Set it via user-secrets or environment variables — never in appsettings.");
+                services.AddSingleton<IPaymentGateway, StubPaymentGateway>();
             }
-
-            services.AddSingleton<IPaymentGateway, StubPaymentGateway>();
+            else
+            {
+                services.AddSingleton<IPaymentGateway, UnavailablePaymentGateway>();
+            }
         }
         else
         {
@@ -545,14 +545,15 @@ public static class DependencyInjection
         services.AddScoped<ISupportTicketRepository, SupportTicketRepository>();
         services.AddScoped<ISupportReadService, SupportReadService>();
 
-        // Fail closed at startup: an unusable contact card is a broken help screen, not a runtime surprise.
+        // Fail closed at startup: an unusable contact card is a broken help screen, not a runtime surprise. Only the
+        // email is required; a phone or WhatsApp number left empty is simply not offered.
         services.AddOptions<SupportOptions>()
             .Bind(configuration.GetSection(SupportOptions.SectionName))
             .Validate(
-                o => SupportOptions.IsWhatsAppNumberValid(o.WhatsAppNumber),
+                o => string.IsNullOrWhiteSpace(o.WhatsAppNumber) || SupportOptions.IsWhatsAppNumberValid(o.WhatsAppNumber),
                 $"{SupportOptions.SectionName}:WhatsAppNumber must be an E.164 number of 8-15 digits, optionally written with '+', spaces or dashes.")
             .Validate(
-                o => SupportOptions.IsPhoneValid(o.Phone),
+                o => string.IsNullOrWhiteSpace(o.Phone) || SupportOptions.IsPhoneValid(o.Phone),
                 $"{SupportOptions.SectionName}:Phone must be a dialable number of 8-15 digits.")
             .Validate(
                 o => SupportOptions.IsEmailValid(o.Email),
@@ -570,6 +571,7 @@ public static class DependencyInjection
         IHostEnvironment environment)
     {
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IAccountEraser, AccountEraser>();
         services.AddScoped<IOtpChallengeRepository, OtpChallengeRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<IUserProfileReadService, UserProfileReadService>();

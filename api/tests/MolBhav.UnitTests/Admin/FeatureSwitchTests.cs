@@ -56,5 +56,6 @@ public sealed class FeatureSwitchTests
         Assert.False(list.Single(f => f.Feature == AppFeature.Reports).IsEnabled);
         Assert.True(list.Single(f => f.Feature == AppFeature.Ads).IsEnabled);
         Assert.True(list.Single(f => f.Feature == AppFeature.CostEstimator).IsEnabled);
+        Assert.False(list.Single(f => f.Feature == AppFeature.Subscriptions).IsEnabled);
     }
 }

@@ -9,6 +9,8 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/mb_dimens.dart';
 import '../../../shared/widgets/mb_button.dart';
+import '../../app_features/domain/app_features.dart';
+import '../../app_features/presentation/feature_switches_cubit.dart';
 import 'unlock_cubit.dart';
 
 enum _SheetResult { unlocked, goPro }
@@ -20,6 +22,8 @@ Future<bool> showUnlockSheet(
   BuildContext context,
   LimitedFeature feature,
 ) async {
+  // Read here: the sheet is built above the app's providers.
+  final offerPro = context.featureOn(AppFeature.subscriptions);
   final result = await showModalBottomSheet<_SheetResult>(
     context: context,
     showDragHandle: true,
@@ -27,7 +31,7 @@ Future<bool> showUnlockSheet(
     // Closing mid-flow is safe: nothing is granted until the server says so.
     builder: (_) => BlocProvider(
       create: (_) => getIt<UnlockCubit>()..load(feature),
-      child: const _UnlockSheet(),
+      child: _UnlockSheet(offerPro: offerPro),
     ),
   );
   if (result == _SheetResult.goPro && context.mounted) {
@@ -37,7 +41,10 @@ Future<bool> showUnlockSheet(
 }
 
 class _UnlockSheet extends StatelessWidget {
-  const _UnlockSheet();
+  const _UnlockSheet({required this.offerPro});
+
+  /// False while paid plans are not on sale: only ads can unlock.
+  final bool offerPro;
 
   @override
   Widget build(BuildContext context) {
@@ -102,15 +109,16 @@ class _UnlockSheet extends StatelessWidget {
                     ),
                     const SizedBox(height: MbSpacing.s3),
                   ],
-                  MbButton(
-                    label: l10n.goProNoAds,
-                    variant: state.canWatchAds
-                        ? MbButtonVariant.secondary
-                        : MbButtonVariant.primary,
-                    block: true,
-                    onPressed: () =>
-                        Navigator.of(context).pop(_SheetResult.goPro),
-                  ),
+                  if (offerPro)
+                    MbButton(
+                      label: l10n.goProNoAds,
+                      variant: state.canWatchAds
+                          ? MbButtonVariant.secondary
+                          : MbButtonVariant.primary,
+                      block: true,
+                      onPressed: () =>
+                          Navigator.of(context).pop(_SheetResult.goPro),
+                    ),
                 ],
               ],
             ),
@@ -135,7 +143,9 @@ class _UnlockSheet extends StatelessWidget {
     if (entitlements != null && !entitlements.canUnlockWithAds(state.feature)) {
       return l10n.unlockLimitUsed;
     }
-    if (!state.canWatchAds) return l10n.unlockProOnly;
+    if (!state.canWatchAds) {
+      return offerPro ? l10n.unlockProOnly : l10n.unlockLimitUsed;
+    }
     final slots = entitlements?.slotsPerUnlock(state.feature) ?? 1;
     return switch (state.feature) {
       LimitedFeature.watchlist => l10n.unlockWatchlistBody(slots),

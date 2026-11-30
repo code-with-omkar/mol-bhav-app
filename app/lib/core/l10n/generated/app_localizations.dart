@@ -1576,6 +1576,60 @@ abstract class AppLocalizations {
   /// **'Shown only once. Share it with the user in person or by phone.'**
   String get adminUserResetPasswordShownOnce;
 
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently remove your account and data'**
+  String get deleteAccountSubtitle;
+
+  /// No description provided for @deleteAccountWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your account, profile, watchlist, alerts, reports and support messages. It cannot be undone.'**
+  String get deleteAccountWarning;
+
+  /// No description provided for @deleteAccountConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountConfirmTitle;
+
+  /// No description provided for @deleteAccountConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data will be removed for good. This cannot be undone.'**
+  String get deleteAccountConfirmBody;
+
+  /// No description provided for @deleteAccountAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account'**
+  String get deleteAccountAction;
+
+  /// No description provided for @deleteAccountDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been deleted.'**
+  String get deleteAccountDone;
+
+  /// No description provided for @adminFeatureSubscriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid plans'**
+  String get adminFeatureSubscriptions;
+
+  /// No description provided for @adminFeatureSubscriptionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription and plan screens, and checkout'**
+  String get adminFeatureSubscriptionsHint;
+
   /// No description provided for @changePasswordTitle.
   ///
   /// In en, this message translates to:

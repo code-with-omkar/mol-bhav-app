@@ -124,6 +124,10 @@ abstract interface class AccountRepository {
     required String newPassword,
   });
 
+  /// Permanently deletes the account. [password] is required when the account
+  /// has one.
+  Future<Result<void>> deleteAccount({String? password});
+
   /// Clears the stored session.
   Future<void> signOut();
 }

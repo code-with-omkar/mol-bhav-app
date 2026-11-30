@@ -19,6 +19,8 @@ abstract interface class AccountRemoteDataSource {
   Future<void> updateNotifications(Map<String, dynamic> body);
 
   Future<void> changePassword(Map<String, dynamic> body);
+
+  Future<void> deleteAccount(Map<String, dynamic> body);
 }
 
 @LazySingleton(as: AccountRemoteDataSource)
@@ -40,6 +42,10 @@ class DioAccountRemoteDataSource implements AccountRemoteDataSource {
   @override
   Future<void> changePassword(Map<String, dynamic> body) =>
       _dio.post<void>('/auth/password/change', data: body);
+
+  @override
+  Future<void> deleteAccount(Map<String, dynamic> body) =>
+      _dio.post<void>('/auth/account/delete', data: body);
 }
 
 @LazySingleton(as: AccountRepository)
@@ -112,6 +118,10 @@ class AccountRepositoryImpl implements AccountRepository {
       'newPassword': newPassword,
     }),
   );
+
+  @override
+  Future<Result<void>> deleteAccount({String? password}) =>
+      runApiCall(() => _remote.deleteAccount({'password': ?password}));
 
   @override
   Future<void> signOut() => _session.signOut();

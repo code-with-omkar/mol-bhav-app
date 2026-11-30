@@ -850,6 +850,36 @@ class AppLocalizationsHi extends AppLocalizations {
       'सिर्फ़ एक बार दिखेगा। इसे उपयोगकर्ता को सामने या फ़ोन पर बताएँ।';
 
   @override
+  String get deleteAccountTitle => 'खाता हटाएँ';
+
+  @override
+  String get deleteAccountSubtitle => 'अपना खाता और जानकारी हमेशा के लिए हटाएँ';
+
+  @override
+  String get deleteAccountWarning =>
+      'इससे आपका खाता, प्रोफ़ाइल, वॉचलिस्ट, अलर्ट, रिपोर्ट और सहायता संदेश हमेशा के लिए हट जाएँगे। इसे वापस नहीं लाया जा सकता।';
+
+  @override
+  String get deleteAccountConfirmTitle => 'क्या खाता हटाना है?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'आपकी जानकारी हमेशा के लिए हट जाएगी। इसे वापस नहीं लाया जा सकता।';
+
+  @override
+  String get deleteAccountAction => 'मेरा खाता हटाएँ';
+
+  @override
+  String get deleteAccountDone => 'आपका खाता हटा दिया गया है।';
+
+  @override
+  String get adminFeatureSubscriptions => 'सशुल्क प्लान';
+
+  @override
+  String get adminFeatureSubscriptionsHint =>
+      'सदस्यता और प्लान स्क्रीन, और भुगतान';
+
+  @override
   String get changePasswordTitle => 'पासवर्ड बदलें';
 
   @override

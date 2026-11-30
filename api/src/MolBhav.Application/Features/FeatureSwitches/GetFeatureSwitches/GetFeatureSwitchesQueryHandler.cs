@@ -16,7 +16,7 @@ internal sealed class GetFeatureSwitchesQueryHandler(IFeatureSwitchRepository sw
         // Always the full list, in a fixed order, so the app and admin never have to guess what is missing.
         IReadOnlyList<FeatureSwitchResponse> all =
         [
-            .. Enum.GetValues<AppFeature>().Select(f => new FeatureSwitchResponse(f, saved.GetValueOrDefault(f, true))),
+            .. Enum.GetValues<AppFeature>().Select(f => new FeatureSwitchResponse(f, saved.GetValueOrDefault(f, f.OnByDefault()))),
         ];
         return Result.Success(all);
     }

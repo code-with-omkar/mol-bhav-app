@@ -10,12 +10,19 @@ enum AppFeature {
   reports('Reports'),
 
   /// The cost estimator and the shortcuts to it.
-  costEstimator('CostEstimator');
+  costEstimator('CostEstimator'),
 
-  const AppFeature(this.wire);
+  /// Paid plans: the Subscription and Plans screens and checkout.
+  subscriptions('Subscriptions', onByDefault: false);
+
+  const AppFeature(this.wire, {this.onByDefault = true});
 
   /// The name the API uses.
   final String wire;
+
+  /// What applies until the server says otherwise. Paid plans wait to be
+  /// launched; everything else is on.
+  final bool onByDefault;
 
   /// A feature this build does not know (added by a newer API) reads as null
   /// and is ignored.
@@ -28,7 +35,8 @@ enum AppFeature {
 }
 
 abstract interface class AppFeaturesRepository {
-  /// Each known feature and whether it is on. One the server did not list is on.
+  /// Each known feature and whether it is on. One the server did not list
+  /// has its default.
   Future<Result<Map<AppFeature, bool>>> getAll();
 
   /// Admin: turns a feature on or off for everyone.

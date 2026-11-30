@@ -1,7 +1,9 @@
 using MolBhav.Application.Abstractions.Authentication;
 using MolBhav.Application.Abstractions.Billing;
+using MolBhav.Application.Abstractions.FeatureSwitches;
 using MolBhav.Application.Features.Billing.Subscribe;
 using MolBhav.Domain.Billing;
+using MolBhav.Domain.FeatureSwitches;
 using static MolBhav.UnitTests.Billing.BillingTestData;
 
 namespace MolBhav.UnitTests.Billing;
@@ -14,6 +16,7 @@ public sealed class SubscribeCommandHandlerTests
     private readonly ISubscriptionRepository _subscriptions = Substitute.For<ISubscriptionRepository>();
     private readonly ICouponRepository _coupons = Substitute.For<ICouponRepository>();
     private readonly IPaymentGateway _gateway = Substitute.For<IPaymentGateway>();
+    private readonly IFeatureSwitchRepository _features = Substitute.For<IFeatureSwitchRepository>();
     private readonly SubscribeCommandHandler _handler;
 
     public SubscribeCommandHandlerTests()
@@ -29,7 +32,21 @@ public sealed class SubscribeCommandHandlerTests
                 return new CreateOrderResult("order_new", request.AmountPaise, request.Currency, true, null);
             });
 
-        _handler = new SubscribeCommandHandler(_plans, _subscriptions, _coupons, _gateway, currentUser, new FixedTimeProvider(Now));
+        _features.GetByFeatureAsync(AppFeature.Subscriptions, Arg.Any<CancellationToken>())
+            .Returns(FeatureSwitch.Create(AppFeature.Subscriptions, true).Value);
+
+        _handler = new SubscribeCommandHandler(_plans, _subscriptions, _coupons, _features, _gateway, currentUser, new FixedTimeProvider(Now));
+    }
+
+    [Fact]
+    public async Task Handle_RefusesWhilePaidPlansAreOff()
+    {
+        _features.GetByFeatureAsync(AppFeature.Subscriptions, Arg.Any<CancellationToken>()).Returns((FeatureSwitch?)null);
+
+        var result = await _handler.Handle(new SubscribeCommand(_plan.Code, null), CancellationToken.None);
+
+        Assert.Equal("Subscription.NotAvailable", result.Error.Code);
+        await _gateway.DidNotReceiveWithAnyArgs().CreateOrderAsync(default!, default);
     }
 
     [Fact]

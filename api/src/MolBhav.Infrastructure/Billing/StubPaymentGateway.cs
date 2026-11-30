@@ -5,7 +5,7 @@ namespace MolBhav.Infrastructure.Billing;
 
 /// <summary>
 /// Development-only stand-in when no Razorpay keys are configured: every order succeeds and every signature
-/// verifies. Registration fails at startup outside Development, so it can never serve a paying customer.
+/// verifies. It is never registered outside Development, so it can never serve a paying customer.
 /// </summary>
 internal sealed partial class StubPaymentGateway(ILogger<StubPaymentGateway> logger) : IPaymentGateway
 {

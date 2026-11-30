@@ -849,6 +849,37 @@ class AppLocalizationsTa extends AppLocalizations {
       'Shown only once. Share it with the user in person or by phone.';
 
   @override
+  String get deleteAccountTitle => 'Delete account';
+
+  @override
+  String get deleteAccountSubtitle =>
+      'Permanently remove your account and data';
+
+  @override
+  String get deleteAccountWarning =>
+      'This permanently deletes your account, profile, watchlist, alerts, reports and support messages. It cannot be undone.';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Your data will be removed for good. This cannot be undone.';
+
+  @override
+  String get deleteAccountAction => 'Delete my account';
+
+  @override
+  String get deleteAccountDone => 'Your account has been deleted.';
+
+  @override
+  String get adminFeatureSubscriptions => 'Paid plans';
+
+  @override
+  String get adminFeatureSubscriptionsHint =>
+      'Subscription and plan screens, and checkout';
+
+  @override
   String get changePasswordTitle => 'Change password';
 
   @override

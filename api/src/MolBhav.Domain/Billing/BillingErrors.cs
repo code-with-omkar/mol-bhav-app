@@ -4,6 +4,9 @@ namespace MolBhav.Domain.Billing;
 
 public static class BillingErrors
 {
+    public static readonly Error SubscriptionsOff =
+        Error.BusinessRule("Subscription.NotAvailable", "Paid plans are not available yet.");
+
     public static readonly Error PlanNotFound =
         Error.NotFound("Plan.NotFound", "The plan does not exist or is not on sale.");
 

@@ -44,6 +44,9 @@ public sealed record ResetForgottenPasswordRequest(string? PhoneNumber, string? 
 /// <param name="NewPassword">8–128 chars, a letter and a digit.</param>
 public sealed record ChangePasswordRequest(string? CurrentPassword, string? NewPassword);
 
+/// <param name="Password">Required when the account has a password.</param>
+public sealed record DeleteAccountRequest(string? Password);
+
 public sealed record RefreshTokenRequest(string? RefreshToken);
 
 public sealed record LogoutRequest(string? RefreshToken);

@@ -28,9 +28,10 @@ class AppFeaturesRepositoryImpl implements AppFeaturesRepository {
         ),
       );
 
-  /// Features this build knows, all on unless the API says otherwise.
+  /// Features this build knows, each at its default unless the API says
+  /// otherwise.
   static Map<AppFeature, bool> parse(List<Map<String, dynamic>> rows) {
-    final flags = {for (final f in AppFeature.values) f: true};
+    final flags = {for (final f in AppFeature.values) f: f.onByDefault};
     for (final row in rows) {
       final feature = AppFeature.fromWire(row.str('feature'));
       if (feature != null) flags[feature] = row.flag('isEnabled');

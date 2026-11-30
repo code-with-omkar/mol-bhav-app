@@ -19,6 +19,7 @@ const _reportsOff = {
   AppFeature.ads: true,
   AppFeature.reports: false,
   AppFeature.costEstimator: true,
+  AppFeature.subscriptions: false,
 };
 
 void main() {
@@ -45,10 +46,12 @@ void main() {
       expect(flags.length, AppFeature.values.length);
     });
 
-    test('a feature the server did not list is on', () {
+    test('a feature the server did not list has its default', () {
       final flags = AppFeaturesRepositoryImpl.parse([]);
 
-      expect(flags.values, everyElement(isTrue));
+      for (final feature in AppFeature.values) {
+        expect(flags[feature], feature != AppFeature.subscriptions);
+      }
     });
 
     test('names match the API, ignoring case', () {
@@ -191,7 +194,8 @@ void main() {
           .widgetList<SwitchListTile>(find.byType(SwitchListTile))
           .map((s) => s.value)
           .toList();
-      expect(switches, [true, false, true]);
+      expect(find.text('Paid plans'), findsOneWidget);
+      expect(switches, [true, false, true, false]);
     });
 
     testWidgets('flipping a switch saves it', (tester) async {

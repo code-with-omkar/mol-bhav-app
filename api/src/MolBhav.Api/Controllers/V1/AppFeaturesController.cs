@@ -20,7 +20,7 @@ namespace MolBhav.Api.Controllers.V1;
 [Route("api/v{version:apiVersion}/app-features")]
 public sealed class AppFeaturesController(ISender sender) : ApiControllerBase(sender)
 {
-    /// <summary>Every feature with whether it is on. A feature nobody has switched off is on.</summary>
+    /// <summary>Every feature with whether it is on. One nobody has changed is on, except paid plans.</summary>
     [HttpGet]
     [AllowAnonymous]
     [ProducesResponseType<ApiResponse<IReadOnlyList<FeatureSwitchResponse>>>(StatusCodes.Status200OK)]

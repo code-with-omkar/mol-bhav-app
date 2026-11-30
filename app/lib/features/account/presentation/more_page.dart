@@ -91,14 +91,15 @@ class _Content extends StatelessWidget {
         gap,
         MbGroup(
           children: [
-            MbListItem(
-              icon: MbIcons.pro,
-              iconTone: MbTone.navy,
-              title: l10n.mySubscription,
-              subtitle: l10n.proSubtitle,
-              trailing: const SubscriptionBadge(),
-              onTap: () => context.push(AppRoutes.billingSubscription),
-            ),
+            if (context.featureOn(AppFeature.subscriptions))
+              MbListItem(
+                icon: MbIcons.pro,
+                iconTone: MbTone.navy,
+                title: l10n.mySubscription,
+                subtitle: l10n.proSubtitle,
+                trailing: const SubscriptionBadge(),
+                onTap: () => context.push(AppRoutes.billingSubscription),
+              ),
             MbListItem(
               icon: MbIcons.others,
               title: l10n.myCategories,
@@ -149,6 +150,14 @@ class _Content extends StatelessWidget {
               subtitle: l10n.changePasswordSubtitle,
               onTap: () => context.go(AppRoutes.changePassword),
             ),
+            // The API refuses to delete an admin account.
+            if (!profile.isAdmin)
+              MbListItem(
+                icon: MbIcons.shield,
+                title: l10n.deleteAccountTitle,
+                subtitle: l10n.deleteAccountSubtitle,
+                onTap: () => context.go(AppRoutes.deleteAccount),
+              ),
           ],
         ),
         // Link or unlink Google sign-in (hidden while the server has it off).

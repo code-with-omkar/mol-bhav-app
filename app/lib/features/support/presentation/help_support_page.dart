@@ -118,22 +118,25 @@ class _ContactTiles extends StatelessWidget {
 
     return MbGroup(
       children: [
-        MbListItem(
-          icon: MbIcons.message,
-          iconTone: MbTone.green,
-          title: l10n.contactWhatsApp,
-          subtitle: '+${contact.whatsAppNumber}',
-          onTap: () => _open(
-            context,
-            () => SupportLinks.whatsApp(contact, l10n.supportWhatsAppPrefill),
+        // A channel the server leaves empty is not offered.
+        if (contact.whatsAppNumber.isNotEmpty)
+          MbListItem(
+            icon: MbIcons.message,
+            iconTone: MbTone.green,
+            title: l10n.contactWhatsApp,
+            subtitle: '+${contact.whatsAppNumber}',
+            onTap: () => _open(
+              context,
+              () => SupportLinks.whatsApp(contact, l10n.supportWhatsAppPrefill),
+            ),
           ),
-        ),
-        MbListItem(
-          icon: MbIcons.phone,
-          title: l10n.contactCall,
-          subtitle: contact.phone,
-          onTap: () => _open(context, () => SupportLinks.call(contact)),
-        ),
+        if (contact.phone.isNotEmpty)
+          MbListItem(
+            icon: MbIcons.phone,
+            title: l10n.contactCall,
+            subtitle: contact.phone,
+            onTap: () => _open(context, () => SupportLinks.call(contact)),
+          ),
         MbListItem(
           icon: MbIcons.email,
           title: l10n.contactEmail,

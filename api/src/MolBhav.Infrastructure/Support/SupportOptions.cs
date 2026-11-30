@@ -2,7 +2,7 @@ namespace MolBhav.Infrastructure.Support;
 
 /// <summary>
 /// The support channels the Help &amp; Support screen offers, bound from the <c>Support</c> section and validated at
-/// startup — a build that ships without them would give users a dead-end help screen.
+/// startup. The email is required; the phone and WhatsApp number are optional and hidden when empty.
 /// </summary>
 public sealed class SupportOptions
 {

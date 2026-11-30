@@ -12,9 +12,9 @@ class FeatureSwitchesState extends Equatable {
   /// What the server last said; empty until the first answer.
   final Map<AppFeature, bool> flags;
 
-  /// A feature is on unless the server says it is off, so a slow or failed
-  /// first check never hides anything.
-  bool isOn(AppFeature feature) => flags[feature] ?? true;
+  /// Until the server answers, a feature has its default, so a slow or failed
+  /// first check hides nothing that has been launched.
+  bool isOn(AppFeature feature) => flags[feature] ?? feature.onByDefault;
 
   @override
   List<Object?> get props => [flags];

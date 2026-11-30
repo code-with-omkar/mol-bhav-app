@@ -4,6 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/app_shell.dart';
 import '../../features/account/presentation/account_cubits.dart';
+import '../../features/app_features/presentation/feature_switches_cubit.dart';
+import '../../features/app_features/domain/app_features.dart';
+import '../../features/account/presentation/delete_account_cubit.dart';
+import '../../features/account/presentation/delete_account_page.dart';
 import '../../features/account/presentation/more_page.dart';
 import '../../features/admin/domain/admin_ingestion.dart';
 import '../../features/admin/presentation/admin_ads_cubit.dart';
@@ -139,6 +143,14 @@ Widget _screen<C extends StateStreamableSource<Object?>>(
   create: (_) => create(),
   child: child,
 );
+
+/// Back to More while paid plans are not on sale, however the screen was
+/// reached.
+String? _paidPlansOnly(BuildContext context, GoRouterState state) =>
+    getIt.isRegistered<FeatureSwitchesCubit>() &&
+        !getIt<FeatureSwitchesCubit>().state.isOn(AppFeature.subscriptions)
+    ? AppRoutes.more
+    : null;
 
 GoRouter createAppRouter(
   SessionManager session,
@@ -392,6 +404,13 @@ GoRouter createAppRouter(
                     ),
                   ),
                   GoRoute(
+                    path: 'delete-account',
+                    builder: (context, state) => BlocProvider(
+                      create: (_) => getIt<DeleteAccountCubit>(),
+                      child: const DeleteAccountPage(),
+                    ),
+                  ),
+                  GoRoute(
                     path: 'suppliers',
                     builder: (context, state) => BlocProvider(
                       create: (_) => getIt<SuppliersCubit>()..load(),
@@ -478,6 +497,7 @@ GoRouter createAppRouter(
       ),
       GoRoute(
         path: AppRoutes.billingPlans,
+        redirect: _paidPlansOnly,
         builder: (context, state) => BlocProvider(
           create: (_) => getIt<PlansCubit>()..load(),
           child: const PlansPage(),
@@ -485,9 +505,11 @@ GoRouter createAppRouter(
       ),
       GoRoute(
         path: AppRoutes.billingCheckout,
-        redirect: (context, state) => state.uri.queryParameters['plan'] == null
-            ? AppRoutes.billingPlans
-            : null,
+        redirect: (context, state) =>
+            _paidPlansOnly(context, state) ??
+            (state.uri.queryParameters['plan'] == null
+                ? AppRoutes.billingPlans
+                : null),
         builder: (context, state) {
           final planCode = state.uri.queryParameters['plan']!;
           return MultiBlocProvider(
@@ -503,6 +525,7 @@ GoRouter createAppRouter(
       ),
       GoRoute(
         path: AppRoutes.billingSubscription,
+        redirect: _paidPlansOnly,
         builder: (context, state) => BlocProvider(
           create: (_) => getIt<SubscriptionCubit>()..load(),
           child: const SubscriptionPage(),

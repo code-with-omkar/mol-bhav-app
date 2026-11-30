@@ -44,6 +44,8 @@ import 'package:mol_bhav/features/account/presentation/account_cubits.dart'
     as _i957;
 import 'package:mol_bhav/features/account/presentation/change_password_cubit.dart'
     as _i85;
+import 'package:mol_bhav/features/account/presentation/delete_account_cubit.dart'
+    as _i519;
 import 'package:mol_bhav/features/account/presentation/profile_cubit.dart'
     as _i737;
 import 'package:mol_bhav/features/admin/data/admin_ads_data.dart' as _i580;
@@ -1002,6 +1004,13 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i85.ChangePasswordCubit>(
       () => _i85.ChangePasswordCubit(
+        gh<_i695.AccountRepository>(),
+        gh<_i737.ProfileCubit>(),
+        gh<_i552.NotificationService>(),
+      ),
+    );
+    gh.factory<_i519.DeleteAccountCubit>(
+      () => _i519.DeleteAccountCubit(
         gh<_i695.AccountRepository>(),
         gh<_i737.ProfileCubit>(),
         gh<_i552.NotificationService>(),

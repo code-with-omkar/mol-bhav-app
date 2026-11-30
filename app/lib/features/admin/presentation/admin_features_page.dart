@@ -74,7 +74,7 @@ class AdminFeaturesPage extends StatelessWidget {
                             _subtitle(l10n, feature),
                             style: t.caption.copyWith(color: c.inkMuted),
                           ),
-                          value: flags[feature] ?? true,
+                          value: flags[feature] ?? feature.onByDefault,
                           onChanged: state.saving.contains(feature)
                               ? null
                               : (v) => cubit.setEnabled(feature, enabled: v),
@@ -95,6 +95,7 @@ class AdminFeaturesPage extends StatelessWidget {
         AppFeature.ads => l10n.adminFeatureAds,
         AppFeature.reports => l10n.adminFeatureReports,
         AppFeature.costEstimator => l10n.adminFeatureCostEstimator,
+        AppFeature.subscriptions => l10n.adminFeatureSubscriptions,
       };
 
   static String _subtitle(AppLocalizations l10n, AppFeature feature) =>
@@ -102,5 +103,6 @@ class AdminFeaturesPage extends StatelessWidget {
         AppFeature.ads => l10n.adminFeatureAdsHint,
         AppFeature.reports => l10n.adminFeatureReportsHint,
         AppFeature.costEstimator => l10n.adminFeatureCostEstimatorHint,
+        AppFeature.subscriptions => l10n.adminFeatureSubscriptionsHint,
       };
 }

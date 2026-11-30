@@ -50,6 +50,7 @@ abstract final class AppRoutes {
   static const costEstimator = '/more/estimator';
   static const suppliers = '/more/suppliers';
   static const changePassword = '/more/password';
+  static const deleteAccount = '/more/delete-account';
 
   /// Forgot password, reached from Login without a session.
   static const forgotPassword = '/login/forgot';

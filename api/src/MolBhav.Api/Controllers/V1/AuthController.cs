@@ -9,6 +9,7 @@ using MolBhav.Api.Contracts.Identity;
 using MolBhav.Api.Setup;
 using MolBhav.Application.Features.Identity;
 using MolBhav.Application.Features.Identity.ChangePassword;
+using MolBhav.Application.Features.Identity.DeleteAccount;
 using MolBhav.Application.Features.Identity.GetLoginMethods;
 using MolBhav.Application.Features.Identity.GoogleLogin;
 using MolBhav.Application.Features.Identity.LinkGoogle;
@@ -183,6 +184,22 @@ public sealed class AuthController(ISender sender, TimeProvider timeProvider) : 
         NoContentOrProblem(await Sender.Send(
             new ChangePasswordCommand(request.CurrentPassword, request.NewPassword ?? string.Empty),
             cancellationToken));
+
+    /// <summary>Permanently deletes the signed-in account and its data. This cannot be undone.</summary>
+    /// <response code="204">Deleted.</response>
+    /// <response code="400">The password is wrong (<c>Password.CurrentIncorrect</c>).</response>
+    /// <response code="403">An admin account (<c>Account.AdminCannotBeDeleted</c>).</response>
+    /// <response code="409">A paid plan is still active (<c>Account.SubscriptionActive</c>).</response>
+    [HttpPost("account/delete")]
+    [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.PasswordLogin)]
+    [Consumes(MediaTypeNames.Application.Json)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, MediaTypeNames.Application.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, MediaTypeNames.Application.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, MediaTypeNames.Application.ProblemJson)]
+    public async Task<IActionResult> DeleteAccount([FromBody] DeleteAccountRequest request, CancellationToken cancellationToken) =>
+        NoContentOrProblem(await Sender.Send(new DeleteAccountCommand(request.Password), cancellationToken));
 
     /// <summary>"Continue with Google". A linked Google account logs in; a new one needs <c>phoneNumber</c> on a second call.</summary>
     /// <response code="200">Logged in (or registered — <c>isNewUser</c>).</response>

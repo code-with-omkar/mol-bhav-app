@@ -15,11 +15,20 @@ public enum AppFeature
 
     /// <summary>The cost estimator and the shortcuts to it.</summary>
     CostEstimator = 2,
+
+    /// <summary>Paid plans: the Subscription and Plans screens and checkout. Starts off.</summary>
+    Subscriptions = 3,
+}
+
+public static class AppFeatureDefaults
+{
+    /// <summary>What a feature nobody has changed is: on, except paid plans, which wait to be launched.</summary>
+    public static bool OnByDefault(this AppFeature feature) => feature != AppFeature.Subscriptions;
 }
 
 /// <summary>
-/// One feature's on/off state. A feature with no row is on, so a new feature ships enabled and a row appears only the
-/// first time an admin changes it.
+/// One feature's on/off state. A feature with no row has its default (<see cref="AppFeatureDefaults"/>); a row appears
+/// only the first time an admin changes it.
 /// </summary>
 public sealed class FeatureSwitch : AggregateRoot<Guid>, IAuditableEntity
 {

@@ -1,9 +1,11 @@
 using MolBhav.Application.Abstractions.Authentication;
 using MolBhav.Application.Abstractions.Billing;
+using MolBhav.Application.Abstractions.FeatureSwitches;
 using MolBhav.Application.Abstractions.Messaging;
 using MolBhav.Application.Features.Billing.Models;
 using MolBhav.Domain.Billing;
 using MolBhav.Domain.Common.Results;
+using MolBhav.Domain.FeatureSwitches;
 
 namespace MolBhav.Application.Features.Billing.Subscribe;
 
@@ -16,6 +18,7 @@ internal sealed class SubscribeCommandHandler(
     IPlanRepository plans,
     ISubscriptionRepository subscriptions,
     ICouponRepository coupons,
+    IFeatureSwitchRepository features,
     IPaymentGateway paymentGateway,
     ICurrentUser currentUser,
     TimeProvider timeProvider) : ICommandHandler<SubscribeCommand, SubscribeResponseDto>
@@ -27,6 +30,12 @@ internal sealed class SubscribeCommandHandler(
     {
         var userId = currentUser.GetRequiredUserId();
         var now = timeProvider.GetUtcNow();
+
+        var paidPlans = await features.GetByFeatureAsync(AppFeature.Subscriptions, cancellationToken);
+        if (!(paidPlans?.IsEnabled ?? AppFeature.Subscriptions.OnByDefault()))
+        {
+            return BillingErrors.SubscriptionsOff;
+        }
 
         var plan = await plans.GetByCodeAsync(request.PlanCode, cancellationToken);
         if (plan is null || !plan.IsActive)

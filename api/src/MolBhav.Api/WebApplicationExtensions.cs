@@ -31,6 +31,7 @@ internal static class WebApplicationExtensions
         app.UseOutputCache();               // after auth: reference-data endpoints only (see ResponseCachingSetup)
 
         app.MapControllers();
+        app.MapLegalPages();
 
         app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false })
             .AllowAnonymous()
