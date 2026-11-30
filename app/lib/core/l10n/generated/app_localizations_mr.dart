@@ -797,11 +797,11 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get forgotPasswordIntro =>
-      'तुमचा मोबाइल नंबर टाका. या नंबरचे खाते असल्यास आम्ही WhatsApp वर कोड पाठवू.';
+      'तुमचा मोबाइल नंबर टाका. आम्ही त्यावर कोड पाठवू.';
 
   @override
   String forgotPasswordSent(String number) {
-    return '$number या नंबरचे खाते असल्यास कोड पाठवला जात आहे. कोड टाका आणि नवीन पासवर्ड निवडा.';
+    return '$number वर पाठवलेला कोड टाका आणि नवीन पासवर्ड निवडा.';
   }
 
   @override

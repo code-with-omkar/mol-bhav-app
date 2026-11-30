@@ -12,6 +12,7 @@ import '../../../../shared/widgets/mb_button.dart';
 import '../../../../shared/widgets/mb_state_views.dart';
 import '../../../../shared/widgets/mb_text_field.dart';
 import '../../../account/domain/account.dart';
+import '../../domain/auth_failures.dart';
 import '../../domain/entities/mobile_number.dart';
 import '../cubit/forgot_password_cubit.dart';
 import '../widgets/mobile_number_formatter.dart';
@@ -77,7 +78,11 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     );
     if (!mounted) return;
     if (failure != null) {
-      _say(failureMessage(context, failure));
+      _say(
+        failure is InvalidOtpFailure
+            ? context.l10n.otpInvalid
+            : failureMessage(context, failure),
+      );
       return;
     }
     // Lets the phone's password manager offer to update the saved password.

@@ -462,8 +462,8 @@
   },
   "forgotPasswordAction": "Forgot password?",
   "forgotPasswordTitle": "Forgot password",
-  "forgotPasswordIntro": "Enter your mobile number. If it has an account, we will send a code to it on WhatsApp.",
-  "forgotPasswordSent": "If {number} has an account, a code is on its way. Enter it and choose a new password.",
+  "forgotPasswordIntro": "Enter your mobile number. We will send a code to it.",
+  "forgotPasswordSent": "Enter the code sent to {number} and choose a new password.",
   "@forgotPasswordSent": {
     "placeholders": {
       "number": {

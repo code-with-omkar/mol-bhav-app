@@ -381,6 +381,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i756.ResponseCache>(),
       ),
     );
+    gh.lazySingleton<_i955.PasswordResetRepository>(
+      () => _i757.PasswordResetRepositoryImpl(
+        gh<_i361.Dio>(),
+        gh<_i1065.OtpWidgetGateway>(),
+      ),
+    );
     gh.lazySingleton<_i89.AlertsRemoteDataSource>(
       () => _i89.DioAlertsRemoteDataSource(gh<_i361.Dio>()),
     );
@@ -428,9 +434,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i875.AuthRemoteDataSource>(
       () => _i875.DioAuthRemoteDataSource(gh<_i361.Dio>()),
-    );
-    gh.lazySingleton<_i955.PasswordResetRepository>(
-      () => _i757.PasswordResetRepositoryImpl(gh<_i361.Dio>()),
     );
     gh.lazySingleton<_i234.NotificationPrefsRemoteDataSource>(
       () => _i234.DioNotificationPrefsRemoteDataSource(gh<_i361.Dio>()),

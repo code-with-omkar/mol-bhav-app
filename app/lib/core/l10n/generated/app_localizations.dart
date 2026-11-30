@@ -1483,13 +1483,13 @@ abstract class AppLocalizations {
   /// No description provided for @forgotPasswordIntro.
   ///
   /// In en, this message translates to:
-  /// **'Enter your mobile number. If it has an account, we will send a code to it on WhatsApp.'**
+  /// **'Enter your mobile number. We will send a code to it.'**
   String get forgotPasswordIntro;
 
   /// No description provided for @forgotPasswordSent.
   ///
   /// In en, this message translates to:
-  /// **'If {number} has an account, a code is on its way. Enter it and choose a new password.'**
+  /// **'Enter the code sent to {number} and choose a new password.'**
   String forgotPasswordSent(String number);
 
   /// No description provided for @forgotPasswordSendCode.

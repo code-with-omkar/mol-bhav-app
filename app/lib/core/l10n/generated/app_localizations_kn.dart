@@ -797,11 +797,11 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get forgotPasswordIntro =>
-      'Enter your mobile number. If it has an account, we will send a code to it on WhatsApp.';
+      'Enter your mobile number. We will send a code to it.';
 
   @override
   String forgotPasswordSent(String number) {
-    return 'If $number has an account, a code is on its way. Enter it and choose a new password.';
+    return 'Enter the code sent to $number and choose a new password.';
   }
 
   @override

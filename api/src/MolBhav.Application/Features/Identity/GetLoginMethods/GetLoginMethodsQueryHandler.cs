@@ -15,7 +15,8 @@ internal sealed class GetLoginMethodsQueryHandler(
             loginMethods.PasswordEnabled,
             loginMethods.GoogleEnabled,
             loginMethods.GoogleEnabled ? loginMethods.GoogleServerClientId : null,
-            loginMethods.PasswordEnabled && passwordReset.IsEnabled,
-            loginMethods.OtpEnabled && otpWidget.IsReady ? otpWidget.WidgetId : null,
-            loginMethods.OtpEnabled && otpWidget.IsReady ? otpWidget.TokenAuth : null)));
+            // "Forgot password" needs a way to prove the number: the widget, or a code the server sends.
+            loginMethods.PasswordEnabled && (otpWidget.IsReady || passwordReset.IsEnabled),
+            otpWidget.IsReady ? otpWidget.WidgetId : null,
+            otpWidget.IsReady ? otpWidget.TokenAuth : null)));
 }

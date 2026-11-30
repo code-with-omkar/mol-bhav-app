@@ -19,6 +19,7 @@ using MolBhav.Application.Features.Identity.RegisterWithPassword;
 using MolBhav.Application.Features.Identity.RequestOtp;
 using MolBhav.Application.Features.Identity.RequestPasswordReset;
 using MolBhav.Application.Features.Identity.ResetPassword;
+using MolBhav.Application.Features.Identity.ResetPasswordWidget;
 using MolBhav.Application.Features.Identity.UnlinkGoogle;
 using MolBhav.Application.Features.Identity.VerifyOtp;
 using MolBhav.Application.Features.Identity.VerifyOtpWidget;
@@ -150,6 +151,24 @@ public sealed class AuthController(ISender sender, TimeProvider timeProvider) : 
             ? NoContent()
             : ToProblem(IdentityErrors.ForOtpOutcome(result.Value.Outcome));
     }
+
+    /// <summary>Forgot password through the OTP widget: the widget's token proves the number. All sessions end.</summary>
+    /// <response code="204">Password changed; sign in with it.</response>
+    /// <response code="400">The token could not be confirmed, no account uses the number, or a weak password.</response>
+    /// <response code="403">Not available, or the account is suspended.</response>
+    [HttpPost("password/reset/widget")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.OtpVerify)]
+    [Consumes(MediaTypeNames.Application.Json)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, MediaTypeNames.Application.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, MediaTypeNames.Application.ProblemJson)]
+    public async Task<IActionResult> ResetPasswordWithWidget(
+        [FromBody] ResetPasswordWidgetRequest request, CancellationToken cancellationToken) =>
+        NoContentOrProblem(await Sender.Send(
+            new ResetPasswordWidgetCommand(
+                request.PhoneNumber ?? string.Empty, request.AccessToken ?? string.Empty, request.NewPassword ?? string.Empty),
+            cancellationToken));
 
     /// <summary>Changes the signed-in user's password. With an existing password the current one must be sent.</summary>
     /// <response code="204">Changed.</response>
