@@ -217,6 +217,7 @@
   "deleteAccountDone": "तुमचे खाते हटवले आहे.",
   "adminFeatureSubscriptions": "सशुल्क प्लॅन",
   "adminFeatureSubscriptionsHint": "सदस्यता व प्लॅन स्क्रीन आणि पेमेंट",
+  "notificationView": "पहा",
   "changePasswordTitle": "पासवर्ड बदला",
   "changePasswordSubtitle": "लॉग इनसाठी नवीन पासवर्ड निवडा",
   "currentPasswordLabel": "सध्याचा पासवर्ड",

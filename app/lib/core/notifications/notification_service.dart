@@ -9,7 +9,10 @@ import '../../features/notifications/data/notification_prefs_data.dart';
 
 import 'package:flutter/foundation.dart';
 
-/// Manages FCM device token registration + foreground message handling.
+/// What a notification that arrived while the app was open said.
+typedef PushNotice = ({String title, String body});
+
+/// Manages FCM device token registration and incoming notifications.
 ///
 /// Call [initialize] once after sign-in and [dispose] before sign-out.
 @lazySingleton
@@ -23,6 +26,35 @@ class NotificationService {
 
   /// False on web and whenever Firebase was not configured at startup.
   bool get _firebaseReady => !kIsWeb && Firebase.apps.isNotEmpty;
+
+  /// Notifications that arrive while the app is open. The phone shows nothing
+  /// for these, so the app has to.
+  Stream<PushNotice> get arrivals => !_firebaseReady
+      ? const Stream.empty()
+      : FirebaseMessaging.onMessage
+            .where((m) => m.notification != null)
+            .map(
+              (m) => (
+                title: m.notification!.title ?? '',
+                body: m.notification!.body ?? '',
+              ),
+            );
+
+  /// Each tap on a notification while the app was in the background.
+  Stream<void> get taps => !_firebaseReady
+      ? const Stream.empty()
+      : FirebaseMessaging.onMessageOpenedApp.map((_) {});
+
+  /// Whether a tap on a notification is what started the app.
+  Future<bool> startedFromNotification() async {
+    if (!_firebaseReady) return false;
+    try {
+      return await FirebaseMessaging.instance.getInitialMessage() != null;
+    } catch (e) {
+      debugPrint('Reading the opening notification failed: $e');
+      return false;
+    }
+  }
 
   /// Asks for notification permission (once; the OS remembers the answer)
   /// and registers this device. Safe to call again: login, app start with a

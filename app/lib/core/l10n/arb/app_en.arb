@@ -494,6 +494,7 @@
   "deleteAccountDone": "Your account has been deleted.",
   "adminFeatureSubscriptions": "Paid plans",
   "adminFeatureSubscriptionsHint": "Subscription and plan screens, and checkout",
+  "notificationView": "View",
   "changePasswordTitle": "Change password",
   "changePasswordSubtitle": "Choose a new password for signing in",
   "currentPasswordLabel": "Current password",

@@ -880,6 +880,9 @@ class AppLocalizationsTa extends AppLocalizations {
       'Subscription and plan screens, and checkout';
 
   @override
+  String get notificationView => 'View';
+
+  @override
   String get changePasswordTitle => 'Change password';
 
   @override

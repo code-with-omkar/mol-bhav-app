@@ -6,6 +6,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Push notifications need android/app/google-services.json (from the Firebase console).
+// Without it the app builds and runs with push switched off.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 // Release signing comes from android/key.properties (gitignored; see docs/release-signing.md).
 // Without it the release build falls back to the debug key so `flutter run --release` still works,
 // but that APK must never be uploaded to a store.

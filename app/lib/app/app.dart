@@ -8,8 +8,11 @@ import '../core/di/injection.dart';
 import '../core/l10n/l10n.dart';
 import '../core/locale/app_language.dart';
 import '../core/locale/locale_cubit.dart';
+import '../core/notifications/notification_service.dart';
+import '../core/notifications/push_listener.dart';
 import '../core/permissions/first_run_permissions.dart';
 import '../core/router/app_router.dart';
+import '../core/router/app_routes.dart';
 import '../core/session/session_manager.dart';
 import '../core/session/token_renewal.dart';
 import '../core/theme/app_theme.dart';
@@ -101,7 +104,14 @@ class _MolBhavAppState extends State<MolBhavApp> with WidgetsBindingObserver {
           // Over every screen, sign-in included.
           builder: (context, child) => UpdateGate(
             session: getIt<SessionManager>(),
-            child: child ?? const SizedBox.shrink(),
+            child: PushListener(
+              arrivals: getIt<NotificationService>().arrivals,
+              taps: getIt<NotificationService>().taps,
+              startedFromNotification:
+                  getIt<NotificationService>().startedFromNotification,
+              onOpen: () => _router.go(AppRoutes.alerts),
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
         ),
       ),

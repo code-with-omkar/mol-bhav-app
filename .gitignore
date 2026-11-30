@@ -1,3 +1,9 @@
 # Credentials that live only on this PC; never commit them.
 docs/Google/client_secret_*.json
 docs/WhatsApp/Token.txt
+
+# Firebase files stay local. firebase-key.json is a secret server key: never commit it.
+docs/firebase/
+**/firebase-key.json
+**/*firebase-adminsdk*.json
+app/android/app/google-services.json

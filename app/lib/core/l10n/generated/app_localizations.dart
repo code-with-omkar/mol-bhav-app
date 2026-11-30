@@ -1630,6 +1630,12 @@ abstract class AppLocalizations {
   /// **'Subscription and plan screens, and checkout'**
   String get adminFeatureSubscriptionsHint;
 
+  /// No description provided for @notificationView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get notificationView;
+
   /// No description provided for @changePasswordTitle.
   ///
   /// In en, this message translates to:

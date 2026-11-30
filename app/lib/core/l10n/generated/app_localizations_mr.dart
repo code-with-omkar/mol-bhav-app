@@ -880,6 +880,9 @@ class AppLocalizationsMr extends AppLocalizations {
       'सदस्यता व प्लॅन स्क्रीन आणि पेमेंट';
 
   @override
+  String get notificationView => 'पहा';
+
+  @override
   String get changePasswordTitle => 'पासवर्ड बदला';
 
   @override

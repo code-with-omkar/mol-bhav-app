@@ -13,7 +13,7 @@ Never commit or share the values of keys, tokens or passwords. This document hol
 |---|---|---|---|---|
 | 1 | Linux server (VPS) | API and database | Not arranged | None |
 | 2 | DNS and certificate for `molbhav-api.jagtech.in` | App reaching the API | No DNS record yet | Short |
-| 3 | Firebase | Push notifications; **API start** | Not set up | None |
+| 3 | Firebase | Push notifications; **API start** | Set up; test push received on a phone (30 Nov) | None |
 | 4 | WhatsApp sender | WhatsApp alerts; **API start** | Meta test number only; test message not received | Meta approval |
 | 5 | Razorpay live keys | Paid plans, **to be launched later** | Test setup only; paid plans switched off | Razorpay account checks |
 | 6 | MSG91 | OTP login, forgot password | Working in development | DLT approval for own SMS text |
@@ -54,7 +54,8 @@ Use the existing Google Cloud project **MolBhav**, so sign-in and push stay toge
 | Put the key's content in `Push__Fcm__ServiceAccountJson` (server) or `Push:Fcm:ServiceAccountJson` (development) | Owner |
 | Place `google-services.json` in `app/android/app/` and add the Google services Gradle plugin | Developer |
 
-`google-services.json` is not currently ignored by git; decide whether to commit it before adding it.
+`google-services.json` and the service account key are ignored by git. Keep the key outside the project; copy
+`google-services.json` into `app/android/app/` on any machine that builds the app.
 
 Development command (change the file path; the key file must stay outside the project):
 
@@ -64,8 +65,7 @@ Development command (change the file path; the key file must stay outside the pr
 
 Push work still to be developed:
 
-- Show notifications while the app is open.
-- Open the matching screen when a notification is tapped.
+- Done: a message while the app is open, and Alerts opens on tap. Still open: a different screen per notification type.
 - The "Price update" setting has no sender: build it or hide it.
 - A notification list in the app (the API exists; no screen was found).
 - Notification text in Hindi and Marathi.
@@ -165,7 +165,7 @@ migrations. Large data migrations can exceed the command time limit and need a s
 ## 8. Order of work
 
 1. **Start now, because others decide the timing:** DLT registration, WhatsApp number,    Play and AdMob accounts.
-2. Firebase set-up and the remaining push work.
+2. The remaining push work.
 3. Rehearse production on the development PC: build the image, start it with the compose file, copy the database.
 4. Server, DNS and certificate.
 5. Fill the settings, restore the database, start the API, create the admin account.
@@ -180,4 +180,3 @@ migrations. Large data migrations can exceed the command time limit and need a s
 - [ ] Copy the database or start empty.
 - [ ] WhatsApp through Meta or MSG91.
 - [ ] "Price update" notifications: build or hide.
-- [ ] Commit `google-services.json` or keep it local.
