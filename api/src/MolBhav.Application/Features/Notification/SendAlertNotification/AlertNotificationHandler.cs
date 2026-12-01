@@ -1,3 +1,4 @@
+using System.Globalization;
 using MolBhav.Application.Abstractions.Data;
 using MolBhav.Application.Abstractions.Events;
 using MolBhav.Application.Abstractions.Notifications;
@@ -23,8 +24,10 @@ internal sealed class AlertNotificationHandler(
     {
         // Read the direction off the move itself — it holds for the price-level types too, where the threshold
         // type says which way the level was crossed but not which way the price went.
-        var direction = domainEvent.PercentChange <= 0 ? "dropped" : "spiked";
-        var body = $"Price {direction} {Math.Abs(domainEvent.PercentChange):0.##}% — now {domainEvent.NewPrice:0.##} (was {domainEvent.PreviousPrice:0.##}).";
+        var direction = domainEvent.PercentChange <= 0 ? "down" : "up";
+        var body = string.Create(
+            CultureInfo.InvariantCulture,
+            $"Price {direction} {Math.Abs(domainEvent.PercentChange):0.##}%: now ₹{domainEvent.NewPrice:0.##} (was ₹{domainEvent.PreviousPrice:0.##}).");
 
         var prefs = await preferences.GetByUserIdAsync(domainEvent.UserId, cancellationToken);
         var channels = AlertChannels.For(prefs);
