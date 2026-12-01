@@ -67,7 +67,7 @@ Development command (change the file path; the key file must stay outside the pr
 Push work still to be developed:
 
 - Done: a message while the app is open, and Alerts opens on tap. Still open: a different screen per notification type.
-- The "Price update" setting has no sender: build it or hide it.
+- Done: the "Price update" switch is hidden in the app, because nothing sends that notification. The server setting stays.
 - A notification list in the app (the API exists; no screen was found).
 - Notification text in Hindi and Marathi.
 
@@ -180,4 +180,4 @@ migrations. Large data migrations can exceed the command time limit and need a s
 - [ ] Flutter admin only, or keep the Angular admin.
 - [x] Copy the database (starting empty fails for now).
 - [ ] WhatsApp through Meta or MSG91.
-- [ ] "Price update" notifications: build or hide.
+- [x] "Price update" notifications: hidden for now.

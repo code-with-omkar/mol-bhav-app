@@ -82,18 +82,7 @@ class _Content extends StatelessWidget {
                 semanticLabel: l10n.alertPushLabel,
               ),
             ),
-            MbListItem(
-              title: l10n.priceUpdatePushLabel,
-              trailing: MbToggle(
-                value: prefs.pushEnabled && prefs.priceUpdatePushEnabled,
-                onChanged: prefs.pushEnabled
-                    ? (on) => cubit.update(
-                        prefs.copyWith(priceUpdatePushEnabled: on),
-                      )
-                    : null,
-                semanticLabel: l10n.priceUpdatePushLabel,
-              ),
-            ),
+            // No "price update" switch: nothing sends that notification yet.
           ],
         ),
         gap,
