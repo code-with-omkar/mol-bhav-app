@@ -1,6 +1,7 @@
 # MolBhav: what is required to go live
 
 Written 30 November 2026, from the code and settings in this repository. Nothing here has been tried on a real server yet.
+A rehearsal on the development PC passed on 1 December 2026 (see hosting-prerequisites.md).
 Companion documents: [hosting-prerequisites.md](hosting-prerequisites.md) (server steps),
 [JagTech_API_HOSTING.md](JagTech_API_HOSTING.md) (hosting design),
 [release-signing.md](../app/docs/release-signing.md) (app signing).
@@ -157,7 +158,7 @@ flutter build appbundle --release --dart-define=API_BASE_URL=https://molbhav-api
 | Choice | Result |
 |---|---|
 | Copy the current database to the server (**recommended**) | Keeps markets, product names and one year of prices |
-| Start empty | Markets and a year of prices must be loaded again |
+| Start empty | **Not possible yet:** the migrations fail on an empty database |
 
 If copying: dump, restore on a spare database first, remove development users and test data, then apply any newer
 migrations. Large data migrations can exceed the command time limit and need a separate run.
@@ -166,7 +167,7 @@ migrations. Large data migrations can exceed the command time limit and need a s
 
 1. **Start now, because others decide the timing:** DLT registration, WhatsApp number,    Play and AdMob accounts.
 2. The remaining push work.
-3. Rehearse production on the development PC: build the image, start it with the compose file, copy the database.
+3. Done (1 December): production rehearsed on the development PC. Repair the migrations for an empty database later.
 4. Server, DNS and certificate.
 5. Fill the settings, restore the database, start the API, create the admin account.
 6. Register webhooks, add the server IP to MSG91.
@@ -177,6 +178,6 @@ migrations. Large data migrations can exceed the command time limit and need a s
 
 - [ ] Server provider and size.
 - [ ] Flutter admin only, or keep the Angular admin.
-- [ ] Copy the database or start empty.
+- [x] Copy the database (starting empty fails for now).
 - [ ] WhatsApp through Meta or MSG91.
 - [ ] "Price update" notifications: build or hide.

@@ -56,7 +56,6 @@ using MolBhav.Infrastructure.Persistence.Read.Localization;
 using MolBhav.Infrastructure.Persistence.Read.Market;
 using FirebaseAdmin;
 using FirebaseAdmin.Messaging;
-using Google.Apis.Auth.OAuth2;
 using MolBhav.Infrastructure.Persistence.Read.Notification;
 using MolBhav.Infrastructure.Persistence.Read.Pricing;
 using MolBhav.Infrastructure.Persistence.Read.Procurement;
@@ -236,9 +235,10 @@ public static class DependencyInjection
         if (hasFcm)
         {
             services.Configure<FcmCredentialOptions>(configuration.GetSection(FcmCredentialOptions.SectionName));
+            // Read the key now: a bad one must stop the start, not fail every notification later.
+            var credential = FcmCredentialFactory.Create(fcm.ServiceAccountJson);
             services.AddSingleton<FirebaseMessaging>(_ =>
             {
-                var credential = GoogleCredential.FromJson(fcm.ServiceAccountJson);
                 var app = FirebaseApp.Create(new AppOptions { Credential = credential });
                 return FirebaseMessaging.GetMessaging(app);
             });
@@ -764,7 +764,8 @@ public static class DependencyInjection
         services.AddSingleton<IDbConnectionFactory, NpgsqlConnectionFactory>();
 
         services.AddHealthChecks()
-            .AddDbContextCheck<MolBhavDbContext>("postgresql", tags: [ReadinessTag]);
+            .AddDbContextCheck<MolBhavDbContext>("postgresql", tags: [ReadinessTag])
+            .AddCheck<PendingMigrationsHealthCheck>("migrations", tags: [ReadinessTag]);
 
         return services;
     }
