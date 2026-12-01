@@ -25,6 +25,7 @@ import '../../../shared/widgets/mb_text_field.dart';
 import '../../monetization/presentation/unlock_sheet.dart';
 import '../domain/alerts.dart';
 import 'alerts_cubits.dart';
+import '../../../core/notifications/whatsapp_alerts.dart';
 
 /// Threshold alert rule: product, market, condition, value, channels.
 class CreateAlertPage extends StatelessWidget {
@@ -194,24 +195,25 @@ class _Form extends StatelessWidget {
                 semanticLabel: l10n.pushNotification,
               ),
             ),
-            MbListItem(
-              icon: MbIcons.message,
-              iconTone: MbTone.green,
-              title: l10n.whatsapp,
-              subtitle: options.whatsappNumber == null
-                  ? null
-                  : language == null
-                  ? options.whatsappNumber
-                  : l10n.whatsappTarget(
-                      options.whatsappNumber!,
-                      language.nativeName,
-                    ),
-              trailing: MbToggle(
-                value: state.whatsapp,
-                onChanged: cubit.toggleWhatsapp,
-                semanticLabel: l10n.whatsapp,
+            if (whatsAppAlertsEnabled)
+              MbListItem(
+                icon: MbIcons.message,
+                iconTone: MbTone.green,
+                title: l10n.whatsapp,
+                subtitle: options.whatsappNumber == null
+                    ? null
+                    : language == null
+                    ? options.whatsappNumber
+                    : l10n.whatsappTarget(
+                        options.whatsappNumber!,
+                        language.nativeName,
+                      ),
+                trailing: MbToggle(
+                  value: state.whatsapp,
+                  onChanged: cubit.toggleWhatsapp,
+                  semanticLabel: l10n.whatsapp,
+                ),
               ),
-            ),
           ],
         ),
       ],

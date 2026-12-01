@@ -52,6 +52,9 @@ public sealed class NotificationMessage : AggregateRoot<Guid>, IAuditableEntity
 
     public DateTimeOffset? DeliveredAtUtc { get; private set; }
 
+    /// <summary>Travels with the push only; not stored.</summary>
+    public NotificationTarget? Target { get; private set; }
+
     public DateTimeOffset CreatedAtUtc { get; private set; }
 
     public Guid? CreatedBy { get; private set; }
@@ -78,6 +81,13 @@ public sealed class NotificationMessage : AggregateRoot<Guid>, IAuditableEntity
         }
 
         return new NotificationMessage(Guid.CreateVersion7(), userId, channel, title.Trim(), body.Trim());
+    }
+
+    public void PointTo(NotificationTarget target)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+
+        Target = target;
     }
 
     public void MarkSent(DateTimeOffset sentAtUtc)

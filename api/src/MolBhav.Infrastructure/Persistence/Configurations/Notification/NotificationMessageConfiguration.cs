@@ -16,6 +16,8 @@ internal sealed class NotificationMessageConfiguration : IEntityTypeConfiguratio
         builder.ConfigureAggregateRoot()
             .ConfigureAuditing();
 
+        builder.Ignore(n => n.Target);
+
         builder.Property(n => n.Channel).IsRequired();
         builder.Property(n => n.Title).HasMaxLength(NotificationMessage.TitleMaxLength).IsRequired();
         builder.Property(n => n.Body).HasMaxLength(NotificationMessage.BodyMaxLength).IsRequired();

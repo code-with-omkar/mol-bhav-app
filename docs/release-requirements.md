@@ -15,7 +15,7 @@ Never commit or share the values of keys, tokens or passwords. This document hol
 | 1 | Linux server (VPS) | API and database | Not arranged | None |
 | 2 | DNS and certificate for `molbhav-api.jagtech.in` | App reaching the API | No DNS record yet | Short |
 | 3 | Firebase | Push notifications; **API start** | Set up; test push received on a phone (30 Nov) | None |
-| 4 | WhatsApp sender | WhatsApp alerts; **API start** | Meta test number only; test message not received | Meta approval |
+| 4 | WhatsApp sender | WhatsApp alerts (optional) | **Hidden for the first release.** Meta blocks delivery: template re-classed Marketing, business not verified | Business details, Meta review |
 | 5 | Razorpay live keys | Paid plans, **to be launched later** | Test setup only; paid plans switched off | Razorpay account checks |
 | 6 | MSG91 | OTP login, forgot password | Working in development | DLT approval for own SMS text |
 | 7 | Google sign-in for release | Google login | Debug build works | Google review may apply |
@@ -83,9 +83,17 @@ Set in `.env` on the server. `__` in a name means `:` in the development setting
 | `Jwt__SigningKey` | New random text, 32 bytes or more |
 | `Jwt__Issuer`, `Jwt__Audience` | `https://molbhav-api.jagtech.in`, `molbhav-mobile` |
 | `Push__Fcm__ServiceAccountJson` | Firebase key as one line |
-| WhatsApp, Meta | `Push__WhatsApp__AccessToken`, `Push__WhatsApp__PhoneNumberId` |
-| WhatsApp, MSG91 instead | `Push__WhatsApp__Provider=Msg91`, `Push__WhatsApp__Msg91__IntegratedNumber`, auth key |
 | `Support__Email` | Shown in the app and on the public pages. Phone and WhatsApp number are optional |
+
+### Optional: WhatsApp alerts
+
+Leave these empty for the first release. Nothing is queued on WhatsApp and the switches are hidden in the app.
+To switch it on later: fill them, then build the app with `--dart-define=WHATSAPP_ALERTS=true`.
+
+| Setting | Value |
+|---|---|
+| Meta | `Push__WhatsApp__AccessToken`, `Push__WhatsApp__PhoneNumberId`, `Push__WhatsApp__TemplateName`, `__TemplateLanguage`, `__BodyParameterCount` (`molbhav_alert`, `en`, `2`) |
+| MSG91 instead | `Push__WhatsApp__Provider=Msg91`, `Push__WhatsApp__Msg91__IntegratedNumber`, auth key |
 
 ### Required for features to work
 
@@ -98,7 +106,6 @@ Set in `.env` on the server. `__` in a name means `:` in the development setting
 | `OtpDelivery__Provider` | `Msg91Widget` |
 | `OtpDelivery__Msg91__AuthKey`, `__WidgetId`, `__WidgetTokenAuth` | From MSG91 (MolBhav widget) |
 | `Authentication__Google__Enabled`, `Authentication__Google__ServerClientId` | `true`, web client id |
-| `Push__WhatsApp__TemplateName`, `__TemplateLanguage`, `__BodyParameterCount` | `molbhav_alert`, `en`, `2` (Meta) |
 
 `PasswordReset__Enabled` stays `false`: forgot password works through the MSG91 SMS widget.
 Cross-origin (`Cors__AllowedOrigins`) is needed only if a web admin calls the API.
@@ -165,7 +172,7 @@ migrations. Large data migrations can exceed the command time limit and need a s
 
 ## 8. Order of work
 
-1. **Start now, because others decide the timing:** DLT registration, WhatsApp number,    Play and AdMob accounts.
+1. **Start now, because others decide the timing:** DLT registration, Play and AdMob accounts. WhatsApp waits for business details.
 2. The remaining push work.
 3. Done (1 December): production rehearsed on the development PC. Repair the migrations for an empty database later.
 4. Server, DNS and certificate.
@@ -179,5 +186,5 @@ migrations. Large data migrations can exceed the command time limit and need a s
 - [ ] Server provider and size.
 - [ ] Flutter admin only, or keep the Angular admin.
 - [x] Copy the database (starting empty fails for now).
-- [ ] WhatsApp through Meta or MSG91.
+- [x] WhatsApp: hidden for the first release; Meta or MSG91 to be chosen when business details exist.
 - [x] "Price update" notifications: hidden for now.

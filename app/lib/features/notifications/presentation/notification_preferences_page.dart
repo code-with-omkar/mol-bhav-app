@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/notifications/whatsapp_alerts.dart';
 import '../../../core/theme/mb_dimens.dart';
 import '../../../shared/widgets/mb_app_bar.dart';
 import '../../../shared/widgets/mb_panels.dart';
@@ -85,37 +86,40 @@ class _Content extends StatelessWidget {
             // No "price update" switch: nothing sends that notification yet.
           ],
         ),
-        gap,
-        MbGroup(
-          children: [
-            MbListItem(
-              title: l10n.whatsappNotificationsLabel,
-              trailing: MbToggle(
-                value: prefs.whatsAppEnabled,
-                onChanged: (on) => cubit.update(
-                  prefs.copyWith(
-                    whatsAppEnabled: on,
-                    alertWhatsAppEnabled: on
-                        ? prefs.alertWhatsAppEnabled
-                        : false,
+        if (whatsAppAlertsEnabled) ...[
+          gap,
+          MbGroup(
+            children: [
+              MbListItem(
+                title: l10n.whatsappNotificationsLabel,
+                trailing: MbToggle(
+                  value: prefs.whatsAppEnabled,
+                  onChanged: (on) => cubit.update(
+                    prefs.copyWith(
+                      whatsAppEnabled: on,
+                      alertWhatsAppEnabled: on
+                          ? prefs.alertWhatsAppEnabled
+                          : false,
+                    ),
                   ),
+                  semanticLabel: l10n.whatsappNotificationsLabel,
                 ),
-                semanticLabel: l10n.whatsappNotificationsLabel,
               ),
-            ),
-            MbListItem(
-              title: l10n.alertWhatsappLabel,
-              trailing: MbToggle(
-                value: prefs.whatsAppEnabled && prefs.alertWhatsAppEnabled,
-                onChanged: prefs.whatsAppEnabled
-                    ? (on) =>
-                          cubit.update(prefs.copyWith(alertWhatsAppEnabled: on))
-                    : null,
-                semanticLabel: l10n.alertWhatsappLabel,
+              MbListItem(
+                title: l10n.alertWhatsappLabel,
+                trailing: MbToggle(
+                  value: prefs.whatsAppEnabled && prefs.alertWhatsAppEnabled,
+                  onChanged: prefs.whatsAppEnabled
+                      ? (on) => cubit.update(
+                          prefs.copyWith(alertWhatsAppEnabled: on),
+                        )
+                      : null,
+                  semanticLabel: l10n.alertWhatsappLabel,
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
+        ],
       ],
     );
   }

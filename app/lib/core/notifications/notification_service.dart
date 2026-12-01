@@ -6,11 +6,13 @@ import 'package:injectable/injectable.dart';
 
 import '../network/api_call.dart';
 import '../../features/notifications/data/notification_prefs_data.dart';
+import 'push_location.dart';
 
 import 'package:flutter/foundation.dart';
 
-/// What a notification that arrived while the app was open said.
-typedef PushNotice = ({String title, String body});
+/// What a notification that arrived while the app was open said, and where
+/// it leads.
+typedef PushNotice = ({String title, String body, String location});
 
 /// Manages FCM device token registration and incoming notifications.
 ///
@@ -37,22 +39,26 @@ class NotificationService {
               (m) => (
                 title: m.notification!.title ?? '',
                 body: m.notification!.body ?? '',
+                location: pushLocation(m.data),
               ),
             );
 
-  /// Each tap on a notification while the app was in the background.
-  Stream<void> get taps => !_firebaseReady
+  /// Each tap on a notification while the app was in the background, as the
+  /// place it leads to.
+  Stream<String> get taps => !_firebaseReady
       ? const Stream.empty()
-      : FirebaseMessaging.onMessageOpenedApp.map((_) {});
+      : FirebaseMessaging.onMessageOpenedApp.map((m) => pushLocation(m.data));
 
-  /// Whether a tap on a notification is what started the app.
-  Future<bool> startedFromNotification() async {
-    if (!_firebaseReady) return false;
+  /// Where to go when a tap on a notification is what started the app;
+  /// null when it started some other way.
+  Future<String?> startedFromNotification() async {
+    if (!_firebaseReady) return null;
     try {
-      return await FirebaseMessaging.instance.getInitialMessage() != null;
+      final message = await FirebaseMessaging.instance.getInitialMessage();
+      return message == null ? null : pushLocation(message.data);
     } catch (e) {
       debugPrint('Reading the opening notification failed: $e');
-      return false;
+      return null;
     }
   }
 

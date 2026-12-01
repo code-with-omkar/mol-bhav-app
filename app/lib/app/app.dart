@@ -12,7 +12,6 @@ import '../core/notifications/notification_service.dart';
 import '../core/notifications/push_listener.dart';
 import '../core/permissions/first_run_permissions.dart';
 import '../core/router/app_router.dart';
-import '../core/router/app_routes.dart';
 import '../core/session/session_manager.dart';
 import '../core/session/token_renewal.dart';
 import '../core/theme/app_theme.dart';
@@ -109,7 +108,7 @@ class _MolBhavAppState extends State<MolBhavApp> with WidgetsBindingObserver {
               taps: getIt<NotificationService>().taps,
               startedFromNotification:
                   getIt<NotificationService>().startedFromNotification,
-              onOpen: () => _router.go(AppRoutes.alerts),
+              onOpen: _router.go,
               child: child ?? const SizedBox.shrink(),
             ),
           ),

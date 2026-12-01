@@ -219,17 +219,18 @@ public static class DependencyInjection
 
         var hasWhatsApp = useMsg91 ? msg91.IsConfigured : wa.IsConfigured;
 
-        if (!environment.IsDevelopment() && (!hasFcm || !hasWhatsApp))
+        // Push is required; WhatsApp is optional and stays off until its sender has credentials.
+        if (!environment.IsDevelopment() && !hasFcm)
         {
             throw new InvalidOperationException(
                 "Push notification credentials are required in non-Development environments. " +
-                $"Supply '{FcmCredentialOptions.SectionName}:ServiceAccountJson' and the '{WhatsAppOptions.SectionName}' provider's settings " +
-                $"(Meta: 'AccessToken' / 'PhoneNumberId'; Msg91: '{Msg91WhatsAppOptions.SectionName}:IntegratedNumber' and an auth key) " +
-                "via user-secrets or environment variables.");
+                $"Supply '{FcmCredentialOptions.SectionName}:ServiceAccountJson' via user-secrets or environment variables.");
         }
 
+        services.AddSingleton<INotificationChannels>(new NotificationChannels(hasWhatsApp));
+
         // Each channel goes live on its own: the real gateway when its credentials are configured, otherwise the
-        // logging stand-in (Development only, enforced above).
+        // logging stand-in (WhatsApp without credentials is never queued; push without them is Development only).
         services.AddScoped<LoggingNotificationSender>();
 
         if (hasFcm)

@@ -8,6 +8,7 @@ import '../../../core/utils/data_state.dart';
 import '../../../core/utils/statuses.dart';
 import '../../account/presentation/profile_cubit.dart';
 import '../domain/alerts.dart';
+import '../../../core/notifications/whatsapp_alerts.dart';
 
 class AlertsState extends Equatable {
   const AlertsState({
@@ -87,7 +88,7 @@ class CreateAlertState extends Equatable {
     this.condition = PriceCondition.below,
     this.valueText = '',
     this.push = true,
-    this.whatsapp = true,
+    this.whatsapp = whatsAppAlertsEnabled,
     this.currentPrice,
     this.submitStatus = SubmitStatus.idle,
     this.submitFailure,

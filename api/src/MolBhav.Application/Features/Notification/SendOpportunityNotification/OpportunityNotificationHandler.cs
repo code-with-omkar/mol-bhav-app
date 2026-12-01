@@ -16,6 +16,7 @@ internal sealed class OpportunityNotificationHandler(
     INotificationRepository notifications,
     INotificationPreferencesRepository preferences,
     INotificationSender sender,
+    INotificationChannels availableChannels,
     IUnitOfWork unitOfWork,
     TimeProvider timeProvider) : IDomainEventHandler<MarketOpportunityFoundDomainEvent>
 {
@@ -27,7 +28,7 @@ internal sealed class OpportunityNotificationHandler(
     public async Task HandleAsync(MarketOpportunityFoundDomainEvent domainEvent, CancellationToken cancellationToken)
     {
         var prefs = await preferences.GetByUserIdAsync(domainEvent.UserId, cancellationToken);
-        var channels = AlertChannels.For(prefs);
+        var channels = AlertChannels.For(prefs, availableChannels.WhatsAppAvailable);
         if (channels.Count == 0)
         {
             return;

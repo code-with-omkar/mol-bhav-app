@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import 'notification_service.dart';
 
-/// Shows a notification that arrives while the app is open, and opens the
-/// alerts when one is tapped.
+/// Shows a notification that arrives while the app is open, and opens what
+/// it is about when one is tapped.
 class PushListener extends StatefulWidget {
   const PushListener({
     super.key,
@@ -18,9 +18,9 @@ class PushListener extends StatefulWidget {
   });
 
   final Stream<PushNotice> arrivals;
-  final Stream<void> taps;
-  final Future<bool> Function() startedFromNotification;
-  final VoidCallback onOpen;
+  final Stream<String> taps;
+  final Future<String?> Function() startedFromNotification;
+  final ValueChanged<String> onOpen;
   final Widget child;
 
   @override
@@ -29,18 +29,19 @@ class PushListener extends StatefulWidget {
 
 class _PushListenerState extends State<PushListener> {
   StreamSubscription<PushNotice>? _arrivals;
-  StreamSubscription<void>? _taps;
+  StreamSubscription<String>? _taps;
 
   @override
   void initState() {
     super.initState();
     _arrivals = widget.arrivals.listen(_show);
-    _taps = widget.taps.listen((_) => widget.onOpen());
+    _taps = widget.taps.listen(widget.onOpen);
     unawaited(_openIfStartedByTap());
   }
 
   Future<void> _openIfStartedByTap() async {
-    if (await widget.startedFromNotification() && mounted) widget.onOpen();
+    final location = await widget.startedFromNotification();
+    if (location != null && mounted) widget.onOpen(location);
   }
 
   void _show(PushNotice notice) {
@@ -59,7 +60,7 @@ class _PushListenerState extends State<PushListener> {
           persist: false,
           action: SnackBarAction(
             label: context.l10n.notificationView,
-            onPressed: widget.onOpen,
+            onPressed: () => widget.onOpen(notice.location),
           ),
         ),
       );
