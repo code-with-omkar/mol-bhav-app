@@ -36,6 +36,28 @@ class AppLocalizationsTa extends AppLocalizations {
   String get errorUnexpected => 'Something went wrong. Please try again.';
 
   @override
+  String get errorNotFound =>
+      'We could not find that. It may have been removed.';
+
+  @override
+  String get errorTooManyRequests =>
+      'Too many requests. Please wait a moment and try again.';
+
+  @override
+  String get errorUnavailable =>
+      'The service is unavailable right now. Please try again shortly.';
+
+  @override
+  String get pageNotFoundTitle => 'Page not found';
+
+  @override
+  String get pageNotFoundBody =>
+      'This page does not exist or has been removed.';
+
+  @override
+  String get goHome => 'Go to Home';
+
+  @override
   String get taglineTranslation =>
       'Know the value. Compare the price. Buy better.';
 

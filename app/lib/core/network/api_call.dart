@@ -72,10 +72,12 @@ LimitedFeature? limitedFeatureFor(String? code) => switch (code) {
   _ => null,
 };
 
-/// Reads the `message` (or RFC 7807 `detail`/`title`) from an error body.
+/// Reads the `message` (or RFC 7807 `detail`) from an error body. The generic
+/// `title` ("Not Found", "An unexpected error occurred.") is English whatever
+/// the app language, so it is never shown.
 String? serverMessage(Object? data) {
   if (data is Map<String, dynamic>) {
-    for (final key in const ['message', 'detail', 'title']) {
+    for (final key in const ['message', 'detail']) {
       final value = data[key];
       if (value is String && value.isNotEmpty) return value;
     }

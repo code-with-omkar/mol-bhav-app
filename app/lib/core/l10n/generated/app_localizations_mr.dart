@@ -36,6 +36,28 @@ class AppLocalizationsMr extends AppLocalizations {
   String get errorUnexpected => 'काहीतरी चूक झाली. कृपया पुन्हा प्रयत्न करा.';
 
   @override
+  String get errorNotFound =>
+      'ही माहिती सापडली नाही. ती कदाचित काढून टाकली असेल.';
+
+  @override
+  String get errorTooManyRequests =>
+      'खूप जास्त विनंत्या झाल्या. कृपया थोड्या वेळाने पुन्हा प्रयत्न करा.';
+
+  @override
+  String get errorUnavailable =>
+      'सेवा सध्या उपलब्ध नाही. कृपया थोड्या वेळाने पुन्हा प्रयत्न करा.';
+
+  @override
+  String get pageNotFoundTitle => 'पेज सापडले नाही';
+
+  @override
+  String get pageNotFoundBody =>
+      'हे पेज अस्तित्वात नाही किंवा काढून टाकले आहे.';
+
+  @override
+  String get goHome => 'होमवर जा';
+
+  @override
   String get taglineTranslation =>
       'मोल जाणा. भाव पारखा. अधिक चांगली खरेदी करा.';
 

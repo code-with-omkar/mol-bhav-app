@@ -37,6 +37,27 @@ class AppLocalizationsHi extends AppLocalizations {
   String get errorUnexpected => 'कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।';
 
   @override
+  String get errorNotFound =>
+      'यह जानकारी नहीं मिली। हो सकता है इसे हटा दिया गया हो।';
+
+  @override
+  String get errorTooManyRequests =>
+      'बहुत ज़्यादा अनुरोध हो गए। कृपया थोड़ी देर बाद फिर से कोशिश करें।';
+
+  @override
+  String get errorUnavailable =>
+      'सेवा अभी उपलब्ध नहीं है। कृपया थोड़ी देर बाद फिर से कोशिश करें।';
+
+  @override
+  String get pageNotFoundTitle => 'पेज नहीं मिला';
+
+  @override
+  String get pageNotFoundBody => 'यह पेज मौजूद नहीं है या हटा दिया गया है।';
+
+  @override
+  String get goHome => 'होम पर जाएँ';
+
+  @override
   String get taglineTranslation => 'मूल्य समझें। भाव परखें। बेहतर खरीदें।';
 
   @override

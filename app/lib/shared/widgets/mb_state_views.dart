@@ -13,7 +13,14 @@ String failureMessage(BuildContext context, Failure failure) {
   return switch (failure) {
     NetworkFailure() => l10n.errorNetwork,
     UnauthorizedFailure() => l10n.errorSession,
-    ServerFailure(:final message) => message ?? l10n.errorServer,
+    ServerFailure(:final statusCode, :final message) => switch (statusCode) {
+      429 => l10n.errorTooManyRequests,
+      502 || 503 || 504 => l10n.errorUnavailable,
+      final code? when code >= 500 => l10n.errorServer,
+      404 => message ?? l10n.errorNotFound,
+      400 => message ?? l10n.errorUnexpected,
+      _ => message ?? l10n.errorServer,
+    },
     LimitReachedFailure(:final message) => message ?? l10n.errorServer,
     _ => l10n.errorUnexpected,
   };
@@ -94,6 +101,28 @@ class MbErrorView extends StatelessWidget {
         icon: MbIcons.refresh,
         variant: MbButtonVariant.secondary,
         onPressed: onRetry,
+      ),
+    );
+  }
+}
+
+/// A page that does not exist (a mistyped or outdated link).
+class MbNotFoundView extends StatelessWidget {
+  const MbNotFoundView({super.key, required this.onHome});
+
+  final VoidCallback onHome;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return _MessageView(
+      icon: MbIcons.info,
+      message: '${l10n.pageNotFoundTitle}\n${l10n.pageNotFoundBody}',
+      action: MbButton(
+        label: l10n.goHome,
+        icon: MbIcons.home,
+        variant: MbButtonVariant.secondary,
+        onPressed: onHome,
       ),
     );
   }

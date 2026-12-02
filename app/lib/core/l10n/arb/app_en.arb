@@ -8,6 +8,12 @@
   "errorServer": "Something went wrong on our side. Please try again.",
   "errorSession": "Your session has expired. Please log in again.",
   "errorUnexpected": "Something went wrong. Please try again.",
+  "errorNotFound": "We could not find that. It may have been removed.",
+  "errorTooManyRequests": "Too many requests. Please wait a moment and try again.",
+  "errorUnavailable": "The service is unavailable right now. Please try again shortly.",
+  "pageNotFoundTitle": "Page not found",
+  "pageNotFoundBody": "This page does not exist or has been removed.",
+  "goHome": "Go to Home",
   "taglineTranslation": "Know the value. Compare the price. Buy better.",
   "@taglineTranslation": {
     "description": "Translation of the Hindi brand tagline, shown under it."

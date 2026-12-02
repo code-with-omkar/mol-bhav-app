@@ -22,6 +22,9 @@ import '../../features/admin/presentation/admin_features_cubit.dart';
 import '../../features/admin/presentation/admin_audit_cubit.dart';
 import '../../features/admin/presentation/admin_coupons_cubit.dart';
 import '../../features/admin/presentation/admin_coupons_page.dart';
+import '../../shared/widgets/mb_app_bar.dart';
+import '../../shared/widgets/mb_state_views.dart';
+import '../l10n/l10n.dart';
 import '../../features/admin/presentation/admin_subscriptions_cubit.dart';
 import '../../features/admin/presentation/admin_subscriptions_page.dart';
 import '../../features/admin/presentation/admin_plans_cubit.dart';
@@ -160,6 +163,11 @@ GoRouter createAppRouter(
   return GoRouter(
     navigatorKey: _rootKey,
     initialLocation: AppRoutes.home,
+    // A link that matches no screen.
+    errorBuilder: (context, state) => Scaffold(
+      appBar: MbAppBar(title: context.l10n.pageNotFoundTitle),
+      body: MbNotFoundView(onHome: () => context.go(AppRoutes.home)),
+    ),
     // Switching between the admin and user apps re-runs the guard too, and so
     // does finishing the first-launch permissions step.
     refreshListenable: Listenable.merge([session, adminMode, firstRun]),
