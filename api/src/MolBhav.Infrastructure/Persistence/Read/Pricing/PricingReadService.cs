@@ -1,4 +1,5 @@
 using Dapper;
+using MolBhav.Application.Abstractions.Localization;
 using MolBhav.Application.Abstractions.Pricing;
 using MolBhav.Application.Common.Models;
 using MolBhav.Application.Features.Pricing.Models;
@@ -14,7 +15,7 @@ namespace MolBhav.Infrastructure.Persistence.Read.Pricing;
 /// resolved with a pair of LEFT JOINs picked by <c>location_kind</c>, mirroring the two-nullable-FK model on
 /// <see cref="PriceRecord"/>.
 /// </summary>
-internal sealed class PricingReadService(IDbConnectionFactory connectionFactory) : IPricingReadService
+internal sealed class PricingReadService(IDbConnectionFactory connectionFactory, ILanguageContext languageContext) : IPricingReadService
 {
     private const string Products = Schemas.Catalog + "." + ProductConfiguration.TableName;
     private const string ProductTranslations = Schemas.Catalog + "." + ProductConfiguration.TranslationsTableName;
@@ -93,9 +94,9 @@ internal sealed class PricingReadService(IDbConnectionFactory connectionFactory)
         SELECT
             CASE WHEN r.mandi_id IS NOT NULL THEN 'Mandi' ELSE 'Supplier' END AS location_kind,
             COALESCE(m.id, sup.id) AS location_id,
-            COALESCE(m.name, sup.name) AS location_name,
-            d.name AS district_name,
-            st.name AS state_name,
+            COALESCE(m.local_names->>@Lang, m.name, sup.name) AS location_name,
+            coalesce(d.local_names->>@Lang, d.name) AS district_name,
+            coalesce(st.local_names->>@Lang, st.name) AS state_name,
             r.min_price, r.max_price, r.modal_price,
             u.code AS unit_code, u.symbol AS unit_symbol,
             r.arrival_quantity, r.record_date,
@@ -106,7 +107,7 @@ internal sealed class PricingReadService(IDbConnectionFactory connectionFactory)
         JOIN {PriceSources} src ON src.id = r.price_source_id
         WHERE (@DistrictId::uuid IS NULL OR d.id = @DistrictId::uuid)
           AND {PlausiblePrice}
-        ORDER BY CASE WHEN @CheapestFirst THEN r.modal_price END, st.name, d.name, location_name
+        ORDER BY CASE WHEN @CheapestFirst THEN r.modal_price END, coalesce(st.local_names->>@Lang, st.name), coalesce(d.local_names->>@Lang, d.name), location_name
         LIMIT @Limit OFFSET @Offset;
         """;
 
@@ -226,6 +227,7 @@ internal sealed class PricingReadService(IDbConnectionFactory connectionFactory)
         args.Add("LocationId", filter.LocationId);
         args.Add("SinceDate", filter.SinceDate);
         args.Add("CheapestFirst", filter.CheapestFirst);
+        args.Add("Lang", languageContext.CurrentLanguage);
         args.Add("Limit", filter.Page.PageSize);
         args.Add("Offset", filter.Page.Offset);
 

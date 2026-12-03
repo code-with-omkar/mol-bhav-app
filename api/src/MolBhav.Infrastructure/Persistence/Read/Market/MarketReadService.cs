@@ -1,4 +1,5 @@
 using Dapper;
+using MolBhav.Application.Abstractions.Localization;
 using MolBhav.Application.Abstractions.Market;
 using MolBhav.Application.Common.Models;
 using MolBhav.Application.Features.Market.Models;
@@ -8,10 +9,10 @@ namespace MolBhav.Infrastructure.Persistence.Read.Market;
 
 /// <summary>
 /// Market/location reads for the mobile screens (active items only) and the admin portal (inactive included).
-/// All SQL is parameterised; table names are compile-time constants. Names here are plain strings, unlike Catalog —
-/// no per-language translation for states/districts/mandis/suppliers yet.
+/// All SQL is parameterised; table names are compile-time constants. The mobile reads show states, districts and mandis
+/// in the request's language (<c>local_names</c> jsonb, English when missing); admin reads and suppliers stay English.
 /// </summary>
-internal sealed class MarketReadService(IDbConnectionFactory connectionFactory) : IMarketReadService
+internal sealed class MarketReadService(IDbConnectionFactory connectionFactory, ILanguageContext languageContext) : IMarketReadService
 {
     private const string States = Schemas.Market + "." + StateConfiguration.TableName;
     private const string Districts = Schemas.Market + "." + DistrictConfiguration.TableName;
@@ -19,13 +20,14 @@ internal sealed class MarketReadService(IDbConnectionFactory connectionFactory) 
     private const string Suppliers = Schemas.Market + "." + SupplierConfiguration.TableName;
 
     private const string StatesSql = $"""
-        SELECT s.id, s.name, s.code FROM {States} s WHERE s.is_active ORDER BY s.name;
+        SELECT s.id, coalesce(s.local_names->>@Lang, s.name) AS name, s.code FROM {States} s WHERE s.is_active ORDER BY 2;
         """;
 
     private const string DistrictsSql = $"""
         SELECT s.id FROM {States} s WHERE s.id = @StateId AND s.is_active;
 
-        SELECT d.id, d.name FROM {Districts} d WHERE d.state_id = @StateId AND d.is_active ORDER BY d.name;
+        SELECT d.id, coalesce(d.local_names->>@Lang, d.name) AS name, d.name AS english_name
+        FROM {Districts} d WHERE d.state_id = @StateId AND d.is_active ORDER BY 2;
         """;
 
     private const string MandiListFrom = $"""
@@ -38,7 +40,8 @@ internal sealed class MarketReadService(IDbConnectionFactory connectionFactory) 
         WHERE m.is_active AND d.is_active AND s.is_active
           AND (@DistrictId::uuid IS NULL OR m.district_id = @DistrictId::uuid)
           AND (@StateId::uuid IS NULL OR d.state_id = @StateId::uuid)
-          AND (@Pattern::text IS NULL OR m.code ILIKE @Pattern::text OR m.name ILIKE @Pattern::text)
+          AND (@Pattern::text IS NULL OR m.code ILIKE @Pattern::text OR m.name ILIKE @Pattern::text
+               OR m.local_names->>'hi' ILIKE @Pattern::text OR m.local_names->>'mr' ILIKE @Pattern::text)
         """;
 
     private static readonly string MandiListSql = $"""
@@ -46,10 +49,11 @@ internal sealed class MarketReadService(IDbConnectionFactory connectionFactory) 
         {MandiListFrom}
         {MandiListWhere};
 
-        SELECT m.id, m.code, m.name, m.district_id, d.name AS district_name, s.name AS state_name
+        SELECT m.id, m.code, coalesce(m.local_names->>@Lang, m.name) AS name, m.district_id,
+               coalesce(d.local_names->>@Lang, d.name) AS district_name, coalesce(s.local_names->>@Lang, s.name) AS state_name
         {MandiListFrom}
         {MandiListWhere}
-        ORDER BY s.name, d.name, m.name
+        ORDER BY 6, 5, 3
         LIMIT @Limit OFFSET @Offset;
         """;
 
@@ -132,14 +136,14 @@ internal sealed class MarketReadService(IDbConnectionFactory connectionFactory) 
     public async Task<IReadOnlyList<StateResponse>> GetStatesAsync(CancellationToken cancellationToken = default)
     {
         await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
-        var rows = await connection.QueryAsync<StateRow>(Command(StatesSql, null, cancellationToken));
+        var rows = await connection.QueryAsync<StateRow>(Command(StatesSql, new { Lang = languageContext.CurrentLanguage }, cancellationToken));
         return rows.Select(s => new StateResponse(s.Id, s.Name, s.Code)).ToArray();
     }
 
     public async Task<IReadOnlyList<DistrictResponse>?> GetDistrictsAsync(Guid stateId, CancellationToken cancellationToken = default)
     {
         await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
-        await using var grid = await connection.QueryMultipleAsync(Command(DistrictsSql, new { StateId = stateId }, cancellationToken));
+        await using var grid = await connection.QueryMultipleAsync(Command(DistrictsSql, new { StateId = stateId, Lang = languageContext.CurrentLanguage }, cancellationToken));
 
         var activeStateId = await grid.ReadSingleOrDefaultAsync<Guid?>();
         if (activeStateId is null)
@@ -148,7 +152,7 @@ internal sealed class MarketReadService(IDbConnectionFactory connectionFactory) 
         }
 
         var districts = await grid.ReadAsync<DistrictRow>();
-        return districts.Select(d => new DistrictResponse(d.Id, d.Name)).ToArray();
+        return districts.Select(d => new DistrictResponse(d.Id, d.Name, d.EnglishName)).ToArray();
     }
 
     public async Task<PagedResult<MandiResponse>> GetMandisAsync(
@@ -163,6 +167,7 @@ internal sealed class MarketReadService(IDbConnectionFactory connectionFactory) 
         var args = new DynamicParameters();
         args.Add("DistrictId", districtId);
         args.Add("StateId", stateId);
+        args.Add("Lang", languageContext.CurrentLanguage);
         args.Add("Pattern", ContainsPattern(search));
         args.Add("Limit", page.PageSize);
         args.Add("Offset", page.Offset);
@@ -310,6 +315,8 @@ internal sealed class MarketReadService(IDbConnectionFactory connectionFactory) 
         public Guid Id { get; init; }
 
         public string Name { get; init; } = string.Empty;
+
+        public string EnglishName { get; init; } = string.Empty;
     }
 
     private sealed class MandiRow

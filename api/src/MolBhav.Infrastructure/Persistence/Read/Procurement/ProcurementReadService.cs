@@ -32,7 +32,7 @@ internal sealed class ProcurementReadService(IDbConnectionFactory connectionFact
     private static readonly string VariantName = NameLateral(VariantTranslations, "variant_id", "v", "vn");
 
     private static readonly string RequirementsSql = $"""
-        SELECT r.id, r.variant_id, r.quantity, r.target_district_id, d.name AS target_district_name,
+        SELECT r.id, r.variant_id, r.quantity, r.target_district_id, coalesce(d.local_names->>@Lang, d.name) AS target_district_name,
                r.target_price, r.created_at_utc,
                p.id AS product_id, p.code AS product_code, pn.name AS product_name,
                p.sub_category_id, sn.name AS sub_category_name,

@@ -20,12 +20,14 @@ class RegionModel {
     name: json['name'] as String,
   );
 
-  /// `GET /market/states/{id}/districts` → `{ "id": "uuid", "name": "Nashik" }`.
-  /// District has no code — use name as a human-readable code stored in profile.
+  /// `GET /market/states/{id}/districts` →
+  /// `{ "id": "uuid", "name": "नासिक", "englishName": "Nashik" }`.
+  /// District has no code: the profile stores the English name, whatever
+  /// language [name] is shown in.
   factory RegionModel.fromDistrictJson(Map<String, dynamic> json) =>
       RegionModel(
         id: json['id'] as String,
-        code: json['name'] as String,
+        code: (json['englishName'] ?? json['name']) as String,
         name: json['name'] as String,
       );
 
@@ -52,7 +54,7 @@ class SavedProfileModel {
         displayName: str('displayName'),
         businessTypeId: str('businessTypeCode') ?? str('businessType'),
         stateCode: str('stateCode') ?? str('state'),
-        districtCode: str('districtName') ?? str('district'),
+        districtCode: str('district') ?? str('districtName'),
         preferredLanguage: str('preferredLanguage'),
         categoryCodes: {
           for (final c in (json['categories'] as List<dynamic>? ?? const []))

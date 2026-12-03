@@ -1,4 +1,5 @@
 using Dapper;
+using MolBhav.Application.Abstractions.Localization;
 using MolBhav.Application.Abstractions.Alerting;
 using MolBhav.Application.Abstractions.Catalog;
 using MolBhav.Application.Common.Models;
@@ -18,7 +19,8 @@ namespace MolBhav.Infrastructure.Persistence.Read.Alerting;
 /// Opportunity scan inputs and the opportunity screens. "Newest price per market" uses the same DISTINCT ON pattern as
 /// the comparison matrix, but keyed by variant too so two varieties are never compared with each other.
 /// </summary>
-internal sealed class MarketOpportunityReadService(IDbConnectionFactory connectionFactory) : IMarketOpportunityReadService
+internal sealed class MarketOpportunityReadService(IDbConnectionFactory connectionFactory, ILanguageContext languageContext)
+    : IMarketOpportunityReadService
 {
     private const string Opportunities = Schemas.Alerting + "." + MarketOpportunityConfiguration.TableName;
     private const string Watchlist = Schemas.Watchlist + "." + WatchlistItemConfiguration.TableName;
@@ -74,7 +76,8 @@ internal sealed class MarketOpportunityReadService(IDbConnectionFactory connecti
     private const string MarketPricesSql = $"""
         SELECT DISTINCT ON (COALESCE(r.mandi_id, r.supplier_id))
                r.location_kind, COALESCE(r.mandi_id, r.supplier_id) AS location_id,
-               COALESCE(m.name, sup.name) AS name, d.id AS district_id, d.name AS district_name,
+               COALESCE(m.local_names->>@Lang, m.name, sup.name) AS name, d.id AS district_id,
+               coalesce(d.local_names->>@Lang, d.name) AS district_name,
                r.modal_price, r.record_date
         FROM {PriceRecords} r
         LEFT JOIN {Mandis} m ON m.id = r.mandi_id AND m.is_active
@@ -93,9 +96,11 @@ internal sealed class MarketOpportunityReadService(IDbConnectionFactory connecti
     private static readonly string OpportunitySelect = $"""
         SELECT x.id, x.variant_id,
                x.home_location_kind, COALESCE(x.home_mandi_id, x.home_supplier_id) AS home_location_id,
-               COALESCE(hm.name, hs.name) AS home_name, hd.name AS home_district_name, x.home_price,
+               COALESCE(hm.local_names->>@Lang, hm.name, hs.name) AS home_name,
+               coalesce(hd.local_names->>@Lang, hd.name) AS home_district_name, x.home_price,
                x.best_location_kind, COALESCE(x.best_mandi_id, x.best_supplier_id) AS best_location_id,
-               COALESCE(bm.name, bs.name) AS best_name, bd.name AS best_district_name, x.best_price,
+               COALESCE(bm.local_names->>@Lang, bm.name, bs.name) AS best_name,
+               coalesce(bd.local_names->>@Lang, bd.name) AS best_district_name, x.best_price,
                x.landed_price, x.savings_percent, x.price_date, x.detected_on, x.detected_at_utc, x.is_read,
                p.id AS product_id, p.code AS product_code, pn.name AS product_name,
                p.sub_category_id, sn.name AS sub_category_name,
@@ -226,7 +231,9 @@ internal sealed class MarketOpportunityReadService(IDbConnectionFactory connecti
     {
         await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
         var rows = await connection.QueryAsync<MarketRow>(Command(
-            MarketPricesSql, new { ProductId = productId, VariantId = variantId, Since = since }, cancellationToken));
+            MarketPricesSql,
+            new { ProductId = productId, VariantId = variantId, Since = since, Lang = languageContext.CurrentLanguage },
+            cancellationToken));
 
         return rows.Select(r => new OpportunityMarketRow(
                 Enum.Parse<LocationKind>(r.LocationKind),

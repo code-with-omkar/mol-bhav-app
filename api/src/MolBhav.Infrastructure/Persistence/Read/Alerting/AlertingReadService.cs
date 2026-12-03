@@ -45,7 +45,7 @@ internal sealed class AlertingReadService(IDbConnectionFactory connectionFactory
                p.sub_category_id, sn.name AS sub_category_name,
                u.id AS unit_id, u.code AS unit_code, u.symbol AS unit_symbol, un.name AS unit_name,
                p.image_key, vn.name AS variant_name,
-               COALESCE(m.name, sup.name) AS location_name
+               COALESCE(m.local_names->>@Lang, m.name, sup.name) AS location_name
         FROM {AlertRules} x
         JOIN {Products} p ON p.id = x.product_id
         JOIN {SubCategories} s ON s.id = p.sub_category_id
@@ -71,7 +71,7 @@ internal sealed class AlertingReadService(IDbConnectionFactory connectionFactory
                p.sub_category_id, sn.name AS sub_category_name,
                u.id AS unit_id, u.code AS unit_code, u.symbol AS unit_symbol, un.name AS unit_name,
                p.image_key, vn.name AS variant_name,
-               COALESCE(m.name, sup.name) AS location_name
+               COALESCE(m.local_names->>@Lang, m.name, sup.name) AS location_name
         FROM {Alerts} x
         JOIN {Products} p ON p.id = x.product_id
         JOIN {SubCategories} s ON s.id = p.sub_category_id
