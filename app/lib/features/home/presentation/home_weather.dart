@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/settings/home_weather_animation_cubit.dart';
+import '../../../core/settings/weather_feature.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/mb_dimens.dart';
 import '../../../core/utils/statuses.dart';
@@ -40,7 +41,7 @@ class _HomeWeatherHeroState extends State<HomeWeatherHero> {
     super.initState();
     // A remembered station loads the forecast; otherwise this only records
     // that permission is needed — Home never prompts on its own.
-    context.read<WeatherCubit>().fetchForecast();
+    if (weatherEnabled) context.read<WeatherCubit>().fetchForecast();
   }
 
   Future<void> _onTap(WeatherState state) async {
@@ -65,6 +66,7 @@ class _HomeWeatherHeroState extends State<HomeWeatherHero> {
 
   @override
   Widget build(BuildContext context) {
+    if (!weatherEnabled) return widget.header(null);
     // Header rows above the greeting: safe area, padding, the 48px top row
     // and the gap below it.
     final top =

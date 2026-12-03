@@ -761,6 +761,10 @@ class AppLocalizationsMr extends AppLocalizations {
       'या दोन परवानग्यांसह MolBhav सर्वोत्तम काम करते. तुमचा फोन प्रत्येकासाठी विचारेल.';
 
   @override
+  String get permissionsIntroNotifications =>
+      'सूचना सुरू असल्यास MolBhav सर्वोत्तम काम करते. तुमचा फोन तुम्हाला विचारेल.';
+
+  @override
   String get permissionsNotificationsTitle => 'सूचना';
 
   @override

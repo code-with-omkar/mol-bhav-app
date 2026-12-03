@@ -9,6 +9,7 @@ import '../../catalog/presentation/when_category.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/locale/locale_cubit.dart';
 import '../../../core/settings/home_weather_animation_cubit.dart';
+import '../../../core/settings/weather_feature.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/session/admin_mode.dart';
 import '../../../core/share/deep_link_config.dart';
@@ -211,20 +212,21 @@ class _Content extends StatelessWidget {
             ),
             // Moving clouds/rain/sun behind the Home header; the weather
             // button and forecast stay when it is off.
-            BlocBuilder<HomeWeatherAnimationCubit, bool>(
-              bloc: getIt<HomeWeatherAnimationCubit>(),
-              builder: (context, animate) => MbListItem(
-                leading: const _WeatherIconDisc(),
-                title: l10n.homeWeatherAnimationTitle,
-                subtitle: l10n.homeWeatherAnimationSubtitle,
-                showChevron: false,
-                trailing: MbToggle(
-                  value: animate,
-                  semanticLabel: l10n.homeWeatherAnimationTitle,
-                  onChanged: getIt<HomeWeatherAnimationCubit>().set,
+            if (weatherEnabled)
+              BlocBuilder<HomeWeatherAnimationCubit, bool>(
+                bloc: getIt<HomeWeatherAnimationCubit>(),
+                builder: (context, animate) => MbListItem(
+                  leading: const _WeatherIconDisc(),
+                  title: l10n.homeWeatherAnimationTitle,
+                  subtitle: l10n.homeWeatherAnimationSubtitle,
+                  showChevron: false,
+                  trailing: MbToggle(
+                    value: animate,
+                    semanticLabel: l10n.homeWeatherAnimationTitle,
+                    onChanged: getIt<HomeWeatherAnimationCubit>().set,
+                  ),
                 ),
               ),
-            ),
           ],
         ),
         gap,

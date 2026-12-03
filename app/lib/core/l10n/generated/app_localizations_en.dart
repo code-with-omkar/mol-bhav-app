@@ -761,6 +761,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'MolBhav works best with these two permissions. Your phone will ask for each.';
 
   @override
+  String get permissionsIntroNotifications =>
+      'MolBhav works best with notifications on. Your phone will ask you.';
+
+  @override
   String get permissionsNotificationsTitle => 'Notifications';
 
   @override

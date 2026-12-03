@@ -96,6 +96,7 @@ import '../../features/auth/presentation/pages/otp_page.dart';
 import '../../features/home/presentation/home_cubit.dart';
 import '../../features/home/presentation/home_page.dart';
 import '../../features/weather/presentation/weather_page.dart';
+import '../settings/weather_feature.dart';
 import '../../features/markets/presentation/buying_opportunity_page.dart';
 import '../../features/markets/presentation/mandi_prices_cubit.dart';
 import '../../features/markets/presentation/mandi_prices_page.dart';
@@ -269,10 +270,11 @@ GoRouter createAppRouter(
                   child: const HomePage(),
                 ),
                 routes: [
-                  GoRoute(
-                    path: 'weather',
-                    builder: (context, state) => const WeatherPage(),
-                  ),
+                  if (weatherEnabled)
+                    GoRoute(
+                      path: 'weather',
+                      builder: (context, state) => const WeatherPage(),
+                    ),
                 ],
               ),
             ],

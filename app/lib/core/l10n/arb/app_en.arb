@@ -432,6 +432,7 @@
   "supplierCallFailed": "Could not open the phone app.",
   "permissionsTitle": "Allow permissions",
   "permissionsIntro": "MolBhav works best with these two permissions. Your phone will ask for each.",
+  "permissionsIntroNotifications": "MolBhav works best with notifications on. Your phone will ask you.",
   "permissionsNotificationsTitle": "Notifications",
   "permissionsNotificationsBody": "Price alerts and buying opportunities, when they happen.",
   "permissionsLocationTitle": "Location",

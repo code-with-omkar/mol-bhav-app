@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/permissions/first_run_permissions.dart';
+import '../../../core/settings/weather_feature.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/mb_dimens.dart';
 import '../../../shared/widgets/mb_button.dart';
@@ -43,7 +44,9 @@ class _PermissionsPageState extends State<PermissionsPage> {
               Text(l10n.permissionsTitle, style: t.h2.copyWith(color: c.ink)),
               const SizedBox(height: MbSpacing.s2),
               Text(
-                l10n.permissionsIntro,
+                weatherEnabled
+                    ? l10n.permissionsIntro
+                    : l10n.permissionsIntroNotifications,
                 style: t.body.copyWith(color: c.inkMuted),
               ),
               const SizedBox(height: MbSpacing.s4),
@@ -52,12 +55,14 @@ class _PermissionsPageState extends State<PermissionsPage> {
                 title: l10n.permissionsNotificationsTitle,
                 body: l10n.permissionsNotificationsBody,
               ),
-              const SizedBox(height: MbSpacing.s3),
-              _Reason(
-                icon: MbIcons.market,
-                title: l10n.permissionsLocationTitle,
-                body: l10n.permissionsLocationBody,
-              ),
+              if (weatherEnabled) ...[
+                const SizedBox(height: MbSpacing.s3),
+                _Reason(
+                  icon: MbIcons.market,
+                  title: l10n.permissionsLocationTitle,
+                  body: l10n.permissionsLocationBody,
+                ),
+              ],
               const Spacer(),
               MbButton(
                 label: l10n.permissionsAllow,

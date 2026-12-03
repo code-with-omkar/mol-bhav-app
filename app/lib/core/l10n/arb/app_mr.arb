@@ -182,6 +182,7 @@
   "supplierCallFailed": "फोन ॲप उघडता आले नाही.",
   "permissionsTitle": "काही परवानग्या द्या",
   "permissionsIntro": "या दोन परवानग्यांसह MolBhav सर्वोत्तम काम करते. तुमचा फोन प्रत्येकासाठी विचारेल.",
+  "permissionsIntroNotifications": "सूचना सुरू असल्यास MolBhav सर्वोत्तम काम करते. तुमचा फोन तुम्हाला विचारेल.",
   "permissionsNotificationsTitle": "सूचना",
   "permissionsNotificationsBody": "भाव अलर्ट आणि खरेदीच्या संधी, त्या येताच.",
   "permissionsLocationTitle": "स्थान",

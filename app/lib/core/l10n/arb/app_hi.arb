@@ -182,6 +182,7 @@
   "supplierCallFailed": "फ़ोन ऐप नहीं खुल सका।",
   "permissionsTitle": "कुछ अनुमतियाँ दें",
   "permissionsIntro": "इन दो अनुमतियों के साथ MolBhav सबसे अच्छा काम करता है। आपका फ़ोन हर एक के लिए पूछेगा।",
+  "permissionsIntroNotifications": "सूचनाएँ चालू होने पर MolBhav सबसे अच्छा काम करता है। आपका फ़ोन आपसे पूछेगा।",
   "permissionsNotificationsTitle": "सूचनाएँ",
   "permissionsNotificationsBody": "भाव अलर्ट और खरीदारी के मौके, जैसे ही वे आएँ।",
   "permissionsLocationTitle": "स्थान",

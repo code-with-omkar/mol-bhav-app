@@ -64,7 +64,6 @@ internal static class LegalPages
           <li><strong>Profile:</strong> business type, state, district, language and the product categories you choose.</li>
           <li><strong>What you do in the app:</strong> watchlist, alerts, procurement requirements, reports, support messages and notification settings.</li>
           <li><strong>Device:</strong> a notification token, if you allow notifications, and technical records such as IP address and request logs.</li>
-          <li><strong>Location:</strong> approximate location, only if you allow it, to suggest nearby markets.</li>
           <li><strong>Advertising:</strong> the advertising partner may read your device's advertising identifier to show ads.</li>
         </ul>
 

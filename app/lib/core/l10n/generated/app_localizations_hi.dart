@@ -760,6 +760,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'इन दो अनुमतियों के साथ MolBhav सबसे अच्छा काम करता है। आपका फ़ोन हर एक के लिए पूछेगा।';
 
   @override
+  String get permissionsIntroNotifications =>
+      'सूचनाएँ चालू होने पर MolBhav सबसे अच्छा काम करता है। आपका फ़ोन आपसे पूछेगा।';
+
+  @override
   String get permissionsNotificationsTitle => 'सूचनाएँ';
 
   @override

@@ -1420,6 +1420,12 @@ abstract class AppLocalizations {
   /// **'MolBhav works best with these two permissions. Your phone will ask for each.'**
   String get permissionsIntro;
 
+  /// No description provided for @permissionsIntroNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'MolBhav works best with notifications on. Your phone will ask you.'**
+  String get permissionsIntroNotifications;
+
   /// No description provided for @permissionsNotificationsTitle.
   ///
   /// In en, this message translates to:

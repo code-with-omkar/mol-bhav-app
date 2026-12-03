@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:mol_bhav/core/permissions/first_run_permissions.dart';
 import 'package:mol_bhav/core/permissions/location_permission_handler.dart';
+import 'package:mol_bhav/core/settings/weather_feature.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _MockLocation extends Mock implements LocationPermissionHandler {}
@@ -30,6 +31,15 @@ void main() {
     expect(step.pending, isFalse);
     expect(notified, 1);
   });
+
+  test('while weather is hidden, allowing never asks for location', () async {
+    final step = await build();
+
+    await step.allow();
+
+    verifyNever(() => location.resolve());
+    expect(step.pending, isFalse);
+  }, skip: weatherEnabled);
 
   test('once done it stays done on the next launch', () async {
     expect(

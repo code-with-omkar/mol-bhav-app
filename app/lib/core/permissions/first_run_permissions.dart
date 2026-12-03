@@ -3,9 +3,10 @@ import 'package:injectable/injectable.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../settings/weather_feature.dart';
 import 'location_permission_handler.dart';
 
-/// The one-time "allow notifications and location" step shown on the first
+/// The one-time "allow notifications (and location, for weather)" step shown on the first
 /// launch after install, before Login. The router listens to it, so finishing
 /// (allowing or skipping) moves the user on.
 ///
@@ -31,7 +32,8 @@ class FirstRunPermissions extends ChangeNotifier {
     } on Object {
       // A denied or unsupported prompt never blocks the first launch.
     }
-    await _location.resolve();
+    // Only weather uses location, so it is not asked for while weather is off.
+    if (weatherEnabled) await _location.resolve();
     await finish();
   }
 
