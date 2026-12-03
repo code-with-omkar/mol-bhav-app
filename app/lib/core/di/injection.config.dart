@@ -807,6 +807,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i695.UpdateNotifications>(
       () => _i695.UpdateNotifications(gh<_i695.AccountRepository>()),
     );
+    gh.factory<_i695.UpdatePreferredLanguage>(
+      () => _i695.UpdatePreferredLanguage(gh<_i695.AccountRepository>()),
+    );
     gh.factory<_i695.SignOut>(
       () => _i695.SignOut(gh<_i695.AccountRepository>()),
     );
@@ -889,13 +892,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i339.GetSupportContact>(),
       ),
     );
-    gh.factory<_i957.MoreCubit>(
-      () => _i957.MoreCubit(
-        gh<_i737.ProfileCubit>(),
-        gh<_i695.SignOut>(),
-        gh<_i552.NotificationService>(),
-      ),
-    );
     gh.lazySingleton<_i645.WeatherCubit>(
       () => _i645.WeatherCubit(
         gh<_i524.WeatherRepository>(),
@@ -914,6 +910,15 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i969.AdRequestFactory>(),
         gh<_i1056.InterstitialPacer>(),
         gh<_i737.ProfileCubit>(),
+      ),
+    );
+    gh.factory<_i957.MoreCubit>(
+      () => _i957.MoreCubit(
+        gh<_i737.ProfileCubit>(),
+        gh<_i695.SignOut>(),
+        gh<_i552.NotificationService>(),
+        gh<_i243.LocaleCubit>(),
+        gh<_i695.UpdatePreferredLanguage>(),
       ),
     );
     gh.factory<_i806.GetCommodities>(

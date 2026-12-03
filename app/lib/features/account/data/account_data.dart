@@ -16,6 +16,8 @@ import '../domain/account.dart';
 abstract interface class AccountRemoteDataSource {
   Future<Map<String, dynamic>> getProfile();
 
+  Future<void> updateProfile(Map<String, dynamic> body);
+
   Future<void> updateNotifications(Map<String, dynamic> body);
 
   Future<void> changePassword(Map<String, dynamic> body);
@@ -32,6 +34,10 @@ class DioAccountRemoteDataSource implements AccountRemoteDataSource {
   @override
   Future<Map<String, dynamic>> getProfile() async =>
       (await _dio.get<Map<String, dynamic>>('/profile')).data!;
+
+  @override
+  Future<void> updateProfile(Map<String, dynamic> body) =>
+      _dio.put<void>('/profile', data: body);
 
   @override
   Future<void> updateNotifications(Map<String, dynamic> body) async {
@@ -107,6 +113,23 @@ class AccountRepositoryImpl implements AccountRepository {
   }) => runApiCall(
     () => _remote.updateNotifications({'push': push, 'whatsapp': whatsapp}),
   );
+
+  @override
+  Future<Result<void>> updateLanguage(String code) => runApiCall(() async {
+    // PUT /profile is a full replacement: send back what is saved, in the
+    // keys the server accepts (district is the English name).
+    final j = await _remote.getProfile();
+    await _remote.updateProfile({
+      'displayName': j.strOrNull('displayName'),
+      'businessType':
+          j.strOrNull('businessTypeCode') ?? j.strOrNull('businessType'),
+      'state': j.strOrNull('stateCode') ?? j.strOrNull('state'),
+      'district': j.strOrNull('district') ?? j.strOrNull('districtName'),
+      'preferredLanguage': code,
+      'categories': j.strings('categories'),
+    });
+    await invalidateProfile();
+  });
 
   @override
   Future<Result<void>> changePassword({

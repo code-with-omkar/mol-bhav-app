@@ -117,6 +117,9 @@ abstract interface class AccountRepository {
     required bool whatsapp,
   });
 
+  /// Saves the language used for alerts and reports on the account.
+  Future<Result<void>> updateLanguage(String code);
+
   /// Sets a new password. [currentPassword] is required when the account
   /// already has one; null sets a first password.
   Future<Result<void>> changePassword({
@@ -177,6 +180,15 @@ class UpdateNotifications {
 
   Future<Result<void>> call({required bool push, required bool whatsapp}) =>
       _repository.updateNotifications(push: push, whatsapp: whatsapp);
+}
+
+@injectable
+class UpdatePreferredLanguage {
+  const UpdatePreferredLanguage(this._repository);
+
+  final AccountRepository _repository;
+
+  Future<Result<void>> call(String code) => _repository.updateLanguage(code);
 }
 
 @injectable

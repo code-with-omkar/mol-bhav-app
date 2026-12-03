@@ -7,6 +7,7 @@ import '../../../core/ads/ad_personalisation.dart';
 import '../../../core/di/injection.dart';
 import '../../catalog/presentation/when_category.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/locale/app_language.dart';
 import '../../../core/locale/locale_cubit.dart';
 import '../../../core/settings/home_weather_animation_cubit.dart';
 import '../../../core/settings/weather_feature.dart';
@@ -109,12 +110,11 @@ class _Content extends StatelessWidget {
                   : profile.categoryNames.join(', '),
               onTap: () => context.push<bool>(AppRoutes.editCategories),
             ),
-            // Changing language here has no screen in the design yet; the
-            // picker is on Login.
             MbListItem(
               icon: MbIcons.language,
               title: l10n.languageLabel,
               value: language.nativeName,
+              onTap: () => _pickLanguage(context, language),
             ),
             if (context.featureOn(AppFeature.reports))
               MbListItem(
@@ -261,6 +261,38 @@ class _Content extends StatelessWidget {
       ],
     );
   }
+}
+
+Future<void> _pickLanguage(BuildContext context, AppLanguage current) async {
+  final cubit = context.read<MoreCubit>();
+  final picked = await showModalBottomSheet<AppLanguage>(
+    context: context,
+    useRootNavigator: true,
+    useSafeArea: true,
+    isScrollControlled: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(MbRadius.lg)),
+    ),
+    builder: (sheet) => SafeArea(
+      child: SingleChildScrollView(
+        padding: MbSpacing.screenPadding,
+        child: MbGroup(
+          children: [
+            for (final language in AppLanguage.values)
+              MbListItem(
+                title: language.nativeName,
+                showChevron: false,
+                trailing: language == current
+                    ? Icon(Icons.check, color: sheet.mbColors.ink)
+                    : null,
+                onTap: () => Navigator.of(sheet).pop(language),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+  if (picked != null) await cubit.selectLanguage(picked);
 }
 
 /// Weather icon in the same disc as the design-system list icons (the icon set
