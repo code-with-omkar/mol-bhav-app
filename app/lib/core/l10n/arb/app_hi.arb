@@ -112,7 +112,7 @@
   "differenceCaption": "{quantity} पर, {market} में खरीदने की तुलना में",
   "howCalculated": "हमने यह कैसे निकाला",
   "calculationLine": "({reference} − {best}) × {quantity} = {total}। दूसरे जिलों के भाव में भाड़ा और हैंडलिंग शामिल है।",
-  "viewSuppliers": "{market} के सप्लायर देखें",
+  "viewMarketPrices": "{market} के भाव देखें",
   "watchlistTitle": "मेरी वॉचलिस्ट",
   "search": "खोजें",
   "addItem": "आइटम जोड़ें",

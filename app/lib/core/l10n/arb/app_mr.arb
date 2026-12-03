@@ -112,7 +112,7 @@
   "differenceCaption": "{quantity} वर, {market} मध्ये खरेदीच्या तुलनेत",
   "howCalculated": "आम्ही हे कसे काढले",
   "calculationLine": "({reference} − {best}) × {quantity} = {total}. इतर जिल्ह्यांच्या भावात वाहतूक आणि हाताळणी खर्च समाविष्ट आहे.",
-  "viewSuppliers": "{market} मधील पुरवठादार पहा",
+  "viewMarketPrices": "{market} मधील भाव पहा",
   "watchlistTitle": "माझी वॉचलिस्ट",
   "search": "शोधा",
   "addItem": "आयटम जोडा",

@@ -141,7 +141,7 @@
   "differenceCaption": "on {quantity} vs. buying in {market}",
   "howCalculated": "How we calculated this",
   "calculationLine": "({reference} − {best}) × {quantity} = {total}. Prices from other districts include transport and handling.",
-  "viewSuppliers": "View {market} Suppliers",
+  "viewMarketPrices": "View prices at {market}",
   "watchlistTitle": "My Watchlist",
   "search": "Search",
   "addItem": "Add item",
@@ -358,7 +358,7 @@
       }
     }
   },
-  "@viewSuppliers": {
+  "@viewMarketPrices": {
     "placeholders": {
       "market": {
         "type": "String"

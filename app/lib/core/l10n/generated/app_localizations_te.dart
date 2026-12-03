@@ -400,8 +400,8 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String viewSuppliers(String market) {
-    return 'View $market Suppliers';
+  String viewMarketPrices(String market) {
+    return 'View prices at $market';
   }
 
   @override

@@ -64,7 +64,7 @@ class BuyingOpportunityPage extends StatelessWidget {
                   // The comparison for this product, with the best market
                   // highlighted: its prices, trend and share actions.
                   child: MbButton(
-                    label: l10n.viewSuppliers(best.marketName),
+                    label: l10n.viewMarketPrices(best.marketName),
                     size: MbButtonSize.lg,
                     block: true,
                     onPressed: data == null

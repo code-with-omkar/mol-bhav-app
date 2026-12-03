@@ -785,11 +785,11 @@ abstract class AppLocalizations {
     String total,
   );
 
-  /// No description provided for @viewSuppliers.
+  /// No description provided for @viewMarketPrices.
   ///
   /// In en, this message translates to:
-  /// **'View {market} Suppliers'**
-  String viewSuppliers(String market);
+  /// **'View prices at {market}'**
+  String viewMarketPrices(String market);
 
   /// No description provided for @watchlistTitle.
   ///

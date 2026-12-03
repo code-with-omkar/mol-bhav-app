@@ -400,8 +400,8 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String viewSuppliers(String market) {
-    return '$market के सप्लायर देखें';
+  String viewMarketPrices(String market) {
+    return '$market के भाव देखें';
   }
 
   @override
