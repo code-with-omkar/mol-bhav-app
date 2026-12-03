@@ -22,12 +22,24 @@ String formatPaise(int paise) => _paise.format(paise / 100);
 String formatPercent(num value) => value.toDouble().toStringAsFixed(1);
 
 /// `09:45 AM` in the given locale.
-String formatClock(DateTime time, String locale) =>
-    DateFormat('hh:mm a', locale).format(time);
+String formatClock(DateTime time, String locale) {
+  // intl's Marathi day periods are a bare "a" / "p".
+  if (locale == 'mr') {
+    final period = time.hour < 12 ? 'म.पू.' : 'म.उ.';
+    return '${DateFormat('hh:mm', locale).format(time)} $period';
+  }
+  return DateFormat('hh:mm a', locale).format(time);
+}
 
 /// `27 Sep 2026, 10:42 AM` in the given locale, in the device's timezone.
-String formatDateTime(DateTime time, String locale) =>
-    DateFormat.yMMMd(locale).add_jm().format(time.toLocal());
+String formatDateTime(DateTime time, String locale) {
+  final local = time.toLocal();
+  if (locale == 'mr') {
+    return '${DateFormat.yMMMd(locale).format(local)}, '
+        '${formatClock(local, locale)}';
+  }
+  return DateFormat.yMMMd(locale).add_jm().format(local);
+}
 
 /// `16 Sep` in the given locale.
 String formatDayMonth(DateTime date, String locale) =>
