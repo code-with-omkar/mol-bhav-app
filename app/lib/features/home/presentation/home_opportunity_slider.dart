@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -11,8 +13,8 @@ import '../../../shared/widgets/category_visuals.dart';
 import '../../../shared/widgets/mb_cards.dart';
 import '../domain/home_entities.dart';
 
-/// Top opportunities on Home, one card at a time: swipe left/right (or tap a
-/// dot) to move between them. The height follows the card on screen, so a
+/// Top opportunities on Home, one card at a time: it moves on by itself, and
+/// a swipe or a tap on a dot moves between them. The height follows the card on screen, so a
 /// short card never leaves a gap and a long one is never clipped.
 class HomeOpportunitySlider extends StatefulWidget {
   const HomeOpportunitySlider({super.key, required this.items});
@@ -25,12 +27,48 @@ class HomeOpportunitySlider extends StatefulWidget {
 
 class _HomeOpportunitySliderState extends State<HomeOpportunitySlider> {
   static const _duration = Duration(milliseconds: 280);
+  static const _dwell = Duration(seconds: 5);
+
+  Timer? _timer;
 
   int _index = 0;
 
   /// +1 when moving to the next card, -1 for the previous one; sets which
   /// side the new card slides in from.
   int _direction = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    _restartTimer();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  /// A fresh wait, so a card the user just chose gets its full time.
+  void _restartTimer() {
+    _timer?.cancel();
+    _timer = Timer.periodic(_dwell, (_) => _advance());
+  }
+
+  void _advance() {
+    // Stay put when Home is hidden or covered, and for users who turned
+    // animations off.
+    if (widget.items.length < 2 ||
+        !TickerMode.valuesOf(context).enabled ||
+        !(ModalRoute.of(context)?.isCurrent ?? true) ||
+        MediaQuery.disableAnimationsOf(context)) {
+      return;
+    }
+    setState(() {
+      _direction = 1;
+      _index = (_index + 1) % widget.items.length;
+    });
+  }
 
   @override
   void didUpdateWidget(HomeOpportunitySlider oldWidget) {
@@ -46,6 +84,7 @@ class _HomeOpportunitySliderState extends State<HomeOpportunitySlider> {
       _direction = index > _index ? 1 : -1;
       _index = index;
     });
+    _restartTimer();
   }
 
   void _onSwipe(DragEndDetails details) {
