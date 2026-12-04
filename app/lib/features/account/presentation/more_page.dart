@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../core/ads/ad_personalisation.dart';
 import '../../../core/di/injection.dart';
+import '../../catalog/presentation/photo_credits_page.dart';
 import '../../catalog/presentation/when_category.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/locale/app_language.dart';
@@ -248,6 +249,15 @@ class _Content extends StatelessWidget {
               icon: MbIcons.help,
               title: l10n.helpSupport,
               onTap: () => context.go(AppRoutes.helpSupport),
+            ),
+            MbListItem(
+              icon: MbIcons.report,
+              title: l10n.photoCredits,
+              onTap: () => Navigator.of(context, rootNavigator: true).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const PhotoCreditsPage(),
+                ),
+              ),
             ),
             MbListItem(
               icon: MbIcons.logout,

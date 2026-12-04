@@ -3527,4 +3527,11 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get editQuantityHelper => 'या प्रमाणासाठी बचत पुन्हा मोजते.';
+
+  @override
+  String get photoCredits => 'फोटो श्रेय';
+
+  @override
+  String get photoCreditsNote =>
+      'काही उत्पादनांचे फोटो विकिमीडिया कॉमन्समधील आहेत; ते कापून लहान केले आहेत. स्रोत आणि परवाना पाहण्यासाठी फोटोवर टॅप करा.';
 }

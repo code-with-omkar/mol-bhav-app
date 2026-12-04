@@ -25,10 +25,12 @@ class MarketOpportunity extends Equatable {
     required this.priceDate,
     required this.detectedAt,
     required this.isRead,
+    this.productCode = '',
   });
 
   final String id;
   final String productId;
+  final String productCode;
   final String productName;
   final String? variantName;
   final String unit;
@@ -54,6 +56,7 @@ class MarketOpportunity extends Equatable {
   List<Object?> get props => [
     id,
     productId,
+    productCode,
     productName,
     variantName,
     unit,

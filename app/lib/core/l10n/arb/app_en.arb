@@ -1902,5 +1902,9 @@
   "editQuantityTitle": "Required quantity",
   "@editQuantityTitle": {},
   "editQuantityHelper": "Recalculates the saving for this quantity.",
-  "@editQuantityHelper": {}
+  "@editQuantityHelper": {},
+  "photoCredits": "Photo credits",
+  "@photoCredits": {},
+  "photoCreditsNote": "Some product photos are from Wikimedia Commons, cropped and resized. Tap a photo to see its source and licence.",
+  "@photoCreditsNote": {}
 }

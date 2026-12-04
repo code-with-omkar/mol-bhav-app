@@ -3534,4 +3534,11 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get editQuantityHelper => 'Recalculates the saving for this quantity.';
+
+  @override
+  String get photoCredits => 'Photo credits';
+
+  @override
+  String get photoCreditsNote =>
+      'Some product photos are from Wikimedia Commons, cropped and resized. Tap a photo to see its source and licence.';
 }

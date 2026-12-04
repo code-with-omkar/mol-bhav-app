@@ -40,6 +40,7 @@ class WatchlistItem extends Equatable {
     required this.marketId,
     required this.name,
     required this.categoryCode,
+    this.productCode = '',
     required this.price,
     required this.unit,
     required this.percent,
@@ -60,6 +61,9 @@ class WatchlistItem extends Equatable {
   final String marketId;
   final String name;
   final String categoryCode;
+
+  /// Chooses the product picture.
+  final String productCode;
   final num price;
   final String unit;
   final double? percent;
@@ -79,6 +83,7 @@ class WatchlistItem extends Equatable {
     marketId,
     name,
     categoryCode,
+    productCode,
     price,
     unit,
     percent,

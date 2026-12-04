@@ -63,6 +63,7 @@ class TopOpportunity extends Equatable {
     required this.commodityId,
     required this.product,
     required this.categoryCode,
+    this.productCode = '',
     required this.priceSource,
     required this.updatedAt,
     required this.price,
@@ -79,6 +80,7 @@ class TopOpportunity extends Equatable {
   final String commodityId;
   final String product;
   final String categoryCode;
+  final String productCode;
 
   /// Where the headline price comes from, e.g. "Mandi Price (Pune)".
   final String priceSource;
@@ -104,6 +106,7 @@ class TopOpportunity extends Equatable {
     commodityId,
     product,
     categoryCode,
+    productCode,
     priceSource,
     updatedAt,
     price,
@@ -124,6 +127,7 @@ class WatchlistPreview extends Equatable {
     required this.marketId,
     required this.name,
     required this.categoryCode,
+    this.productCode = '',
     required this.price,
     required this.unit,
     required this.percent,
@@ -133,6 +137,7 @@ class WatchlistPreview extends Equatable {
   final String marketId;
   final String name;
   final String categoryCode;
+  final String productCode;
   final num price;
   final String unit;
   final double? percent;
@@ -143,6 +148,7 @@ class WatchlistPreview extends Equatable {
     marketId,
     name,
     categoryCode,
+    productCode,
     price,
     unit,
     percent,

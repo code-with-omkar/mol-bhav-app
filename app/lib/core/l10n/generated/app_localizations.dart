@@ -6233,6 +6233,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recalculates the saving for this quantity.'**
   String get editQuantityHelper;
+
+  /// No description provided for @photoCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo credits'**
+  String get photoCredits;
+
+  /// No description provided for @photoCreditsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Some product photos are from Wikimedia Commons, cropped and resized. Tap a photo to see its source and licence.'**
+  String get photoCreditsNote;
 }
 
 class _AppLocalizationsDelegate

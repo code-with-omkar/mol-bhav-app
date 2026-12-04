@@ -1017,5 +1017,7 @@
   "opportunitiesEmpty": "अभी कोई ख़रीद अवसर नहीं। जब आपकी वॉचलिस्ट का कोई उत्पाद खर्च के बाद किसी दूसरे बाज़ार में कम से कम 10% सस्ता हो, तब यहाँ दिखेगा।",
   "opportunityShareText": "{product}: {market} में {price}/{unit} — {quantity} पर {reference} से {saving} सस्ता (खर्च के बाद)। MolBhav पर मिला।",
   "editQuantityTitle": "आवश्यक मात्रा",
-  "editQuantityHelper": "इस मात्रा के लिए बचत फिर से गिनता है।"
+  "editQuantityHelper": "इस मात्रा के लिए बचत फिर से गिनता है।",
+  "photoCredits": "फ़ोटो श्रेय",
+  "photoCreditsNote": "कुछ उत्पाद फ़ोटो विकिमीडिया कॉमन्स से हैं, जिन्हें काटकर छोटा किया गया है। स्रोत और लाइसेंस देखने के लिए फ़ोटो पर टैप करें।"
 }

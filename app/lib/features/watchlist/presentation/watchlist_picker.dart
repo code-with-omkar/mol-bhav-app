@@ -18,6 +18,7 @@ import '../../../shared/widgets/mb_icon.dart';
 import '../../../shared/widgets/mb_panels.dart';
 import '../../../shared/widgets/mb_price.dart';
 import '../../../shared/widgets/mb_state_views.dart';
+import '../../catalog/presentation/product_images.dart';
 import '../../../shared/widgets/mb_text_field.dart';
 import '../../account/presentation/profile_cubit.dart';
 import '../../catalog/domain/catalog.dart';
@@ -204,6 +205,7 @@ class WatchlistPickerPage extends StatelessWidget {
                 leading: MbThumb(
                   icon: categoryIcon(code),
                   tone: categoryTint(code),
+                  image: productImageAsset(p.code),
                 ),
                 title: p.name,
                 subtitle: p.subCategoryName.isEmpty ? null : p.subCategoryName,

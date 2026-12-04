@@ -16,6 +16,7 @@ import '../../../shared/widgets/mb_icons.dart';
 import '../../../shared/widgets/mb_panels.dart';
 import '../../../shared/widgets/mb_state_views.dart';
 import '../../monetization/presentation/ads/banner_ad_slot.dart';
+import '../../catalog/presentation/product_images.dart';
 import '../domain/alerts.dart';
 import 'alerts_cubits.dart';
 
@@ -170,6 +171,7 @@ class _AlertTile extends StatelessWidget {
     final location = alert.locationName;
     final rose = alert.percentChange >= 0;
     return MbAlertCard(
+      image: productImageAsset(alert.productCode),
       variant: switch (alert.kind) {
         AlertKind.signal => MbAlertVariant.signal,
         AlertKind.spike => MbAlertVariant.spike,

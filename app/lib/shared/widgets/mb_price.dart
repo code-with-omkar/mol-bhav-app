@@ -97,8 +97,15 @@ class MbPriceChange extends StatelessWidget {
 
 /// 32px tinted square holding a category or concept icon.
 class MbThumb extends StatelessWidget {
-  const MbThumb({super.key, required this.icon, this.tone = MbTone.neutral});
+  const MbThumb({
+    super.key,
+    required this.icon,
+    this.tone = MbTone.neutral,
+    this.image,
+  });
 
+  /// Asset path of a picture shown instead of [icon].
+  final String? image;
   final MbIcons icon;
   final MbTone tone;
 
@@ -111,6 +118,19 @@ class MbThumb extends StatelessWidget {
       MbTone.navy => (c.hero, c.bhavAmber),
       MbTone.neutral => (c.surfaceGreenSoft, c.inkMuted),
     };
+    if (image != null) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(MbRadius.sm),
+        child: Image.asset(
+          image!,
+          width: 40,
+          height: 40,
+          fit: BoxFit.cover,
+          cacheWidth: 120,
+          excludeFromSemantics: true,
+        ),
+      );
+    }
     return Container(
       width: 32,
       height: 32,
@@ -239,6 +259,7 @@ class MbPriceRow extends StatelessWidget {
     this.meta,
     this.thumb,
     this.thumbTone = MbTone.neutral,
+    this.thumbImage,
     this.unit,
     this.change,
     this.percent,
@@ -259,6 +280,7 @@ class MbPriceRow extends StatelessWidget {
   final String? meta;
   final MbIcons? thumb;
   final MbTone thumbTone;
+  final String? thumbImage;
   final String? unit;
   final num? change;
   final double? percent;
@@ -298,7 +320,7 @@ class MbPriceRow extends StatelessWidget {
       child: Row(
         children: [
           if (thumb != null) ...[
-            MbThumb(icon: thumb!, tone: thumbTone),
+            MbThumb(icon: thumb!, tone: thumbTone, image: thumbImage),
             const SizedBox(width: MbSpacing.s3),
           ],
           Expanded(

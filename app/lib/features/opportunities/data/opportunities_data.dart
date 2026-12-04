@@ -103,6 +103,7 @@ class OpportunitiesRepositoryImpl implements OpportunitiesRepository {
     return MarketOpportunity(
       id: o.str('id'),
       productId: product.str('id'),
+      productCode: product.strOrNull('code') ?? '',
       productName: product.str('name'),
       variantName: variant != null && variant.isNotEmpty ? variant : null,
       unit: product.obj('defaultUnit').str('symbol'),

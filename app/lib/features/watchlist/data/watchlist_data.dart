@@ -99,6 +99,7 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
       marketId: '',
       name: product.str('name'),
       categoryCode: '',
+      productCode: product.strOrNull('code') ?? '',
       price: i.numberOrNull('latestPrice') ?? 0,
       unit: i.strOrNull('priceUnitSymbol') ?? unit.str('symbol'),
       percent: i.decimalOrNull('percentChange'),

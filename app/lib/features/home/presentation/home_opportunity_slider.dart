@@ -11,6 +11,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/utils/timestamps.dart';
 import '../../../shared/widgets/category_visuals.dart';
 import '../../../shared/widgets/mb_cards.dart';
+import '../../catalog/presentation/product_images.dart';
 import '../domain/home_entities.dart';
 
 /// Top opportunities on Home, one card at a time: it moves on by itself, and
@@ -178,6 +179,7 @@ class _OpportunityCard extends StatelessWidget {
           ? null
           : l10n.bestPriceIn(top.bestMarketName!),
       thumb: categoryIcon(top.categoryCode),
+      thumbImage: productImageAsset(top.productCode),
       tone: categoryTint(top.categoryCode),
       actionLabel: top.opportunityId != null
           ? l10n.viewDetails

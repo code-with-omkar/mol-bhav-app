@@ -40,9 +40,13 @@ class AlertItem extends Equatable {
     required this.isUnread,
     this.locationName,
     this.homeLocationName,
+    this.productCode = '',
     this.opportunityId,
     this.channel,
   });
+
+  /// Chooses the product picture.
+  final String productCode;
 
   final String id;
   final AlertKind kind;
@@ -71,6 +75,7 @@ class AlertItem extends Equatable {
     isUnread,
     locationName,
     homeLocationName,
+    productCode,
     opportunityId,
     channel,
   ];

@@ -103,6 +103,7 @@ class CatalogRepositoryImpl implements CatalogRepository {
 
   static CatalogProduct _product(Map<String, dynamic> j) => CatalogProduct(
     id: j.str('id'),
+    code: j.strOrNull('code') ?? '',
     name: j.str('name'),
     subCategoryName: j.strOrNull('subCategoryName') ?? '',
     defaultUnit: _unit(j.obj('defaultUnit')),

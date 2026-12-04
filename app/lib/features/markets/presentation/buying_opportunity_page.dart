@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../catalog/presentation/product_images.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/share/deep_link_config.dart';
@@ -104,6 +105,10 @@ class _Content extends StatelessWidget {
           children: [
             MbListItem(
               icon: categoryIcon(data.categoryCode),
+              leading: switch (productImageAsset(data.productCode)) {
+                final image? => MbThumb(icon: MbIcons.opportunity, image: image),
+                null => null,
+              },
               iconTone: categoryTint(data.categoryCode),
               title: data.commodityName,
               subtitle: l10n.requirementLine(quantity, data.deliverTo),

@@ -18,6 +18,7 @@ import '../../../shared/widgets/mb_price.dart';
 import '../../../shared/widgets/mb_state_views.dart';
 import '../../../shared/widgets/mb_text_field.dart';
 import '../../monetization/presentation/ads/banner_ad_slot.dart';
+import '../../catalog/presentation/product_images.dart';
 import '../domain/watchlist.dart';
 import 'watch_star.dart';
 import 'watchlist_cubit.dart';
@@ -218,6 +219,7 @@ class _SwipeRow extends StatelessWidget {
       child: MbPriceRow(
         thumb: categoryIcon(item.categoryCode),
         thumbTone: categoryTint(item.categoryCode),
+        thumbImage: productImageAsset(item.productCode),
         name: item.name,
         meta: _meta(context, item),
         price: formatInr(item.price),

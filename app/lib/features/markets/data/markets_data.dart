@@ -354,6 +354,7 @@ class MarketsRepositoryImpl implements MarketsRepository {
       id: o.id,
       commodityId: o.productId,
       commodityName: o.displayName,
+      productCode: o.productCode,
       categoryCode: '',
       quantity: quantity,
       quantityUnit: o.unit,

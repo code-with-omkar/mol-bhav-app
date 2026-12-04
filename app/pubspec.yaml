@@ -59,6 +59,7 @@ flutter:
   assets:
     - assets/images/
     - assets/branding/
+    - assets/products/
 
 flutter_launcher_icons:
   image_path: assets/branding/molbhav_mark.png

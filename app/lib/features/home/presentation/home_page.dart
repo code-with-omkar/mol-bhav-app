@@ -20,6 +20,7 @@ import '../../app_features/domain/app_features.dart';
 import '../../app_features/presentation/feature_switches_cubit.dart';
 import '../../promotions/domain/promotions.dart';
 import '../../promotions/presentation/ad_slot.dart';
+import '../../catalog/presentation/product_images.dart';
 import '../domain/home_entities.dart';
 import '../../weather/presentation/weather_cubit.dart';
 import 'home_cubit.dart';
@@ -152,10 +153,14 @@ class _Dashboard extends StatelessWidget {
                   ],
                   const _QuickActions(),
                   gap,
-                  MbSectionHeader(title: l10n.homeBuyingToday),
-                  gap,
-                  _CategoryGrid(categories: data.categories),
-                  gap,
+                  // One category is no choice to make, so the section only
+                  // appears when there are two or more.
+                  if (data.categories.length > 1) ...[
+                    MbSectionHeader(title: l10n.homeBuyingToday),
+                    gap,
+                    _CategoryGrid(categories: data.categories),
+                    gap,
+                  ],
                   MbSectionHeader(
                     title: l10n.homeTopOpportunities,
                     actionLabel: l10n.viewAll,
@@ -189,6 +194,7 @@ class _Dashboard extends StatelessWidget {
                           MbPriceRow(
                             thumb: categoryIcon(item.categoryCode),
                             thumbTone: categoryTint(item.categoryCode),
+                            thumbImage: productImageAsset(item.productCode),
                             name: item.name,
                             price: formatInr(item.price),
                             unit: item.unit,

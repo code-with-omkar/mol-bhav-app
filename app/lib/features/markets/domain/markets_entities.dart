@@ -233,7 +233,10 @@ class BuyingOpportunity extends Equatable {
     required this.potentialDifference,
     required this.source,
     required this.updatedAt,
+    this.productCode = '',
   });
+
+  final String productCode;
 
   final String id;
   final String commodityId;
@@ -264,6 +267,7 @@ class BuyingOpportunity extends Equatable {
       id: id,
       commodityId: commodityId,
       commodityName: commodityName,
+      productCode: productCode,
       categoryCode: categoryCode,
       quantity: newQuantity,
       quantityUnit: quantityUnit,
@@ -284,6 +288,7 @@ class BuyingOpportunity extends Equatable {
     commodityId,
     commodityName,
     categoryCode,
+    productCode,
     quantity,
     quantityUnit,
     deliverTo,
