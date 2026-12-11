@@ -86,9 +86,12 @@ class _WatchlistPageState extends State<WatchlistPage> {
                 : const MbLoadingView();
           }
           if (data.items.isEmpty) {
+            // Nothing to retry: the list is simply empty, so offer the next step.
             return MbEmptyView(
               message: l10n.watchlistEmpty,
-              onRetry: cubit.load,
+              actionLabel: l10n.addToWatchlist,
+              actionIcon: MbIcons.plus,
+              onAction: () => context.push(AppRoutes.watchlistAdd),
             );
           }
           final items = state.visibleItems;

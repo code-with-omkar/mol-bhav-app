@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/branding/branding.dart';
 import '../../core/error/failure.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
@@ -32,10 +33,7 @@ class MbLoadingView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Semantics(
-        label: context.l10n.loading,
-        child: const CircularProgressIndicator(),
-      ),
+      child: MbLoader(size: 48, semanticLabel: context.l10n.loading),
     );
   }
 }
@@ -129,25 +127,47 @@ class MbNotFoundView extends StatelessWidget {
 }
 
 class MbEmptyView extends StatelessWidget {
-  const MbEmptyView({super.key, required this.message, this.onRetry});
+  const MbEmptyView({
+    super.key,
+    required this.message,
+    this.onRetry,
+    this.actionLabel,
+    this.actionIcon,
+    this.onAction,
+  });
 
   final String message;
+
+  /// Shows a "Retry" button. Use [onAction] instead when the empty state has
+  /// something better to offer than trying again.
   final VoidCallback? onRetry;
+
+  /// A button that moves the user on, e.g. "Add to watchlist". Replaces
+  /// the Retry button when set.
+  final String? actionLabel;
+  final MbIcons? actionIcon;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
-    return _MessageView(
-      icon: MbIcons.info,
-      message: message,
-      action: onRetry == null
-          ? null
-          : MbButton(
-              label: context.l10n.retry,
-              icon: MbIcons.refresh,
-              variant: MbButtonVariant.secondary,
-              onPressed: onRetry,
-            ),
-    );
+    final Widget? action;
+    if (onAction != null && actionLabel != null) {
+      action = MbButton(
+        label: actionLabel!,
+        icon: actionIcon,
+        onPressed: onAction,
+      );
+    } else if (onRetry != null) {
+      action = MbButton(
+        label: context.l10n.retry,
+        icon: MbIcons.refresh,
+        variant: MbButtonVariant.secondary,
+        onPressed: onRetry,
+      );
+    } else {
+      action = null;
+    }
+    return _MessageView(icon: MbIcons.info, message: message, action: action);
   }
 }
 

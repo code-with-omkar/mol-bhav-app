@@ -15,6 +15,8 @@ class Plan extends Equatable {
     required this.pricePaise,
     required this.currency,
     required this.cycle,
+    this.googlePlayProductId,
+    this.googlePlayBasePlanId,
   });
 
   final String id;
@@ -24,8 +26,22 @@ class Plan extends Equatable {
   final String currency;
   final BillingCycle cycle;
 
+  /// The Google Play product (and base plan) this plan is sold as; `null` when
+  /// it is not on Google Play.
+  final String? googlePlayProductId;
+  final String? googlePlayBasePlanId;
+
   @override
-  List<Object?> get props => [id, code, name, pricePaise, currency, cycle];
+  List<Object?> get props => [
+    id,
+    code,
+    name,
+    pricePaise,
+    currency,
+    cycle,
+    googlePlayProductId,
+    googlePlayBasePlanId,
+  ];
 }
 
 /// What `POST /billing/subscribe` hands back to open checkout. [isStub] means
@@ -130,4 +146,8 @@ abstract interface class BillingRepository {
     required String paymentId,
     required String signature,
   });
+
+  /// Sends a Google Play purchase token; the API asks Google what it is worth
+  /// and sets the user's Pro access from the answer.
+  Future<Result<Subscription>> verifyGooglePlayPurchase(String purchaseToken);
 }

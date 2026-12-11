@@ -1,3 +1,4 @@
+import '../../../core/branding/branding.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -111,7 +112,7 @@ class _SuppliersPageState extends State<SuppliersPage> {
                     itemBuilder: (context, i) => i >= state.suppliers.length
                         ? const Padding(
                             padding: EdgeInsets.all(MbSpacing.s3),
-                            child: Center(child: CircularProgressIndicator()),
+                            child: MbPageLoader(),
                           )
                         : _SupplierCard(
                             supplier: state.suppliers[i],

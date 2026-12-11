@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/error/result.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/payments/play_billing_service.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/mb_dimens.dart';
@@ -124,11 +126,14 @@ class _Content extends StatelessWidget {
           ),
         ),
         const SizedBox(height: MbSpacing.s6),
-        MbButton(
-          label: active ? l10n.renewPro : l10n.upgradeToPro,
-          block: true,
-          onPressed: () => context.push(AppRoutes.billingPlans),
-        ),
+        // A Google Play subscription renews by itself, so there is nothing to
+        // buy again while it is active.
+        if (!(active && PaymentConfig.usesGooglePlay))
+          MbButton(
+            label: active ? l10n.renewPro : l10n.upgradeToPro,
+            block: true,
+            onPressed: () => context.push(AppRoutes.billingPlans),
+          ),
         if (active) ...[
           const SizedBox(height: MbSpacing.s3),
           MbButton(
@@ -143,6 +148,17 @@ class _Content extends StatelessWidget {
   }
 
   Future<void> _confirmCancel(BuildContext context) async {
+    // Google Play charges the user, so only Google Play can stop it.
+    if (PaymentConfig.usesGooglePlay) {
+      await launchUrl(
+        Uri.parse(
+          'https://play.google.com/store/account/subscriptions'
+          '?package=com.molbhav.mol_bhav',
+        ),
+        mode: LaunchMode.externalApplication,
+      );
+      return;
+    }
     final l10n = context.l10n;
     final cubit = context.read<SubscriptionCubit>();
     final confirmed = await showDialog<bool>(

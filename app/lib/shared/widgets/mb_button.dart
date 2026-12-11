@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/branding/branding.dart';
 import '../../core/theme/app_theme.dart';
 import 'mb_icon.dart';
 
@@ -81,8 +82,8 @@ class MbButton extends StatelessWidget {
 
     final Widget? leading = isLoading
         ? SizedBox.square(
-            dimension: 18,
-            child: CircularProgressIndicator(strokeWidth: 2, color: foreground),
+            dimension: 20,
+            child: MbLoader.button(color: foreground),
           )
         : icon == null
         ? null

@@ -3,9 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/branding/branding.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/payments/play_billing_service.dart';
 import '../../../../core/payments/razorpay_service.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -18,6 +20,7 @@ import '../../../../shared/widgets/mb_state_views.dart';
 import '../../../../shared/widgets/mb_text_field.dart';
 import '../../domain/billing.dart';
 import '../cubit/coupon_cubit.dart';
+import '../cubit/play_purchase_cubit.dart';
 import '../cubit/plans_cubit.dart';
 import '../cubit/subscription_cubit.dart';
 
@@ -73,6 +76,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (PaymentConfig.usesGooglePlay) {
+      return _PlayCheckout(planCode: widget.planCode);
+    }
     final l10n = context.l10n;
     return BlocConsumer<SubscriptionCubit, SubscriptionState>(
       listener: (context, state) {
@@ -265,7 +271,7 @@ class _Verifying extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const CircularProgressIndicator(),
+                const MbLoader(size: 48),
                 const SizedBox(height: MbSpacing.s3),
                 Material(
                   type: MaterialType.transparency,
@@ -279,6 +285,144 @@ class _Verifying extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Checkout when Pro is bought through Google Play: Play's own sheet takes the
+/// payment, so there is no coupon box and the price shown is Google's.
+class _PlayCheckout extends StatefulWidget {
+  const _PlayCheckout({required this.planCode});
+
+  final String planCode;
+
+  @override
+  State<_PlayCheckout> createState() => _PlayCheckoutState();
+}
+
+class _PlayCheckoutState extends State<_PlayCheckout> {
+  bool _productRequested = false;
+
+  String _failureText(PlayFailure state) {
+    final l10n = context.l10n;
+    return switch (state.kind) {
+      PlayFailureKind.rejected => failureMessage(
+        context,
+        state.failure ?? const UnexpectedFailure(),
+      ),
+      PlayFailureKind.confirmationPending => l10n.paymentActivationPending,
+      PlayFailureKind.store => state.message ?? l10n.paymentFailed,
+      PlayFailureKind.unavailable => l10n.paymentFailed,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return BlocConsumer<PlayPurchaseCubit, PlayPurchaseState>(
+      listener: (context, state) {
+        switch (state) {
+          case PlaySuccess():
+            context.go(AppRoutes.billingSuccess);
+          case PlayFailure():
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(_failureText(state))));
+          default:
+        }
+      },
+      builder: (context, purchase) {
+        final verifying = purchase is PlayVerifying;
+        return PopScope(
+          canPop: !verifying,
+          child: Stack(
+            children: [
+              Scaffold(
+                appBar: MbAppBar(title: l10n.checkoutTitle),
+                body: BlocBuilder<PlansCubit, PlansState>(
+                  builder: (context, plans) => switch (plans) {
+                    PlansLoaded(:final plans) => _planOrMissing(
+                      plans,
+                      purchase,
+                    ),
+                    PlansError(:final failure) => MbErrorView(
+                      failure: failure,
+                      onRetry: context.read<PlansCubit>().load,
+                    ),
+                    _ => const MbLoadingView(),
+                  },
+                ),
+              ),
+              if (verifying) const _Verifying(),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _planOrMissing(List<Plan> plans, PlayPurchaseState purchase) {
+    for (final plan in plans) {
+      if (plan.code != widget.planCode) continue;
+      if (!_productRequested) {
+        _productRequested = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) context.read<PlayPurchaseCubit>().loadProduct(plan);
+        });
+      }
+      return _PlayBody(plan: plan, purchase: purchase);
+    }
+    return MbErrorView(
+      failure: const ServerFailure(statusCode: 404),
+      onRetry: () => context.go(AppRoutes.billingPlans),
+    );
+  }
+}
+
+class _PlayBody extends StatelessWidget {
+  const _PlayBody({required this.plan, required this.purchase});
+
+  final Plan plan;
+  final PlayPurchaseState purchase;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final price = purchase is PlayReady ? (purchase as PlayReady).price : null;
+    final busy = purchase is PlayPurchasing || purchase is PlayVerifying;
+    final loading = purchase is PlayLoading;
+
+    return ListView(
+      padding: MbSpacing.screenPadding,
+      children: [
+        MbCard(
+          child: Column(
+            children: [
+              _Line(
+                label: l10n.summaryPlan,
+                value:
+                    '${plan.name} · ${plan.cycle == BillingCycle.yearly ? l10n.yearlyBillingPlain : l10n.monthlyBilling}',
+              ),
+              const Divider(height: MbSpacing.s5),
+              _Line(
+                label: l10n.summaryTotal,
+                value: price ?? formatPaise(plan.pricePaise),
+                strong: true,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: MbSpacing.s6),
+        MbButton(
+          label: l10n.proceedToPay(price ?? formatPaise(plan.pricePaise)),
+          block: true,
+          size: MbButtonSize.lg,
+          isLoading: busy || loading,
+          onPressed: price == null || busy
+              ? null
+              : () => context.read<PlayPurchaseCubit>().buy(),
+        ),
+      ],
     );
   }
 }

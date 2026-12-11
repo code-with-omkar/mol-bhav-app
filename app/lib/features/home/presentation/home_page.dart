@@ -151,6 +151,8 @@ class _Dashboard extends StatelessWidget {
                     ),
                     gap,
                   ],
+                  const _HomeBanner(),
+                  gap,
                   const _QuickActions(),
                   gap,
                   // One category is no choice to make, so the section only
@@ -217,6 +219,28 @@ class _Dashboard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The brand banner under the greeting (1024 x 500, from the brand kit).
+class _HomeBanner extends StatelessWidget {
+  const _HomeBanner();
+
+  static const asset = 'assets/branding/home_banner.png';
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(MbRadius.lg),
+      child: AspectRatio(
+        aspectRatio: 1024 / 500,
+        child: Image.asset(
+          asset,
+          fit: BoxFit.cover,
+          semanticLabel: 'MolBhav, know the right price',
+        ),
       ),
     );
   }

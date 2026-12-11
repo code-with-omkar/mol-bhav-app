@@ -1,3 +1,4 @@
+import '../../../core/branding/branding.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -136,7 +137,7 @@ class _AdminMandisPageState extends State<AdminMandisPage> {
                     itemBuilder: (context, i) => i >= state.mandis.length
                         ? const Padding(
                             padding: EdgeInsets.all(MbSpacing.s3),
-                            child: Center(child: CircularProgressIndicator()),
+                            child: MbPageLoader(),
                           )
                         : _MandiCard(
                             mandi: state.mandis[i],

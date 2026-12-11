@@ -1,3 +1,4 @@
+import '../../../core/branding/branding.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -70,7 +71,7 @@ class _AdminAuditPageState extends State<AdminAuditPage> {
               itemBuilder: (context, i) => i >= state.entries.length
                   ? const Padding(
                       padding: EdgeInsets.all(MbSpacing.s3),
-                      child: Center(child: CircularProgressIndicator()),
+                      child: MbPageLoader(),
                     )
                   : _EntryCard(entry: state.entries[i]),
             ),

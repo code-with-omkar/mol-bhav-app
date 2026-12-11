@@ -1,3 +1,4 @@
+import '../../../core/branding/branding.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -1084,7 +1085,7 @@ class _RunNowSheetState extends State<RunNowSheet> {
                 if (loading)
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: MbSpacing.s4),
-                    child: Center(child: CircularProgressIndicator()),
+                    child: MbPageLoader(),
                   )
                 else ...[
                   MbMultiSelectField(

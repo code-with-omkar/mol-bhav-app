@@ -1,3 +1,4 @@
+import '../../../core/branding/branding.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -101,7 +102,7 @@ class _AdminCouponsPageState extends State<AdminCouponsPage> {
               itemBuilder: (context, i) => i >= state.coupons.length
                   ? const Padding(
                       padding: EdgeInsets.all(MbSpacing.s3),
-                      child: Center(child: CircularProgressIndicator()),
+                      child: MbPageLoader(),
                     )
                   : _CouponCard(
                       coupon: state.coupons[i],

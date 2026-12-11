@@ -1,3 +1,4 @@
+import '../../../core/branding/branding.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -146,7 +147,7 @@ class _PullHistoryPageState extends State<PullHistoryPage> {
                     itemBuilder: (context, i) => i >= state.jobs.length
                         ? const Padding(
                             padding: EdgeInsets.all(MbSpacing.s3),
-                            child: Center(child: CircularProgressIndicator()),
+                            child: MbPageLoader(),
                           )
                         : _JobRow(job: state.jobs[i]),
                   ),

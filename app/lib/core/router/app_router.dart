@@ -72,6 +72,9 @@ import '../../features/admin/presentation/admin_users_cubit.dart';
 import '../../features/admin/presentation/admin_users_page.dart';
 import '../../features/admin/presentation/admin_schedules_page.dart';
 import '../../features/billing/presentation/cubit/coupon_cubit.dart';
+import '../../features/account/presentation/profile_cubit.dart';
+import '../../features/billing/domain/billing.dart';
+import '../../features/billing/presentation/cubit/play_purchase_cubit.dart';
 import '../../features/billing/presentation/cubit/plans_cubit.dart';
 import '../../features/billing/presentation/cubit/subscription_cubit.dart';
 import '../../features/billing/presentation/pages/checkout_page.dart';
@@ -128,7 +131,9 @@ import '../../features/watchlist/presentation/watchlist_page.dart';
 import '../../features/watchlist/presentation/watchlist_picker.dart';
 import '../permissions/first_run_permissions.dart';
 import '../session/admin_mode.dart';
+import '../payments/play_billing_service.dart';
 import '../session/session_manager.dart';
+import '../session/token_renewal.dart';
 import '../storage/saved_credentials_store.dart';
 import '../di/injection.dart';
 import '../share/deep_link_config.dart';
@@ -528,6 +533,17 @@ GoRouter createAppRouter(
               BlocProvider(create: (_) => getIt<PlansCubit>()..load()),
               BlocProvider(create: (_) => getIt<CouponCubit>()),
               BlocProvider(create: (_) => getIt<SubscriptionCubit>()),
+              // Built by hand, so no injectable codegen run is needed. Only
+              // created when Pro is bought through Google Play.
+              if (PaymentConfig.usesGooglePlay)
+                BlocProvider(
+                  create: (_) => PlayPurchaseCubit(
+                    PlayBillingService(),
+                    getIt<BillingRepository>(),
+                    getIt<ProfileCubit>(),
+                    getIt<TokenRenewal>(),
+                  ),
+                ),
             ],
             child: CheckoutPage(planCode: planCode),
           );

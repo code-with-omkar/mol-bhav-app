@@ -1,3 +1,4 @@
+import '../../../core/branding/branding.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -164,7 +165,7 @@ class _AdminProductsPageState extends State<AdminProductsPage> {
                     itemBuilder: (context, i) => i >= state.products.length
                         ? const Padding(
                             padding: EdgeInsets.all(MbSpacing.s3),
-                            child: Center(child: CircularProgressIndicator()),
+                            child: MbPageLoader(),
                           )
                         : _ProductCard(
                             item: state.products[i],

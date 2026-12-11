@@ -1,3 +1,4 @@
+import '../../../core/branding/branding.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/error/failure.dart';
@@ -84,7 +85,7 @@ class _ProductVariantsSheetState extends State<ProductVariantsSheet> {
       body = _failure == null
           ? const Padding(
               padding: EdgeInsets.all(MbSpacing.s6),
-              child: Center(child: CircularProgressIndicator()),
+              child: MbPageLoader(),
             )
           : MbErrorView(failure: _failure!, onRetry: _load);
     } else {

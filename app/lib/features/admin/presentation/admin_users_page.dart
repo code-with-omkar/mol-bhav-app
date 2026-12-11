@@ -1,3 +1,4 @@
+import '../../../core/branding/branding.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -151,7 +152,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                     itemBuilder: (context, i) => i >= state.users.length
                         ? const Padding(
                             padding: EdgeInsets.all(MbSpacing.s3),
-                            child: Center(child: CircularProgressIndicator()),
+                            child: MbPageLoader(),
                           )
                         : _UserRow(
                             user: state.users[i],
