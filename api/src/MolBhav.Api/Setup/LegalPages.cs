@@ -25,7 +25,7 @@ internal static class LegalPages
     private static IResult Page(HttpContext context, string title, string body)
     {
         // The API's policy forbids everything; these pages need only their own style block.
-        context.Response.Headers.ContentSecurityPolicy = "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'";
+        context.Response.Headers.ContentSecurityPolicy = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; frame-ancestors 'none'";
         var html = $$"""
             <!doctype html>
             <html lang="en">
@@ -34,14 +34,37 @@ internal static class LegalPages
               <meta name="viewport" content="width=device-width, initial-scale=1">
               <title>{{title}}</title>
               <style>
-                body { font-family: system-ui, sans-serif; line-height: 1.6; max-width: 42rem; margin: 0 auto; padding: 1.5rem 1rem; color: #1b1f24; background: #fff; }
-                h1 { font-size: 1.5rem; } h2 { font-size: 1.15rem; margin-top: 2rem; }
+                :root { --green: #168447; --green-dark: #126e3b; --amber: #f39a35; --navy: #172b2a; --ink: #1b2420; --muted: #5c6660; --line: #e3e7e3; --soft: #e7f4e9; --bg: #f7f8f5; }
+                * { box-sizing: border-box; }
+                body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.65; color: var(--ink); background: var(--bg); }
+                header { background: var(--bg); border-bottom: 1px solid var(--line); }
+                .bar { max-width: 46rem; margin: 0 auto; padding: .75rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+                .brand img { display: block; height: 44px; width: auto; }
+                nav { display: flex; gap: .5rem; }
+                nav a { color: var(--green-dark); text-decoration: none; font-size: .9rem; font-weight: 600; padding: .4rem .85rem; border-radius: 999px; border: 1px solid var(--line); background: #fff; }
+                nav a:hover { background: var(--soft); border-color: var(--green); }
+                main { max-width: 46rem; margin: 1.5rem auto; padding: 0 1rem 2rem; }
+                .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 1.5rem 1.25rem; box-shadow: 0 1px 2px rgba(23,43,42,.06), 0 4px 12px rgba(23,43,42,.06); }
+                h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 .25rem; color: var(--navy); }
+                .updated { display: inline-block; margin: 0 0 1rem; padding: .15rem .6rem; font-size: .85rem; color: var(--green-dark); background: var(--soft); border-radius: 999px; }
+                h2 { font-size: 1.1rem; margin: 1.75rem 0 .4rem; padding-left: .6rem; border-left: 4px solid var(--green); color: var(--navy); }
+                p, li { font-size: 1rem; } ul, ol { padding-left: 1.3rem; } li { margin: .3rem 0; }
+                a { color: var(--green-dark); }
+                footer { max-width: 46rem; margin: 0 auto; padding: 0 1rem 2rem; font-size: .85rem; color: var(--muted); text-align: center; }
+                @media (max-width: 480px) { .card { padding: 1.25rem 1rem; } .brand img { height: 38px; } }
               </style>
             </head>
             <body>
+            <header><div class="bar">
+              <a class="brand" href="/privacy"><img src="{{LegalLogo.DataUri}}" alt="MolBhav, Market &amp; Procurement Intelligence"></a>
+              <nav><a href="/privacy">Privacy policy</a><a href="/account-deletion">Delete account</a></nav>
+            </div></header>
+            <main><div class="card">
             <h1>{{title}}</h1>
-            <p>Last updated: {{Updated}}</p>
+            <p class="updated">Last updated: {{Updated}}</p>
             {{body}}
+            </div></main>
+            <footer>&copy; JagTech &middot; MolBhav</footer>
             </body>
             </html>
             """;
