@@ -12,6 +12,8 @@ public sealed record ActivateSubscriptionRequest(
     string? RazorpayPaymentId,
     string? RazorpaySignature);
 
+public sealed record GooglePlayPurchaseRequest(string? PurchaseToken);
+
 public sealed record CreatePlanRequest(string? Code, string? Name, decimal? Price, string? Currency, BillingPeriod? BillingPeriod);
 
 /// <summary>Both fields are required — there is no partial update, so a missing one can't silently deactivate a plan.</summary>

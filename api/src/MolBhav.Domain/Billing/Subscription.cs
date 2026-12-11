@@ -55,6 +55,9 @@ public sealed class Subscription : AggregateRoot<Guid>, IAuditableEntity
     /// <summary>Checkout signature, kept for audit. Null when activation came from the webhook.</summary>
     public string? RazorpaySignature { get; private set; }
 
+    /// <summary>Google Play purchase token. Stays the same across the renewals of one Play subscription, so one row follows it.</summary>
+    public string? GooglePlayPurchaseToken { get; private set; }
+
     /// <summary>Plan price in paise, before any discount.</summary>
     public long AmountPaise { get; private set; }
 
@@ -87,6 +90,53 @@ public sealed class Subscription : AggregateRoot<Guid>, IAuditableEntity
         var subscription = new Subscription(Guid.CreateVersion7(), userId, planId, billingCycle);
         var priced = subscription.Reprice(amountPaise, currency, couponCode, discountPaise);
         return priced.IsFailure ? Result.Failure<Subscription>(priced.Error) : subscription;
+    }
+
+    /// <summary>A subscription bought through Google Play. Google has already taken the payment, so it starts Active.</summary>
+    public static Result<Subscription> CreateFromGooglePlay(
+        Guid userId, Guid planId, BillingPeriod billingCycle, long amountPaise, string? currency,
+        string purchaseToken, DateTimeOffset expiresAtUtc, bool autoRenewing, DateTimeOffset now)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(purchaseToken);
+
+        var created = Create(userId, planId, billingCycle, amountPaise, currency, couponCode: null, discountPaise: 0);
+        if (created.IsFailure)
+        {
+            return created;
+        }
+
+        var subscription = created.Value;
+        subscription.GooglePlayPurchaseToken = purchaseToken;
+        subscription.Status = SubscriptionStatus.Active;
+        subscription.StartedAtUtc = now;
+        subscription.ExpiresAtUtc = expiresAtUtc;
+        subscription.IsAutoRenew = autoRenewing;
+        return subscription;
+    }
+
+    /// <summary>
+    /// Copies what Google says about this purchase. <paramref name="entitled"/> is false once the purchase has expired,
+    /// is on hold or was refunded. Returns true when the active/inactive state changed, so the caller can move the
+    /// user's tier.
+    /// </summary>
+    public bool ApplyGooglePlayState(bool entitled, DateTimeOffset expiresAtUtc, bool autoRenewing)
+    {
+        var wasActive = Status == SubscriptionStatus.Active;
+
+        if (entitled)
+        {
+            Status = SubscriptionStatus.Active;
+            ExpiresAtUtc = expiresAtUtc;
+            IsAutoRenew = autoRenewing;
+            CancelledAtUtc = null;
+        }
+        else if (wasActive)
+        {
+            Status = SubscriptionStatus.Expired;
+            IsAutoRenew = false;
+        }
+
+        return wasActive != (Status == SubscriptionStatus.Active);
     }
 
     /// <summary>Re-prices a still-pending subscription when the user retries checkout (e.g. with another coupon).</summary>

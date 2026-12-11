@@ -763,6 +763,11 @@ namespace MolBhav.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("expires_at_utc");
 
+                    b.Property<string>("GooglePlayPurchaseToken")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("google_play_purchase_token");
+
                     b.Property<bool>("IsAutoRenew")
                         .HasColumnType("boolean")
                         .HasColumnName("is_auto_renew");
@@ -820,6 +825,11 @@ namespace MolBhav.Infrastructure.Persistence.Migrations
                     b.HasIndex("ExpiresAtUtc")
                         .HasDatabaseName("ix_subscriptions_active_expires_at_utc")
                         .HasFilter("status = 'Active'");
+
+                    b.HasIndex("GooglePlayPurchaseToken")
+                        .IsUnique()
+                        .HasDatabaseName("ix_subscriptions_google_play_purchase_token")
+                        .HasFilter("google_play_purchase_token IS NOT NULL");
 
                     b.HasIndex("PlanId")
                         .HasDatabaseName("ix_subscriptions_plan_id");

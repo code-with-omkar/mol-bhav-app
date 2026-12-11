@@ -24,7 +24,9 @@ public sealed record CouponValidationDto(
     long FinalAmountPaise,
     string Message);
 
-public sealed record PlanResponse(Guid Id, string Code, string Name, decimal Price, string Currency, BillingPeriod BillingPeriod);
+public sealed record PlanResponse(
+    Guid Id, string Code, string Name, decimal Price, string Currency, BillingPeriod BillingPeriod,
+    string? GooglePlayProductId = null, string? GooglePlayBasePlanId = null);
 
 public sealed record AdminPlanResponse(Guid Id, string Code, string Name, decimal Price, string Currency, BillingPeriod BillingPeriod, bool IsActive);
 

@@ -33,6 +33,7 @@ internal sealed class SubscriptionConfiguration : IEntityTypeConfiguration<Subsc
         builder.Property(s => s.RazorpayPaymentId).HasMaxLength(50);
         builder.Property(s => s.RazorpaySignature).HasMaxLength(512);
         builder.Property(s => s.CouponCode).HasMaxLength(Coupon.CodeMaxLength);
+        builder.Property(s => s.GooglePlayPurchaseToken).HasMaxLength(512);
 
         builder.HasOne<User>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Cascade).IsRequired();
         builder.HasOne<Plan>().WithMany().HasForeignKey(s => s.PlanId).OnDelete(DeleteBehavior.Restrict).IsRequired();
@@ -43,6 +44,7 @@ internal sealed class SubscriptionConfiguration : IEntityTypeConfiguration<Subsc
         // Activation looks subscriptions up by order; uniqueness also stops one payment activating two subscriptions.
         builder.HasIndex(s => s.RazorpayOrderId).IsUnique().HasFilter("razorpay_order_id IS NOT NULL");
         builder.HasIndex(s => s.RazorpayPaymentId).IsUnique().HasFilter("razorpay_payment_id IS NOT NULL");
+        builder.HasIndex(s => s.GooglePlayPurchaseToken).IsUnique().HasFilter("google_play_purchase_token IS NOT NULL");
 
         // The expiry sweep asks "which Active subscriptions have lapsed?" every few minutes. Only Active rows
         // (SubscriptionStatus.Active, stored as text) are indexed, so the index stays tiny however much billing history piles up.

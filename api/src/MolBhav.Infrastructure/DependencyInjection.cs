@@ -35,6 +35,7 @@ using MolBhav.Application.Abstractions.Weather;
 using MolBhav.Infrastructure.Alerting;
 using MolBhav.Infrastructure.Authentication;
 using MolBhav.Infrastructure.Billing;
+using MolBhav.Infrastructure.Billing.GooglePlay;
 using MolBhav.Infrastructure.Billing.Razorpay;
 using MolBhav.Infrastructure.Ingestion;
 using MolBhav.Infrastructure.Messaging;
@@ -307,6 +308,17 @@ public static class DependencyInjection
         services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
         services.AddScoped<ICouponRepository, CouponRepository>();
         services.AddScoped<IBillingReadService, BillingReadService>();
+
+        // Google Play subscriptions. Always registered: it reports "not configured" until the package name, a product
+        // mapping and the service-account key (shared with push) are all present.
+        services.Configure<GooglePlayOptions>(configuration.GetSection(GooglePlayOptions.Section));
+        services.Configure<FcmCredentialOptions>(configuration.GetSection(FcmCredentialOptions.SectionName));
+        services.AddHttpClient(GooglePlayBilling.HttpClientName, client =>
+        {
+            client.BaseAddress = new Uri("https://androidpublisher.googleapis.com");
+            client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+        }).AddStandardResilienceHandler();
+        services.AddSingleton<IGooglePlayBilling, GooglePlayBilling>();
 
         // Exactly one gateway. The stub (orders always succeed, signatures always verify) is Development-only. Without
         // keys elsewhere, payments are simply unavailable; with a key id, all three secrets must be there.

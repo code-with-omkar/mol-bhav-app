@@ -9,6 +9,7 @@ using MolBhav.Api.Setup;
 using MolBhav.Application.Features.Billing.ActivateSubscription;
 using MolBhav.Application.Features.Billing.CancelSubscription;
 using MolBhav.Application.Features.Billing.GetMySubscription;
+using MolBhav.Application.Features.Billing.GooglePlay;
 using MolBhav.Application.Features.Billing.GetPlans;
 using MolBhav.Application.Features.Billing.Models;
 using MolBhav.Application.Features.Billing.Subscribe;
@@ -59,6 +60,22 @@ public sealed class BillingController(ISender sender) : ApiControllerBase(sender
             request.RazorpaySignature ?? string.Empty);
         return OkEnvelope(await Sender.Send(command, cancellationToken));
     }
+
+    /// <summary>
+    /// Google Play purchase, restore or start-up check: Google is asked about the token and the user's Pro access is
+    /// set from the answer. Idempotent.
+    /// </summary>
+    /// <response code="404">The Play product is not linked to a plan (<c>GooglePlay.UnknownProduct</c>).</response>
+    /// <response code="409">The purchase belongs to another account (<c>GooglePlay.NotYours</c>).</response>
+    /// <response code="503">Google Play is not set up, or could not be reached.</response>
+    [HttpPost("google-play/verify")]
+    [Consumes(MediaTypeNames.Application.Json)]
+    [ProducesResponseType<ApiResponse<SubscriptionResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, MediaTypeNames.Application.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, MediaTypeNames.Application.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, MediaTypeNames.Application.ProblemJson)]
+    public async Task<IActionResult> VerifyGooglePlayPurchase([FromBody] GooglePlayPurchaseRequest request, CancellationToken cancellationToken) =>
+        OkEnvelope(await Sender.Send(new VerifyGooglePlayPurchaseCommand(request.PurchaseToken ?? string.Empty), cancellationToken));
 
     [HttpGet("subscription")]
     [ProducesResponseType<ApiResponse<SubscriptionResponse>>(StatusCodes.Status200OK)]
