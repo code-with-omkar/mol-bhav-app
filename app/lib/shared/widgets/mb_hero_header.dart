@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../core/branding/branding.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/mb_dimens.dart';
 import 'mb_icon.dart';
@@ -55,23 +54,18 @@ class MbHeroHeader extends StatelessWidget {
         color: c.hero,
         child: Stack(
           children: [
+            // The mountain picture fills the band; the price line is drawn over it.
             Positioned.fill(
-              child: CustomPaint(painter: _HeroArtPainter(c.molGreen)),
-            ),
-            // The brand mark as a soft watermark behind the greeting.
-            const Positioned(
-              right: -24,
-              bottom: -8,
               child: ExcludeSemantics(
-                child: Opacity(
-                  opacity: 0.12,
-                  child: MbLogoMark(
-                    size: 190,
-                    variant: MbLogoVariant.reverse,
-                    semanticLabel: null,
-                  ),
+                child: Image.asset(
+                  'assets/branding/home_background.png',
+                  fit: BoxFit.cover,
+                  alignment: Alignment.bottomCenter,
                 ),
               ),
+            ),
+            Positioned.fill(
+              child: CustomPaint(painter: _HeroArtPainter(c.molGreen)),
             ),
             if (background != null) Positioned.fill(child: background!),
             SafeArea(
