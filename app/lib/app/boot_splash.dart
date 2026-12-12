@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 
 import '../core/branding/branding.dart';
@@ -73,44 +74,54 @@ class _BootSplashState extends State<BootSplash> {
   }
 
   Widget _splash() {
-    return Directionality(
+    // Edge to edge: the status and navigation bars take the same colour, so the
+    // whole screen is the brand green while the logo plays.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
       key: const ValueKey('boot-splash'),
-      textDirection: TextDirection.ltr,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          MbAnimatedSplash(
-            ready: _booted.future,
-            onFinished: () {
-              if (mounted) setState(() => _done = true);
-            },
-          ),
-          if (_failed)
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 64),
-                // Above MaterialApp there is no Material/Overlay, so no
-                // IconButton or tooltip: a plain, labelled tap target.
-                child: Semantics(
-                  button: true,
-                  label: 'Retry',
-                  child: GestureDetector(
-                    onTap: _retry,
-                    behavior: HitTestBehavior.opaque,
-                    child: const Padding(
-                      padding: EdgeInsets.all(12),
-                      child: Icon(
-                        Icons.refresh_rounded,
-                        size: 32,
-                        color: MbBrandPalette.lime,
+      value: const SystemUiOverlayStyle(
+        statusBarColor: MbBrandPalette.forest,
+        systemNavigationBarColor: MbBrandPalette.forest,
+        statusBarIconBrightness: Brightness.light,
+        systemNavigationBarIconBrightness: Brightness.light,
+      ),
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            MbAnimatedSplash(
+              ready: _booted.future,
+              onFinished: () {
+                if (mounted) setState(() => _done = true);
+              },
+            ),
+            if (_failed)
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 64),
+                  // Above MaterialApp there is no Material/Overlay, so no
+                  // IconButton or tooltip: a plain, labelled tap target.
+                  child: Semantics(
+                    button: true,
+                    label: 'Retry',
+                    child: GestureDetector(
+                      onTap: _retry,
+                      behavior: HitTestBehavior.opaque,
+                      child: const Padding(
+                        padding: EdgeInsets.all(12),
+                        child: Icon(
+                          Icons.refresh_rounded,
+                          size: 32,
+                          color: MbBrandPalette.lime,
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

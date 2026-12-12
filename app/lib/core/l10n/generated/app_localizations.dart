@@ -114,6 +114,12 @@ abstract class AppLocalizations {
   /// **'MolBhav'**
   String get appTitle;
 
+  /// No description provided for @homeBannerTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Know the right price.'**
+  String get homeBannerTagline;
+
   /// No description provided for @retry.
   ///
   /// In en, this message translates to:

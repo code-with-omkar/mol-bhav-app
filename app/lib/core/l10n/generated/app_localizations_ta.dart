@@ -13,6 +13,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get appTitle => 'MolBhav';
 
   @override
+  String get homeBannerTagline => 'Know the right price.';
+
+  @override
   String get retry => 'Retry';
 
   @override

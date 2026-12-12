@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/branding/branding.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -80,7 +81,7 @@ class LoginPage extends StatelessWidget {
         body: SafeArea(
           child: MbCenteredForm(
             children: [
-              const MbWordmark(size: 34, alignment: Alignment.center),
+              const _LoginLogo(),
               const SizedBox(height: MbSpacing.s6),
               const _SignInOptions(),
               const SizedBox(height: MbSpacing.s6),
@@ -323,10 +324,8 @@ class _SignInOptionsState extends State<_SignInOptions> {
     final methods = state.methods;
 
     if (methods == null) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: MbSpacing.s6),
-        child: MbLoadingView(),
-      );
+      // The logo above is the loader, so there is only ever one logo on screen.
+      return const SizedBox(height: 160);
     }
 
     final showOtp = methods.otp && (_useOtp || !methods.password);
@@ -712,4 +711,21 @@ class _ExpiredNoticeState extends State<_ExpiredNotice> {
 
   @override
   Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+/// The logo at the top. While the sign-in methods load it animates (it is the
+/// loader); afterwards it stands still. Same size both ways, so nothing jumps.
+class _LoginLogo extends StatelessWidget {
+  const _LoginLogo();
+
+  @override
+  Widget build(BuildContext context) {
+    final loading = context.watch<LoginMethodsCubit>().state.methods == null;
+    if (!loading) {
+      return const MbWordmark(size: 34, alignment: Alignment.center);
+    }
+    return Center(
+      child: MbLoader(size: 34 * 1.4, semanticLabel: context.l10n.loading),
+    );
+  }
 }

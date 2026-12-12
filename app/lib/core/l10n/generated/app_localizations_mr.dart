@@ -10,7 +10,10 @@ class AppLocalizationsMr extends AppLocalizations {
   AppLocalizationsMr([String locale = 'mr']) : super(locale);
 
   @override
-  String get appTitle => 'MolBhav';
+  String get appTitle => 'मोलभाव';
+
+  @override
+  String get homeBannerTagline => 'योग्य भाव जाणून घ्या।';
 
   @override
   String get retry => 'पुन्हा प्रयत्न करा';
@@ -662,7 +665,7 @@ class AppLocalizationsMr extends AppLocalizations {
   String get moreTitle => 'अधिक';
 
   @override
-  String get molbhavPro => 'MolBhav Pro';
+  String get molbhavPro => 'मोलभाव Pro';
 
   @override
   String get proSubtitle => 'प्रगत अलर्ट, एक्सपोर्ट, 1 वर्षाचा इतिहास';
@@ -758,11 +761,11 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get permissionsIntro =>
-      'या दोन परवानग्यांसह MolBhav सर्वोत्तम काम करते. तुमचा फोन प्रत्येकासाठी विचारेल.';
+      'या दोन परवानग्यांसह मोलभाव सर्वोत्तम काम करते. तुमचा फोन प्रत्येकासाठी विचारेल.';
 
   @override
   String get permissionsIntroNotifications =>
-      'सूचना सुरू असल्यास MolBhav सर्वोत्तम काम करते. तुमचा फोन तुम्हाला विचारेल.';
+      'सूचना सुरू असल्यास मोलभाव सर्वोत्तम काम करते. तुमचा फोन तुम्हाला विचारेल.';
 
   @override
   String get permissionsNotificationsTitle => 'सूचना';
@@ -1069,8 +1072,7 @@ class AppLocalizationsMr extends AppLocalizations {
   String get reportReady => 'तुमचा अहवाल तयार आहे. डाउनलोडसाठी टॅप करा.';
 
   @override
-  String get reportNeedsPro =>
-      'भाव इतिहास निर्यातीसाठी MolBhav Pro आवश्यक आहे.';
+  String get reportNeedsPro => 'भाव इतिहास निर्यातीसाठी मोलभाव Pro आवश्यक आहे.';
 
   @override
   String get yourReports => 'तुमचे अहवाल';
@@ -1159,10 +1161,10 @@ class AppLocalizationsMr extends AppLocalizations {
   String get cannotOpenLink => 'हे उघडू शकणारे कोणतेही ॲप या डिव्हाइसवर नाही.';
 
   @override
-  String get supportWhatsAppPrefill => 'नमस्कार MolBhav, मला यात मदत हवी आहे:';
+  String get supportWhatsAppPrefill => 'नमस्कार मोलभाव, मला यात मदत हवी आहे:';
 
   @override
-  String get supportEmailSubject => 'MolBhav सहाय्य विनंती';
+  String get supportEmailSubject => 'मोलभाव सहाय्य विनंती';
 
   @override
   String get supportEmailIntro => 'कृपया तुम्हाला कशात मदत हवी आहे ते सांगा:';
@@ -1299,11 +1301,11 @@ class AppLocalizationsMr extends AppLocalizations {
   String get inviteFriend => 'मित्राला आमंत्रित करा';
 
   @override
-  String get inviteFriendSubtitle => 'MolBhav इतर खरेदीदारांसोबत शेअर करा';
+  String get inviteFriendSubtitle => 'मोलभाव इतर खरेदीदारांसोबत शेअर करा';
 
   @override
   String get inviteMessage =>
-      'मी खरेदीपूर्वी रोजचे मंडी आणि साहित्याचे भाव पाहण्यासाठी MolBhav वापरतो. तुम्हीही वापरून पहा:';
+      'मी खरेदीपूर्वी रोजचे मंडी आणि साहित्याचे भाव पाहण्यासाठी मोलभाव वापरतो. तुम्हीही वापरून पहा:';
 
   @override
   String get myRulesAction => 'माझे नियम';
@@ -1553,7 +1555,7 @@ class AppLocalizationsMr extends AppLocalizations {
   String get createAccountAction => 'खाते तयार करा';
 
   @override
-  String get switchToRegister => 'MolBhav वर नवीन आहात? खाते तयार करा';
+  String get switchToRegister => 'मोलभाव वर नवीन आहात? खाते तयार करा';
 
   @override
   String get switchToLogin => 'आधीच खाते आहे? लॉग इन करा';
@@ -1660,7 +1662,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get adsPersonalisedSubtitle =>
-      'तुम्ही MolBhav कसे वापरता त्यानुसार जाहिराती दाखवा. बंद असताना जाहिराती दिसतील, पण तुमच्यावर आधारित नसतील.';
+      'तुम्ही मोलभाव कसे वापरता त्यानुसार जाहिराती दाखवा. बंद असताना जाहिराती दिसतील, पण तुमच्यावर आधारित नसतील.';
 
   @override
   String get homeWeatherAnimationTitle => 'होम हवामान ॲनिमेशन';
@@ -2618,11 +2620,11 @@ class AppLocalizationsMr extends AppLocalizations {
   String get adminCommoditiesSkipNotInFeed => 'फीड यादीत नाही';
 
   @override
-  String get appVersionTitle => 'कृपया MolBhav अपडेट करा';
+  String get appVersionTitle => 'कृपया मोलभाव अपडेट करा';
 
   @override
   String get appVersionBody =>
-      'ॲपची ही आवृत्ती आता समर्थित नाही. MolBhav वापरणे सुरू ठेवण्यासाठी अपडेट करा.';
+      'ॲपची ही आवृत्ती आता समर्थित नाही. मोलभाव वापरणे सुरू ठेवण्यासाठी अपडेट करा.';
 
   @override
   String appVersionYours(String installed, String minimum) {
@@ -3252,7 +3254,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get csvTemplateBody =>
-      'प्रत्येक स्रोत अशी CSV घेतो जिची पहिली ओळ हा हेडर असेल. MolBhav उत्पादन कोड आणि बाजार किंवा पुरवठादार कोड वापरा; location_kind मध्ये mandi किंवा supplier; तारीख yyyy-MM-dd. स्रोताच्या श्रेणीबाहेरील उत्पादनांच्या ओळी नाकारल्या जातात. Agmarknet, data.gov.in आणि पोर्टलच्या फाइल्सही घेतो.';
+      'प्रत्येक स्रोत अशी CSV घेतो जिची पहिली ओळ हा हेडर असेल. मोलभाव उत्पादन कोड आणि बाजार किंवा पुरवठादार कोड वापरा; location_kind मध्ये mandi किंवा supplier; तारीख yyyy-MM-dd. स्रोताच्या श्रेणीबाहेरील उत्पादनांच्या ओळी नाकारल्या जातात. Agmarknet, data.gov.in आणि पोर्टलच्या फाइल्सही घेतो.';
 
   @override
   String get csvTemplateCopied => 'हेडर कॉपी झाला.';
@@ -3328,7 +3330,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get weatherPermissionBody =>
-      'जवळचे IMD हवामान केंद्र शोधण्यासाठी MolBhav एकदा तुमचे अंदाजे लोकेशन वापरते. ते याच डिव्हाइसवर राहते.';
+      'जवळचे IMD हवामान केंद्र शोधण्यासाठी मोलभाव एकदा तुमचे अंदाजे लोकेशन वापरते. ते याच डिव्हाइसवर राहते.';
 
   @override
   String get weatherAllow => 'परवानगी द्या';
@@ -3421,7 +3423,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get googleLinkedElsewhere =>
-      'हे Google खाते दुसऱ्या MolBhav खात्याशी जोडलेले आहे.';
+      'हे Google खाते दुसऱ्या मोलभाव खात्याशी जोडलेले आहे.';
 
   @override
   String get googleLastSignInMethod =>
@@ -3519,7 +3521,7 @@ class AppLocalizationsMr extends AppLocalizations {
     String quantity,
     String reference,
   ) {
-    return '$product: $market येथे $price/$unit — $quantity वर $reference पेक्षा $saving स्वस्त (खर्चानंतर). MolBhav वर मिळाले.';
+    return '$product: $market येथे $price/$unit — $quantity वर $reference पेक्षा $saving स्वस्त (खर्चानंतर). मोलभाव वर मिळाले.';
   }
 
   @override

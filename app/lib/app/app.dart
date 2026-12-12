@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 
-import '../core/brand.dart';
 import '../core/di/injection.dart';
 import '../core/l10n/l10n.dart';
 import '../core/locale/app_language.dart';
@@ -87,7 +86,8 @@ class _MolBhavAppState extends State<MolBhavApp> with WidgetsBindingObserver {
       ],
       child: BlocBuilder<LocaleCubit, AppLanguage>(
         builder: (context, language) => MaterialApp.router(
-          title: Brand.name,
+          // The name follows the app language: MolBhav, or मोलभाव in Hindi and Marathi.
+          onGenerateTitle: (context) => context.l10n.appTitle,
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),

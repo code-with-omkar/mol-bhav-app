@@ -1,6 +1,7 @@
 {
   "@@locale": "en",
   "appTitle": "MolBhav",
+  "homeBannerTagline": "Know the right price.",
   "retry": "Retry",
   "back": "Back",
   "loading": "Loading",

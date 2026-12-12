@@ -6,7 +6,7 @@
     <!-- Android 13+: needed before push notifications can be shown. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
-        android:label="MolBhav"
+        android:label="@string/app_name"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <!-- Google Mobile Ads (rewarded unlocks); value from build.gradle.kts. -->

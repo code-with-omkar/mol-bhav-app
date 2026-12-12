@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/branding/branding.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_theme.dart';
@@ -224,23 +225,42 @@ class _Dashboard extends StatelessWidget {
   }
 }
 
-/// The brand banner under the greeting (1024 x 500, from the brand kit).
+/// The brand banner under the greeting: the mark and one line in the app's
+/// language. The name is never shown next to the mark, so it is drawn here
+/// rather than shown as a picture that carries the name.
 class _HomeBanner extends StatelessWidget {
   const _HomeBanner();
 
-  static const asset = 'assets/branding/home_banner.png';
-
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(MbRadius.lg),
-      child: AspectRatio(
-        aspectRatio: 1024 / 500,
-        child: Image.asset(
-          asset,
-          fit: BoxFit.cover,
-          semanticLabel: 'MolBhav, know the right price',
+    final c = context.mbColors;
+    // A light strip with an amber edge: the line in the current language and
+    // the colour mark at the end. No name is shown beside the mark.
+    return Container(
+      padding: const EdgeInsets.fromLTRB(
+        MbSpacing.s4,
+        MbSpacing.s3,
+        MbSpacing.s3,
+        MbSpacing.s3,
+      ),
+      decoration: BoxDecoration(
+        color: c.surfaceGreen,
+        borderRadius: BorderRadius.circular(MbRadius.lg),
+        border: const Border(
+          left: BorderSide(color: MbBrandPalette.amber, width: 4),
         ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              context.l10n.homeBannerTagline,
+              style: context.mbText.title.copyWith(color: c.primaryText),
+            ),
+          ),
+          const SizedBox(width: MbSpacing.s3),
+          const MbLogoMark(size: 40, semanticLabel: null),
+        ],
       ),
     );
   }
