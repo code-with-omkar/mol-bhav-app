@@ -13,7 +13,7 @@ public enum HomeBannerKind
 
 /// <summary>
 /// One picture in the carousel at the top of the Home screen, uploaded by an admin. The picture itself is kept in the
-/// database (small, one per banner) so it moves with the data. Every banner shares one shape (<see cref="AspectRatio"/>).
+/// database (small, one per banner) so it moves with the data. Each banner has its own shape (<see cref="AspectRatio"/>).
 /// </summary>
 public sealed class HomeBanner : AggregateRoot<Guid>, IAuditableEntity
 {

@@ -2941,10 +2941,10 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get adminBannersIntro =>
-      'Pictures shown at the top of Home, moving on by themselves. Each is fitted on a white background, so choose one shape that suits your pictures.';
+      'Pictures shown at the top of Home. Each picture has its own shape; pictures with the same shape share a row and move on by themselves. A picture is fitted on a white background.';
 
   @override
-  String get adminBannersShape => 'Banner shape (width:height)';
+  String get adminBannersShape => 'Shape (width:height)';
 
   @override
   String get adminBannersAdd => 'Add banner';

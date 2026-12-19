@@ -113,7 +113,7 @@ class _WatchlistPageState extends State<WatchlistPage> {
                     ),
                     const SizedBox(height: 14),
                   ],
-                  if (data.categories.isNotEmpty) ...[
+                  if (data.categories.length > 1) ...[
                     MbSegmentedTabs<String?>(
                       value: state.category,
                       onChanged: cubit.selectCategory,

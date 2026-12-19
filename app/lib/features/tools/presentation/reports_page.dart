@@ -347,17 +347,20 @@ class _GenerateForm extends StatelessWidget {
     final products = state.products.data ?? const [];
     const gap = SizedBox(height: MbSpacing.s3);
     return [
-      MbSelectField<String>(
-        label: l10n.categoryLabel,
-        hint: l10n.selectPlaceholder,
-        value: state.categoryCode,
-        onChanged: state.categories.isEmpty ? null : cubit.selectCategory,
-        items: [
-          for (final c in state.categories)
-            MbSelectItem(value: c.code, label: c.name),
-        ],
-      ),
-      gap,
+      // One category is no choice to make; it is already selected.
+      if (state.categories.length > 1) ...[
+        MbSelectField<String>(
+          label: l10n.categoryLabel,
+          hint: l10n.selectPlaceholder,
+          value: state.categoryCode,
+          onChanged: cubit.selectCategory,
+          items: [
+            for (final c in state.categories)
+              MbSelectItem(value: c.code, label: c.name),
+          ],
+        ),
+        gap,
+      ],
       MbSelectField<String>(
         label: l10n.productLabel,
         hint: state.products.isLoading && state.categoryCode != null

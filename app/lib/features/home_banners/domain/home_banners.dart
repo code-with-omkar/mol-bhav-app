@@ -18,8 +18,16 @@ enum HomeBannerKind {
       );
 }
 
-/// The shapes an admin can choose for the carousel (width:height).
+/// The shapes an admin can choose for a banner (width:height).
 const homeBannerRatios = ['16:9', '3:1', '4:3', '1:1'];
+
+/// Width divided by height of a `w:h` shape, e.g. `16:9` → 1.78.
+double homeBannerRatioValue(String aspectRatio) {
+  final parts = aspectRatio.split(':');
+  final w = parts.isEmpty ? null : double.tryParse(parts.first);
+  final h = parts.length < 2 ? null : double.tryParse(parts[1]);
+  return w == null || h == null || w <= 0 || h <= 0 ? 16 / 9 : w / h;
+}
 
 class HomeBanner extends Equatable {
   const HomeBanner({
@@ -30,6 +38,7 @@ class HomeBanner extends Equatable {
     required this.title,
     required this.sortOrder,
     required this.isActive,
+    this.aspectRatio = '16:9',
   });
 
   final String id;
@@ -47,6 +56,23 @@ class HomeBanner extends Equatable {
   final int sortOrder;
   final bool isActive;
 
+  /// This banner's own shape as `w:h`; banners with the same shape share a row.
+  final String aspectRatio;
+
+  double get ratio => homeBannerRatioValue(aspectRatio);
+
+  HomeBanner copyWith({int? sortOrder, bool? isActive, String? aspectRatio}) =>
+      HomeBanner(
+        id: id,
+        kind: kind,
+        imageUrl: imageUrl,
+        linkUrl: linkUrl,
+        title: title,
+        sortOrder: sortOrder ?? this.sortOrder,
+        isActive: isActive ?? this.isActive,
+        aspectRatio: aspectRatio ?? this.aspectRatio,
+      );
+
   @override
   List<Object?> get props => [
     id,
@@ -56,26 +82,43 @@ class HomeBanner extends Equatable {
     title,
     sortOrder,
     isActive,
+    aspectRatio,
   ];
 }
 
-/// The carousel and the one shape all its pictures share.
-class HomeBanners extends Equatable {
-  const HomeBanners({this.aspectRatio = '16:9', this.items = const []});
+/// Banners that share one shape: one row on Home.
+class HomeBannerRow extends Equatable {
+  const HomeBannerRow({required this.aspectRatio, required this.items});
 
   final String aspectRatio;
   final List<HomeBanner> items;
 
-  /// Width divided by height of the shape, e.g. `16:9` → 1.78.
-  double get ratio {
-    final parts = aspectRatio.split(':');
-    final w = parts.isEmpty ? null : double.tryParse(parts.first);
-    final h = parts.length < 2 ? null : double.tryParse(parts[1]);
-    return w == null || h == null || w <= 0 || h <= 0 ? 16 / 9 : w / h;
-  }
+  double get ratio => homeBannerRatioValue(aspectRatio);
 
   @override
   List<Object?> get props => [aspectRatio, items];
+}
+
+/// Every banner. Each has its own shape; Home shows one row per shape.
+class HomeBanners extends Equatable {
+  const HomeBanners({this.items = const []});
+
+  final List<HomeBanner> items;
+
+  /// The banners grouped by shape, in the order each shape first appears.
+  List<HomeBannerRow> get rows {
+    final byShape = <String, List<HomeBanner>>{};
+    for (final b in items) {
+      byShape.putIfAbsent(b.aspectRatio, () => []).add(b);
+    }
+    return [
+      for (final e in byShape.entries)
+        HomeBannerRow(aspectRatio: e.key, items: e.value),
+    ];
+  }
+
+  @override
+  List<Object?> get props => [items];
 }
 
 abstract interface class HomeBannersRepository {
@@ -91,11 +134,10 @@ abstract interface class HomeBannersRepository {
     required HomeBannerKind kind,
     required String? linkUrl,
     required int sortOrder,
+    required String aspectRatio,
   });
 
   Future<Result<void>> update(HomeBanner banner);
 
   Future<Result<void>> remove(String id);
-
-  Future<Result<void>> setRatio(String ratio);
 }

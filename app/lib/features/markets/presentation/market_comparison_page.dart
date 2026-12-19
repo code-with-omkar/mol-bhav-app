@@ -106,7 +106,9 @@ class _Content extends StatelessWidget {
         ListView(
           padding: MbSpacing.screenPadding,
           children: [
-            if (state.categories.isNotEmpty) ...[
+            // One category is no choice to make, so the chips only appear when
+            // there are two or more.
+            if (state.categories.length > 1) ...[
               MbChipGroup<String>.single(
                 semanticLabel: l10n.categoryLabel,
                 value: state.categoryCode ?? '',

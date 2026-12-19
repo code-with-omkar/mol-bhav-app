@@ -20,7 +20,7 @@ namespace MolBhav.Api.Controllers.V1;
 [Route("api/v{version:apiVersion}/home-banners")]
 public sealed class HomeBannersController(ISender sender, IHomeBannerRepository banners) : ApiControllerBase(sender)
 {
-    /// <summary>Banners users see, in order, with the shape they share.</summary>
+    /// <summary>Banners users see, in order, each with its own shape.</summary>
     [HttpGet]
     [ProducesResponseType<ApiResponse<HomeBannersResponse>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(CancellationToken cancellationToken) =>
@@ -64,6 +64,7 @@ public sealed class HomeBannersController(ISender sender, IHomeBannerRepository 
         [FromForm] HomeBannerKind kind,
         [FromForm] string? linkUrl,
         [FromForm] int sortOrder,
+        [FromForm] string? aspectRatio,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(file);
@@ -74,11 +75,11 @@ public sealed class HomeBannersController(ISender sender, IHomeBannerRepository 
 
         using var buffer = new MemoryStream((int)file.Length);
         await file.CopyToAsync(buffer, cancellationToken);
-        var command = new CreateHomeBannerCommand(buffer.ToArray(), file.ContentType, title, kind, linkUrl, sortOrder);
+        var command = new CreateHomeBannerCommand(buffer.ToArray(), file.ContentType, title, kind, linkUrl, sortOrder, aspectRatio);
         return CreatedEnvelope(await Sender.Send(command, cancellationToken), $"{Request.PathBase}/api/v1/home-banners/admin");
     }
 
-    /// <summary>Admin: change a banner's type, link, order or visibility.</summary>
+    /// <summary>Admin: change a banner's type, link, order, shape or visibility.</summary>
     [HttpPut("{id:guid}")]
     [Authorize(Policy = AuthorizationPolicies.Admin)]
     [Consumes(MediaTypeNames.Application.Json)]
@@ -86,16 +87,8 @@ public sealed class HomeBannersController(ISender sender, IHomeBannerRepository 
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, MediaTypeNames.Application.ProblemJson)]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateHomeBannerRequest request, CancellationToken cancellationToken) =>
         NoContentOrProblem(await Sender.Send(
-            new UpdateHomeBannerCommand(id, request.Title, request.Kind, request.LinkUrl, request.SortOrder, request.IsActive),
+            new UpdateHomeBannerCommand(id, request.Title, request.Kind, request.LinkUrl, request.SortOrder, request.IsActive, request.AspectRatio),
             cancellationToken));
-
-    /// <summary>Admin: set the one shape (<c>16:9</c>, <c>3:1</c>, <c>4:3</c> or <c>1:1</c>) every banner uses.</summary>
-    [HttpPut("ratio")]
-    [Authorize(Policy = AuthorizationPolicies.Admin)]
-    [Consumes(MediaTypeNames.Application.Json)]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    public async Task<IActionResult> SetRatio([FromBody] SetHomeBannerRatioRequest request, CancellationToken cancellationToken) =>
-        NoContentOrProblem(await Sender.Send(new SetHomeBannerRatioCommand(request.AspectRatio), cancellationToken));
 
     /// <summary>Admin: remove a banner.</summary>
     [HttpDelete("{id:guid}")]

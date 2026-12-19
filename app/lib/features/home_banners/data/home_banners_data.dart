@@ -7,7 +7,7 @@ import '../../../core/network/json.dart';
 import '../domain/home_banners.dart';
 
 /// `GET /home-banners`, and for admins `/home-banners/admin`, `POST`, `PUT`,
-/// `DELETE`, `PUT /home-banners/ratio`.
+/// `DELETE`.
 @LazySingleton(as: HomeBannersRepository)
 class HomeBannersRepositoryImpl implements HomeBannersRepository {
   HomeBannersRepositoryImpl(this._dio);
@@ -33,6 +33,7 @@ class HomeBannersRepositoryImpl implements HomeBannersRepository {
     required HomeBannerKind kind,
     required String? linkUrl,
     required int sortOrder,
+    required String aspectRatio,
   }) => runApiCall(
     () => _dio.post<void>(
       '/home-banners',
@@ -46,6 +47,7 @@ class HomeBannersRepositoryImpl implements HomeBannersRepository {
         'kind': kind.wire,
         if (linkUrl != null && linkUrl.isNotEmpty) 'linkUrl': linkUrl,
         'sortOrder': sortOrder.toString(),
+        'aspectRatio': aspectRatio,
       }),
     ),
   );
@@ -60,6 +62,7 @@ class HomeBannersRepositoryImpl implements HomeBannersRepository {
         'linkUrl': banner.linkUrl,
         'sortOrder': banner.sortOrder,
         'isActive': banner.isActive,
+        'aspectRatio': banner.aspectRatio,
       },
     ),
   );
@@ -68,15 +71,9 @@ class HomeBannersRepositoryImpl implements HomeBannersRepository {
   Future<Result<void>> remove(String id) =>
       runApiCall(() => _dio.delete<void>('/home-banners/$id'));
 
-  @override
-  Future<Result<void>> setRatio(String ratio) => runApiCall(
-    () => _dio.put<void>('/home-banners/ratio', data: {'aspectRatio': ratio}),
-  );
-
   HomeBanners _parse(Map<String, dynamic> j) {
     final base = _dio.options.baseUrl.replaceAll(RegExp(r'/+$'), '');
     return HomeBanners(
-      aspectRatio: j.str('aspectRatio'),
       items: j.list(
         'items',
         (b) => HomeBanner(
@@ -87,6 +84,7 @@ class HomeBannersRepositoryImpl implements HomeBannersRepository {
           title: b.strOrNull('title') ?? '',
           sortOrder: b.integer('sortOrder'),
           isActive: b.flag('isActive'),
+          aspectRatio: b.strOrNull('aspectRatio') ?? '16:9',
         ),
       ),
     );

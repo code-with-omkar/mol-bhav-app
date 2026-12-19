@@ -36,14 +36,4 @@ internal sealed class HomeBannerRepository(MolBhavDbContext dbContext)
             .Where(b => b.Id == id)
             .Select(b => new HomeBannerImage(b.Image, b.ContentType, b.UpdatedAtUtc ?? b.CreatedAtUtc))
             .FirstOrDefaultAsync(cancellationToken);
-
-    public async Task<IReadOnlyList<HomeBanner>> GetAllAsync(CancellationToken cancellationToken = default) =>
-        await Set.ToListAsync(cancellationToken);
-
-    public async Task<string> GetAspectRatioAsync(CancellationToken cancellationToken = default) =>
-        await Set.AsNoTracking()
-            .OrderBy(b => b.CreatedAtUtc)
-            .Select(b => b.AspectRatio)
-            .FirstOrDefaultAsync(cancellationToken)
-        ?? HomeBanner.DefaultAspectRatio;
 }

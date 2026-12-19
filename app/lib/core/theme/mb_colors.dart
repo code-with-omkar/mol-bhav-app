@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// MolBhav colour tokens (design system `tokens.json`), light and dark.
+/// MolBhav colour tokens, aligned to the v1 brand kit (Forest, Ink, Cream, Amber).
 ///
 /// Widgets read these through `context.mbColors`; never hardcode hex values
 /// outside this file.
@@ -64,10 +64,10 @@ class MbColors extends ThemeExtension<MbColors> {
   final List<BoxShadow> shadowCard;
   final List<BoxShadow> shadowRaised;
 
-  static const _molGreen = Color(0xFF168447);
-  static const _marketNavy = Color(0xFF172B2A);
-  static const _bhavAmber = Color(0xFFF39A35);
-  static const _warmWhite = Color(0xFFF7F8F5);
+  static const _molGreen = Color(0xFF1F6F4A);
+  static const _marketNavy = Color(0xFF14261F);
+  static const _bhavAmber = Color(0xFFF2A62B);
+  static const _warmWhite = Color(0xFFFBF8F1);
 
   static const light = MbColors(
     molGreen: _molGreen,
@@ -86,21 +86,21 @@ class MbColors extends ThemeExtension<MbColors> {
     border: Color(0xFFE3E7E3),
     borderStrong: Color(0xFF8A958F),
     primary: _molGreen,
-    primaryHover: Color(0xFF126E3B),
+    primaryHover: Color(0xFF195C3D),
     onPrimary: Color(0xFFFFFFFF),
-    primaryText: Color(0xFF126E3B),
+    primaryText: Color(0xFF1A5E3E),
     accent: _bhavAmber,
     onAccent: _marketNavy,
     accentText: Color(0xFF8F4F07),
     priceUp: Color(0xFFB42323),
-    priceDown: Color(0xFF126E3B),
+    priceDown: Color(0xFF1A5E3E),
     focusRing: _molGreen,
     shadowCard: [
-      BoxShadow(color: Color(0x0F172B2A), offset: Offset(0, 1), blurRadius: 2),
-      BoxShadow(color: Color(0x0F172B2A), offset: Offset(0, 4), blurRadius: 12),
+      BoxShadow(color: Color(0x0F14261F), offset: Offset(0, 1), blurRadius: 2),
+      BoxShadow(color: Color(0x0F14261F), offset: Offset(0, 4), blurRadius: 12),
     ],
     shadowRaised: [
-      BoxShadow(color: Color(0x1F172B2A), offset: Offset(0, 8), blurRadius: 24),
+      BoxShadow(color: Color(0x1F14261F), offset: Offset(0, 8), blurRadius: 24),
     ],
   );
 
@@ -109,13 +109,13 @@ class MbColors extends ThemeExtension<MbColors> {
     molGreen: _molGreen,
     marketNavy: _marketNavy,
     bhavAmber: _bhavAmber,
-    surface: Color(0xFF0F1B1A),
-    surfaceCard: Color(0xFF172B2A),
+    surface: Color(0xFF0E1A15),
+    surfaceCard: Color(0xFF14261F),
     surfaceGreen: Color(0xFF1C3A2E),
     surfaceGreenSoft: Color(0xFF1F3A33),
     surfaceAmber: Color(0xFF3A2A14),
     surfaceAmberSoft: Color(0xFF2E2413),
-    hero: Color(0xFF1E3533),
+    hero: Color(0xFF1B3328),
     ink: _warmWhite,
     inkMuted: Color(0xFFA7B0AA),
     inkOnHero: _warmWhite,
@@ -123,10 +123,10 @@ class MbColors extends ThemeExtension<MbColors> {
     borderStrong: Color(0xFF6E827D),
     primary: Color(0xFF3DBA72),
     primaryHover: Color(0xFF52C884),
-    onPrimary: Color(0xFF0F1B1A),
+    onPrimary: Color(0xFF0E1A15),
     primaryText: Color(0xFF3DBA72),
     accent: _bhavAmber,
-    onAccent: Color(0xFF0F1B1A),
+    onAccent: Color(0xFF0E1A15),
     accentText: Color(0xFFF5B26A),
     priceUp: Color(0xFFFF7A70),
     priceDown: Color(0xFF3DBA72),

@@ -18,7 +18,7 @@ import 'admin_banners_cubit.dart';
 const _maxBytes = 1024 * 1024;
 
 /// Upload, order, hide and remove the pictures in Home's carousel, and choose
-/// the one shape they all share.
+/// a shape of its own.
 class AdminBannersPage extends StatelessWidget {
   const AdminBannersPage({super.key});
 
@@ -71,28 +71,10 @@ class _Body extends StatelessWidget {
     final l10n = context.l10n;
     final c = context.mbColors;
     final t = context.mbText;
-    final cubit = context.read<AdminBannersCubit>();
     return ListView(
       padding: MbSpacing.screenPadding,
       children: [
-        Text(
-          l10n.adminBannersIntro,
-          style: t.body.copyWith(color: c.inkMuted),
-        ),
-        const SizedBox(height: MbSpacing.s4),
-        Text(l10n.adminBannersShape, style: t.title.copyWith(color: c.ink)),
-        const SizedBox(height: MbSpacing.s2),
-        Wrap(
-          spacing: MbSpacing.s2,
-          children: [
-            for (final ratio in homeBannerRatios)
-              ChoiceChip(
-                label: Text(ratio),
-                selected: data.aspectRatio == ratio,
-                onSelected: busy ? null : (_) => cubit.setRatio(ratio),
-              ),
-          ],
-        ),
+        Text(l10n.adminBannersIntro, style: t.body.copyWith(color: c.inkMuted)),
         const SizedBox(height: MbSpacing.s4),
         MbButton(
           label: l10n.adminBannersAdd,
@@ -108,7 +90,7 @@ class _Body extends StatelessWidget {
           )
         else
           for (final banner in data.items)
-            _BannerTile(banner: banner, ratio: data.ratio, busy: busy),
+            _BannerTile(banner: banner, busy: busy),
       ],
     );
   }
@@ -128,19 +110,15 @@ class _Body extends StatelessWidget {
       title: form.title,
       kind: form.kind,
       linkUrl: form.link,
+      aspectRatio: form.aspectRatio,
     );
   }
 }
 
 class _BannerTile extends StatelessWidget {
-  const _BannerTile({
-    required this.banner,
-    required this.ratio,
-    required this.busy,
-  });
+  const _BannerTile({required this.banner, required this.busy});
 
   final HomeBanner banner;
-  final double ratio;
   final bool busy;
 
   @override
@@ -164,7 +142,7 @@ class _BannerTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             AspectRatio(
-              aspectRatio: ratio,
+              aspectRatio: banner.ratio,
               child: ColoredBox(
                 color: Colors.white,
                 child: CachedNetworkImage(
@@ -191,6 +169,26 @@ class _BannerTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: t.caption.copyWith(color: c.inkMuted),
                     ),
+                  const SizedBox(height: MbSpacing.s2),
+                  Text(
+                    l10n.adminBannersShape,
+                    style: t.caption.copyWith(color: c.inkMuted),
+                  ),
+                  Wrap(
+                    spacing: MbSpacing.s2,
+                    children: [
+                      for (final shape in homeBannerRatios)
+                        ChoiceChip(
+                          label: Text(shape),
+                          selected: banner.aspectRatio == shape,
+                          onSelected: busy || banner.aspectRatio == shape
+                              ? null
+                              : (_) => cubit.update(
+                                  banner.copyWith(aspectRatio: shape),
+                                ),
+                        ),
+                    ],
+                  ),
                   Row(
                     children: [
                       Expanded(
@@ -203,17 +201,7 @@ class _BannerTile extends StatelessWidget {
                         value: banner.isActive,
                         onChanged: busy
                             ? null
-                            : (v) => cubit.update(
-                                HomeBanner(
-                                  id: banner.id,
-                                  kind: banner.kind,
-                                  imageUrl: banner.imageUrl,
-                                  linkUrl: banner.linkUrl,
-                                  title: banner.title,
-                                  sortOrder: banner.sortOrder,
-                                  isActive: v,
-                                ),
-                              ),
+                            : (v) => cubit.update(banner.copyWith(isActive: v)),
                       ),
                       IconButton(
                         tooltip: l10n.adminBannersMoveUp,
@@ -273,6 +261,7 @@ class _NewBanner {
     required this.title,
     required this.kind,
     required this.link,
+    required this.aspectRatio,
   });
 
   final List<int> bytes;
@@ -281,6 +270,7 @@ class _NewBanner {
   final String title;
   final HomeBannerKind kind;
   final String? link;
+  final String aspectRatio;
 }
 
 class _AddSheet extends StatefulWidget {
@@ -294,6 +284,7 @@ class _AddSheetState extends State<_AddSheet> {
   final _title = TextEditingController();
   final _link = TextEditingController();
   HomeBannerKind _kind = HomeBannerKind.ad;
+  String _shape = homeBannerRatios.first;
   List<int>? _bytes;
   String _fileName = '';
   String _contentType = 'image/jpeg';
@@ -382,10 +373,23 @@ class _AddSheetState extends State<_AddSheet> {
               ],
             ),
             const SizedBox(height: MbSpacing.s3),
-            MbTextField(
-              controller: _title,
-              label: l10n.adminBannersTitleField,
+            Text(
+              l10n.adminBannersShape,
+              style: t.caption.copyWith(color: c.inkMuted),
             ),
+            Wrap(
+              spacing: MbSpacing.s2,
+              children: [
+                for (final shape in homeBannerRatios)
+                  ChoiceChip(
+                    label: Text(shape),
+                    selected: _shape == shape,
+                    onSelected: (_) => setState(() => _shape = shape),
+                  ),
+              ],
+            ),
+            const SizedBox(height: MbSpacing.s3),
+            MbTextField(controller: _title, label: l10n.adminBannersTitleField),
             const SizedBox(height: MbSpacing.s3),
             MbTextField(
               controller: _link,
@@ -407,6 +411,7 @@ class _AddSheetState extends State<_AddSheet> {
                         contentType: _contentType,
                         title: _title.text.trim(),
                         kind: _kind,
+                        aspectRatio: _shape,
                         link: _link.text.trim().isEmpty
                             ? null
                             : _link.text.trim(),

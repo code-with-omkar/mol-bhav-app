@@ -14,8 +14,9 @@ import '../domain/home_banners.dart';
 import 'home_banners_cubit.dart';
 
 /// The pictures an admin uploads, at the top of Home: ads and information
-/// posts that move on by themselves. Every picture is fitted, never cropped,
-/// on plain white inside rounded corners; nothing shows when there are none.
+/// posts. Each shape gets its own row; the pictures in a row move on by
+/// themselves. Every picture is fitted, never cropped, on plain white inside
+/// rounded corners; nothing shows when there are none.
 class HomeBannerCarousel extends StatefulWidget {
   const HomeBannerCarousel({super.key});
 
@@ -24,17 +25,63 @@ class HomeBannerCarousel extends StatefulWidget {
 }
 
 class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
+  @override
+  void initState() {
+    super.initState();
+    getIt<HomeBannersCubit>().load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<HomeBannersCubit, HomeBanners>(
+      bloc: getIt<HomeBannersCubit>(),
+      builder: (context, data) {
+        final rows = data.rows;
+        if (rows.isEmpty) return const SizedBox.shrink();
+        return Column(
+          children: [
+            for (final row in rows)
+              _BannerRow(key: ValueKey(row.aspectRatio), row: row),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// The banners of one shape: one picture, or several that advance every few
+/// seconds.
+class _BannerRow extends StatefulWidget {
+  const _BannerRow({super.key, required this.row});
+
+  final HomeBannerRow row;
+
+  @override
+  State<_BannerRow> createState() => _BannerRowState();
+}
+
+class _BannerRowState extends State<_BannerRow> {
   static const _interval = Duration(seconds: 5);
 
   final _controller = PageController();
   Timer? _timer;
   int _page = 0;
-  int _count = 0;
+
+  List<HomeBanner> get _items => widget.row.items;
 
   @override
   void initState() {
     super.initState();
-    getIt<HomeBannersCubit>().load();
+    _schedule();
+  }
+
+  @override
+  void didUpdateWidget(_BannerRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.row.items.length != _items.length) {
+      if (_page >= _items.length) _page = 0;
+      _schedule();
+    }
   }
 
   @override
@@ -44,16 +91,13 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
     super.dispose();
   }
 
-  /// One banner stays put; several advance every few seconds.
-  void _schedule(int count) {
-    if (count == _count && (_timer != null || count < 2)) return;
-    _count = count;
+  void _schedule() {
     _timer?.cancel();
     _timer = null;
-    if (count < 2) return;
+    if (_items.length < 2) return;
     _timer = Timer.periodic(_interval, (_) {
       if (!_controller.hasClients || !mounted) return;
-      final next = (_page + 1) % _count;
+      final next = (_page + 1) % _items.length;
       if (MediaQuery.disableAnimationsOf(context)) {
         _controller.jumpToPage(next);
       } else {
@@ -81,157 +125,71 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<HomeBannersCubit, HomeBanners>(
-      bloc: getIt<HomeBannersCubit>(),
-      builder: (context, data) {
-        final items = data.items;
-        _schedule(items.length);
-        final c = context.mbColors;
-        final l10n = context.l10n;
-        // Until an admin uploads pictures, show a sample so Home keeps its shape.
-        if (items.isEmpty) {
-          return const Padding(
-            padding: EdgeInsets.only(bottom: MbSpacing.s3),
-            child: AspectRatio(aspectRatio: 3, child: _SampleBanner()),
-          );
-        }
-        return Padding(
-          padding: const EdgeInsets.only(bottom: MbSpacing.s3),
-          child: Stack(
-            alignment: Alignment.bottomCenter,
-            children: [
-              AspectRatio(
-                aspectRatio: data.ratio,
-                child: PageView.builder(
-                  controller: _controller,
-                  itemCount: items.length,
-                  onPageChanged: (i) => setState(() => _page = i),
-                  itemBuilder: (context, i) {
-                    final banner = items[i];
-                    return GestureDetector(
-                      onTap: banner.linkUrl == null
-                          ? null
-                          : () => _open(banner),
-                      child: ColoredBox(
-                        color: Colors.white,
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            CachedNetworkImage(
-                              imageUrl: banner.imageUrl,
-                              fit: BoxFit.contain,
-                              errorWidget: (_, _, _) => const SizedBox.shrink(),
-                            ),
-                            Positioned(
-                              top: MbSpacing.s2,
-                              left: MbSpacing.s2,
-                              child: _Tag(
-                                label: banner.kind == HomeBannerKind.ad
-                                    ? l10n.bannerSponsored
-                                    : l10n.bannerInfo,
-                              ),
-                            ),
-                          ],
+    final items = _items;
+    final c = context.mbColors;
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: MbSpacing.s3),
+      child: Stack(
+        alignment: Alignment.bottomCenter,
+        children: [
+          AspectRatio(
+            aspectRatio: widget.row.ratio,
+            child: PageView.builder(
+              controller: _controller,
+              itemCount: items.length,
+              onPageChanged: (i) => setState(() => _page = i),
+              itemBuilder: (context, i) {
+                final banner = items[i];
+                return GestureDetector(
+                  onTap: banner.linkUrl == null ? null : () => _open(banner),
+                  child: ColoredBox(
+                    color: Colors.white,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        CachedNetworkImage(
+                          imageUrl: banner.imageUrl,
+                          fit: BoxFit.contain,
+                          errorWidget: (_, _, _) => const SizedBox.shrink(),
                         ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-              if (items.length > 1)
-                Positioned(
-                  bottom: 6,
-                  child: Row(
-                    children: [
-                      for (var i = 0; i < items.length; i++)
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 250),
-                          margin: const EdgeInsets.symmetric(horizontal: 3),
-                          width: i == _page ? 18 : 6,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            color: i == _page
-                                ? c.primary
-                                : Colors.white.withValues(alpha: 0.8),
-                            borderRadius: BorderRadius.circular(3),
+                        Positioned(
+                          top: MbSpacing.s2,
+                          left: MbSpacing.s2,
+                          child: _Tag(
+                            label: banner.kind == HomeBannerKind.ad
+                                ? l10n.bannerSponsored
+                                : l10n.bannerInfo,
                           ),
                         ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-/// Placeholder picture shown while no banner has been uploaded.
-class _SampleBanner extends StatelessWidget {
-  const _SampleBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.mbColors;
-    final t = context.mbText;
-    final l10n = context.l10n;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [c.hero, c.primary],
-        ),
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Positioned(
-            right: -24,
-            bottom: -24,
-            child: Opacity(
-              opacity: 0.18,
-              child: Image.asset(
-                'assets/branding/molbhav_mark.png',
-                width: 150,
-                height: 150,
-                fit: BoxFit.contain,
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(MbSpacing.s4),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.bannerSampleTitle,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: t.title.copyWith(color: c.inkOnHero),
-                ),
-                const SizedBox(height: 4),
-                FractionallySizedBox(
-                  widthFactor: 0.72,
-                  child: Text(
-                    l10n.bannerSampleBody,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: t.caption.copyWith(
-                      color: c.inkOnHero.withValues(alpha: 0.9),
+                      ],
                     ),
                   ),
-                ),
-              ],
+                );
+              },
             ),
           ),
-          Positioned(
-            top: MbSpacing.s2,
-            left: MbSpacing.s2,
-            child: _Tag(label: l10n.bannerInfo),
-          ),
+          if (items.length > 1)
+            Positioned(
+              bottom: 6,
+              child: Row(
+                children: [
+                  for (var i = 0; i < items.length; i++)
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 250),
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      width: i == _page ? 18 : 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: i == _page
+                            ? c.primary
+                            : Colors.white.withValues(alpha: 0.8),
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ),
+                ],
+              ),
+            ),
         ],
       ),
     );

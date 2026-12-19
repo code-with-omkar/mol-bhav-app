@@ -5215,13 +5215,13 @@ abstract class AppLocalizations {
   /// No description provided for @adminBannersIntro.
   ///
   /// In en, this message translates to:
-  /// **'Pictures shown at the top of Home, moving on by themselves. Each is fitted on a white background, so choose one shape that suits your pictures.'**
+  /// **'Pictures shown at the top of Home. Each picture has its own shape; pictures with the same shape share a row and move on by themselves. A picture is fitted on a white background.'**
   String get adminBannersIntro;
 
   /// No description provided for @adminBannersShape.
   ///
   /// In en, this message translates to:
-  /// **'Banner shape (width:height)'**
+  /// **'Shape (width:height)'**
   String get adminBannersShape;
 
   /// No description provided for @adminBannersAdd.

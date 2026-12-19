@@ -7,14 +7,15 @@ using MolBhav.Domain.HomeBanners;
 
 namespace MolBhav.Application.Features.HomeBanners;
 
-/// <summary>Adds a banner to the Home carousel; it takes the shape the other banners already share.</summary>
+/// <summary>Adds a banner to Home in its own shape (<c>16:9</c>, <c>3:1</c>, <c>4:3</c> or <c>1:1</c>); banners of one shape share a row.</summary>
 public sealed record CreateHomeBannerCommand(
     byte[] Image,
     string? ContentType,
     string? Title,
     HomeBannerKind Kind,
     string? LinkUrl,
-    int SortOrder) : ICommand<CreatedResponse>, IAuditedCommand
+    int SortOrder,
+    string? AspectRatio) : ICommand<CreatedResponse>, IAuditedCommand
 {
     string IAuditedCommand.AuditAction => "HomeBanner.Create";
 
@@ -28,7 +29,7 @@ internal sealed class CreateHomeBannerCommandHandler(IHomeBannerRepository banne
 {
     public async Task<Result<CreatedResponse>> Handle(CreateHomeBannerCommand request, CancellationToken cancellationToken)
     {
-        var ratio = await banners.GetAspectRatioAsync(cancellationToken);
+        var ratio = string.IsNullOrWhiteSpace(request.AspectRatio) ? HomeBanner.DefaultAspectRatio : request.AspectRatio;
         var created = HomeBanner.Create(request.Image, request.ContentType, request.Title, request.Kind, request.LinkUrl, request.SortOrder, ratio);
         if (created.IsFailure)
         {
@@ -40,8 +41,8 @@ internal sealed class CreateHomeBannerCommandHandler(IHomeBannerRepository banne
     }
 }
 
-/// <summary>Changes a banner's type, link, order or whether users see it. The picture stays.</summary>
-public sealed record UpdateHomeBannerCommand(Guid Id, string? Title, HomeBannerKind Kind, string? LinkUrl, int SortOrder, bool IsActive)
+/// <summary>Changes a banner's type, link, order, shape or whether users see it. The picture stays. A null shape keeps the current one.</summary>
+public sealed record UpdateHomeBannerCommand(Guid Id, string? Title, HomeBannerKind Kind, string? LinkUrl, int SortOrder, bool IsActive, string? AspectRatio = null)
     : ICommand, IAuditedCommand
 {
     string IAuditedCommand.AuditAction => "HomeBanner.Update";
@@ -56,9 +57,18 @@ internal sealed class UpdateHomeBannerCommandHandler(IHomeBannerRepository banne
     public async Task<Result> Handle(UpdateHomeBannerCommand request, CancellationToken cancellationToken)
     {
         var banner = await banners.GetByIdAsync(request.Id, cancellationToken);
-        return banner is null
-            ? HomeBannerErrors.NotFound
-            : banner.Update(request.Title, request.Kind, request.LinkUrl, request.SortOrder, request.IsActive);
+        if (banner is null)
+        {
+            return HomeBannerErrors.NotFound;
+        }
+
+        var details = banner.Update(request.Title, request.Kind, request.LinkUrl, request.SortOrder, request.IsActive);
+        if (details.IsFailure || request.AspectRatio is null)
+        {
+            return details;
+        }
+
+        return banner.SetAspectRatio(request.AspectRatio);
     }
 }
 
@@ -83,36 +93,6 @@ internal sealed class DeleteHomeBannerCommandHandler(IHomeBannerRepository banne
 
         banners.Remove(banner);
         return Result.Success();
-    }
-}
-
-/// <summary>Sets the one shape every banner in the carousel uses.</summary>
-public sealed record SetHomeBannerRatioCommand(string? AspectRatio) : ICommand, IAuditedCommand
-{
-    string IAuditedCommand.AuditAction => "HomeBanner.SetRatio";
-
-    string? IAuditedCommand.AuditTarget => AspectRatio;
-
-    string IAuditedCommand.AuditSummary => $"Set the Home banner shape to {AspectRatio}";
-}
-
-internal sealed class SetHomeBannerRatioCommandHandler(IHomeBannerRepository banners) : ICommandHandler<SetHomeBannerRatioCommand>
-{
-    public async Task<Result> Handle(SetHomeBannerRatioCommand request, CancellationToken cancellationToken)
-    {
-        foreach (var banner in await banners.GetAllAsync(cancellationToken))
-        {
-            var result = banner.SetAspectRatio(request.AspectRatio);
-            if (result.IsFailure)
-            {
-                return result;
-            }
-        }
-
-        // With no banner yet there is nothing to store the shape on; reject an unknown one all the same.
-        return request.AspectRatio is not null && HomeBanner.AspectRatios.Contains(request.AspectRatio)
-            ? Result.Success()
-            : Error.Validation("HomeBanner.RatioInvalid", "Choose one of the listed banner shapes.");
     }
 }
 

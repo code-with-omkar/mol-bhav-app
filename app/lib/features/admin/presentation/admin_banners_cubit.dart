@@ -43,7 +43,7 @@ class AdminBannersState extends Equatable {
   List<Object?> get props => [banners, busy, saves, failure];
 }
 
-/// Admin: the Home carousel's pictures and their shared shape.
+/// Admin: the Home banners; each has its own shape.
 @injectable
 class AdminBannersCubit extends Cubit<AdminBannersState> {
   AdminBannersCubit(this._repository, this._userBanners)
@@ -69,6 +69,7 @@ class AdminBannersCubit extends Cubit<AdminBannersState> {
     required String title,
     required HomeBannerKind kind,
     required String? linkUrl,
+    required String aspectRatio,
   }) => _change(
     () => _repository.add(
       bytes: bytes,
@@ -78,6 +79,7 @@ class AdminBannersCubit extends Cubit<AdminBannersState> {
       kind: kind,
       linkUrl: linkUrl,
       sortOrder: (state.banners.data?.items.length ?? 0) + 1,
+      aspectRatio: aspectRatio,
     ),
   );
 
@@ -85,9 +87,6 @@ class AdminBannersCubit extends Cubit<AdminBannersState> {
       _change(() => _repository.update(banner));
 
   Future<void> remove(String id) => _change(() => _repository.remove(id));
-
-  Future<void> setRatio(String ratio) =>
-      _change(() => _repository.setRatio(ratio));
 
   /// Moves a banner one place earlier or later in the carousel.
   Future<void> move(HomeBanner banner, int by) async {
@@ -101,17 +100,7 @@ class AdminBannersCubit extends Cubit<AdminBannersState> {
       for (var i = 0; i < items.length; i++) {
         final b = items[i];
         if (b.sortOrder == i + 1) continue;
-        final saved = await _repository.update(
-          HomeBanner(
-            id: b.id,
-            kind: b.kind,
-            imageUrl: b.imageUrl,
-            linkUrl: b.linkUrl,
-            title: b.title,
-            sortOrder: i + 1,
-            isActive: b.isActive,
-          ),
-        );
+        final saved = await _repository.update(b.copyWith(sortOrder: i + 1));
         if (saved is Err<void>) return saved;
       }
       return const Ok<void>(null);

@@ -23,10 +23,4 @@ public interface IHomeBannerRepository : IRepository<HomeBanner, Guid>
     Task<IReadOnlyList<HomeBannerRow>> ListAsync(bool activeOnly, CancellationToken cancellationToken = default);
 
     Task<HomeBannerImage?> GetImageAsync(Guid id, CancellationToken cancellationToken = default);
-
-    /// <summary>Every banner, tracked, for changing the shared shape.</summary>
-    Task<IReadOnlyList<HomeBanner>> GetAllAsync(CancellationToken cancellationToken = default);
-
-    /// <summary>The shape the banners currently share, or the default when there are none.</summary>
-    Task<string> GetAspectRatioAsync(CancellationToken cancellationToken = default);
 }

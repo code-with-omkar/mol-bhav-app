@@ -138,16 +138,20 @@ class WatchlistPickerPage extends StatelessWidget {
           return ListView(
             padding: MbSpacing.screenPadding,
             children: [
-              MbChipGroup<String>.single(
-                semanticLabel: l10n.categoryLabel,
-                value: state.categoryCode,
-                onChanged: cubit.selectCategory,
-                options: [
-                  for (final c in categories)
-                    MbChipOption(value: c.code, label: c.name),
-                ],
-              ),
-              const SizedBox(height: MbSpacing.s4),
+              // One category is no choice to make; the picker has already
+              // selected it.
+              if (categories.length > 1) ...[
+                MbChipGroup<String>.single(
+                  semanticLabel: l10n.categoryLabel,
+                  value: state.categoryCode,
+                  onChanged: cubit.selectCategory,
+                  options: [
+                    for (final c in categories)
+                      MbChipOption(value: c.code, label: c.name),
+                  ],
+                ),
+                const SizedBox(height: MbSpacing.s4),
+              ],
               MbTextField(
                 hint: l10n.searchProductsHint,
                 icon: MbIcons.search,
