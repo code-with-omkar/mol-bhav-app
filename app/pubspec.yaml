@@ -1,7 +1,7 @@
 name: mol_bhav
 description: "MolBhav — market and procurement intelligence for Indian buyers."
 publish_to: 'none'
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   sdk: ^3.13.2
