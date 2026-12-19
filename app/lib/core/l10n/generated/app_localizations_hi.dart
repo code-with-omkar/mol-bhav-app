@@ -365,7 +365,109 @@ class AppLocalizationsHi extends AppLocalizations {
   String get relatedMarkets => 'संबंधित बाज़ार';
 
   @override
-  String get trendsEmpty => 'इस अवधि का भाव इतिहास उपलब्ध नहीं है।';
+  String get trendCompareToday => 'आज दूसरे बाज़ारों से तुलना';
+
+  @override
+  String get trendSummaryTitle => 'आज का भाव';
+
+  @override
+  String get trendVsYesterday => 'कल से';
+
+  @override
+  String get trendVsWeek => 'पिछले हफ़्ते से';
+
+  @override
+  String get trendVsMonth => 'पिछले महीने से';
+
+  @override
+  String get trendLowest => 'सबसे कम';
+
+  @override
+  String get trendAverage => 'औसत';
+
+  @override
+  String get trendHighest => 'सबसे ज़्यादा';
+
+  @override
+  String get trendBuyTitle => 'खरीदने का सही समय';
+
+  @override
+  String trendBuyLow(String percent) {
+    return 'खरीदने का अच्छा समय: हाल के औसत से $percent% कम।';
+  }
+
+  @override
+  String trendBuyHigh(String percent) {
+    return 'अभी भाव ऊँचा है: हाल के औसत से $percent% ज़्यादा। जितना ज़रूरी हो उतना ही खरीदें।';
+  }
+
+  @override
+  String get trendBuyFair => 'ठीक भाव, हाल के औसत के करीब।';
+
+  @override
+  String get trendBuyUnknown => 'अभी भाव इतिहास कम है, इसलिए कुछ कह नहीं सकते।';
+
+  @override
+  String trendBuyWeekday(String day) {
+    return '$day आमतौर पर सबसे सस्ता दिन होता है।';
+  }
+
+  @override
+  String get trendTableTitle => 'रोज़ का भाव';
+
+  @override
+  String get columnDate => 'तारीख';
+
+  @override
+  String get trendRelatedProducts => 'संबंधित उत्पाद';
+
+  @override
+  String get trendAlertTitle => 'भाव गिरने पर सूचना पाएँ';
+
+  @override
+  String trendAlertBody(String product, String market) {
+    return '$market में $product का अलर्ट लगाएँ, हम आपको बताएँगे।';
+  }
+
+  @override
+  String get trendEstimateTitle => 'झटपट लागत अनुमान';
+
+  @override
+  String trendEstimateResult(String total, String rate) {
+    return '$rate पर लगभग $total';
+  }
+
+  @override
+  String get trendEstimateOpen => 'लागत अनुमान खोलें';
+
+  @override
+  String trendStaleNote(String date, String price) {
+    return 'इस बाज़ार से हाल में भाव नहीं आया। आखिरी भाव: $date को $price।';
+  }
+
+  @override
+  String get trendsEmpty =>
+      'इस अवधि का भाव इतिहास उपलब्ध नहीं है। दूसरा बाज़ार, उत्पाद या अवधि चुनें।';
+
+  @override
+  String get trendProductLabel => 'उत्पाद';
+
+  @override
+  String get trendMarketLabel => 'बाज़ार';
+
+  @override
+  String get trendUnlockTitle => '90 दिन और 1 साल के ट्रेंड खोलें';
+
+  @override
+  String get trendUnlockBody =>
+      'अगले 24 घंटे के लिए 90 दिन और 1 साल का भाव इतिहास देखने हेतु एक छोटा विज्ञापन देखें।';
+
+  @override
+  String get trendUnlockWatch => 'विज्ञापन देखें';
+
+  @override
+  String get trendUnlockFailed =>
+      'विज्ञापन पूरा नहीं हुआ, इसलिए लंबी अवधियाँ बंद रहेंगी।';
 
   @override
   String get buyingOpportunityTitle => 'खरीद का अवसर';
@@ -518,6 +620,15 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get marketLabel => 'बाज़ार';
+
+  @override
+  String get reportDownloadedNotice => 'रिपोर्ट डाउनलोड हो गई';
+
+  @override
+  String get estimateMarketLabel => 'बाज़ार का भाव';
+
+  @override
+  String get estimateCheapestMarket => 'सबसे सस्ता बाज़ार';
 
   @override
   String get notifyWhen => 'मुझे सूचित करें जब भाव';
@@ -1213,6 +1324,35 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ticketCategoryOther => 'कुछ और';
+
+  @override
+  String get ticketCategorySuggestion => 'सुझाव';
+
+  @override
+  String get suggestionBox => 'सुझाव पेटी';
+
+  @override
+  String get suggestionBoxSubtitle => 'बताएँ कि MolBhav कैसे बेहतर हो सकता है';
+
+  @override
+  String get suggestionIntro =>
+      'कोई विचार या छूटी हुई सुविधा बताएँ। हम हर सुझाव पढ़ते हैं, और जवाब आपके टिकट में दिखेगा।';
+
+  @override
+  String get suggestionSubjectHint => 'मेरे बाज़ार के प्याज़ के भाव जोड़ें';
+
+  @override
+  String get suggestionMessageHint =>
+      'अपना विचार और उससे होने वाला फ़ायदा लिखें।';
+
+  @override
+  String get sendSuggestion => 'सुझाव भेजें';
+
+  @override
+  String get suggestionSent => 'धन्यवाद! आपका सुझाव भेज दिया गया।';
+
+  @override
+  String get mySuggestions => 'मेरे सुझाव';
 
   @override
   String get ticketSubjectLabel => 'विषय';
@@ -2684,6 +2824,27 @@ class AppLocalizationsHi extends AppLocalizations {
       'स्क्रीन के अंदर स्पॉन्सर्ड कार्ड और विज्ञापन स्लॉट। बैनर और रिवॉर्ड विज्ञापन प्रभावित नहीं होते।';
 
   @override
+  String get adminFeatureAdsBannerTop => 'बैनर विज्ञापन: ऊपर';
+
+  @override
+  String get adminFeatureAdsBannerTopHint =>
+      'होम, अलर्ट और वॉचलिस्ट के ऊपर एक बैनर।';
+
+  @override
+  String get adminFeatureAdsBannerMiddle => 'बैनर विज्ञापन: बीच में';
+
+  @override
+  String get adminFeatureAdsBannerMiddleHint =>
+      'होम और वॉचलिस्ट में सेक्शनों के बीच एक बैनर।';
+
+  @override
+  String get adminFeatureAdsBannerBottom => 'बैनर विज्ञापन: नीचे';
+
+  @override
+  String get adminFeatureAdsBannerBottomHint =>
+      'होम, अलर्ट और वॉचलिस्ट के नीचे जुड़ा एक बैनर।';
+
+  @override
   String get adminFeatureReports => 'रिपोर्ट';
 
   @override
@@ -2752,6 +2913,114 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get adminNoticeMessageRequired =>
       'उपयोगकर्ताओं के लिए संदेश लिखें, या इसे बंद करें।';
+
+  @override
+  String get bannerSponsored => 'प्रायोजित';
+
+  @override
+  String get bannerInfo => 'जानकारी';
+
+  @override
+  String get bannerSampleTitle => 'सही भाव पर खरीदें';
+
+  @override
+  String get bannerSampleBody =>
+      'मंडी भावों की तुलना करें और आज का सबसे सस्ता बाज़ार पाएँ।';
+
+  @override
+  String get adminBannersTitle => 'होम बैनर';
+
+  @override
+  String get adminBannersSubtitle =>
+      'होम के ऊपर घूमने वाली तस्वीरें: विज्ञापन और जानकारी';
+
+  @override
+  String get adminBannersIntro =>
+      'होम के ऊपर अपने-आप आगे बढ़ने वाली तस्वीरें। हर तस्वीर सफ़ेद पृष्ठभूमि पर फ़िट होती है, इसलिए अपनी तस्वीरों के लिए एक आकार चुनें।';
+
+  @override
+  String get adminBannersShape => 'बैनर का आकार (चौड़ाई:ऊँचाई)';
+
+  @override
+  String get adminBannersAdd => 'बैनर जोड़ें';
+
+  @override
+  String get adminBannersEmpty =>
+      'अभी कोई बैनर नहीं है। जोड़ने तक उपयोगकर्ताओं को वहाँ कुछ नहीं दिखेगा।';
+
+  @override
+  String get adminBannersPick => 'तस्वीर चुनें';
+
+  @override
+  String get adminBannersPickHint => 'JPG, PNG या WebP, अधिकतम 1 MB।';
+
+  @override
+  String get adminBannersTooLarge =>
+      'यह तस्वीर 1 MB से बड़ी है। छोटी तस्वीर चुनें।';
+
+  @override
+  String get adminBannersKindAd => 'विज्ञापन';
+
+  @override
+  String get adminBannersKindInfo => 'जानकारी';
+
+  @override
+  String get adminBannersTitleField => 'आपके लिए नोट (उपयोगकर्ता नहीं देखते)';
+
+  @override
+  String get adminBannersLink => 'टैप करने पर लिंक (वैकल्पिक)';
+
+  @override
+  String get adminBannersLinkHint => 'https://… या /more/estimator';
+
+  @override
+  String get adminBannersVisible => 'उपयोगकर्ताओं को दिखे';
+
+  @override
+  String get adminBannersMoveUp => 'पहले करें';
+
+  @override
+  String get adminBannersMoveDown => 'बाद में करें';
+
+  @override
+  String get adminBannersDelete => 'हटाएँ';
+
+  @override
+  String get adminBannersDeleteTitle => 'यह बैनर हटाएँ?';
+
+  @override
+  String get adminBannersDeleteBody => 'तस्वीर हमेशा के लिए हट जाएगी।';
+
+  @override
+  String get adminBannersCancel => 'रद्द करें';
+
+  @override
+  String get homeNumMovers => 'आज आपकी वॉचलिस्ट';
+
+  @override
+  String homeNumMoversValue(int up, int down) {
+    return '$up ऊपर · $down नीचे';
+  }
+
+  @override
+  String get homeNumMoversCaption => 'कल से भाव में बदलाव';
+
+  @override
+  String get homeNumSaving => 'सबसे बड़ी बचत';
+
+  @override
+  String homeNumSavingValue(String percent) {
+    return '$percent% सस्ता';
+  }
+
+  @override
+  String get homeNumUpdated => 'आज अपडेट हुए भाव';
+
+  @override
+  String get homeNumUpdatedToday => 'आज ताज़ा';
+
+  @override
+  String get homeNumCheapest => 'सबसे सस्ता बाज़ार';
 
   @override
   String get adminHistoryTitle => 'डेटा अपडेट इतिहास';
@@ -3451,6 +3720,11 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String opportunityHomePrice(String market, String price) {
     return '$market: $price';
+  }
+
+  @override
+  String alertLastUpdate(String date, String price) {
+    return 'भाव का अंतिम अपडेट: $date को $price';
   }
 
   @override

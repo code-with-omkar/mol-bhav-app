@@ -51,7 +51,8 @@ internal static class WeeklySummaryDocument
             {
                 col.Item().Row(row =>
                 {
-                    row.RelativeItem().Text("MolBhav").FontSize(18).Bold().FontColor(Brand);
+                    // The logo mark stands in for the name.
+                    row.RelativeItem().AlignLeft().Height(34).Image(ReportLogo.Png).FitHeight();
                     row.RelativeItem().AlignRight().AlignBottom().Text(labels.Title).FontSize(14).Bold();
                 });
                 col.Item().PaddingTop(4).Text(text =>
@@ -80,7 +81,7 @@ internal static class WeeklySummaryDocument
             page.Footer().AlignCenter().Text(text =>
             {
                 text.DefaultTextStyle(s => s.FontSize(8).FontColor(Muted));
-                text.Span($"MolBhav · {labels.Page} ");
+                text.Span($"{labels.Page} ");
                 text.CurrentPageNumber();
                 text.Span(" / ");
                 text.TotalPages();

@@ -7,4 +7,7 @@ public enum SupportTicketCategory
     Payment = 1,
     Data = 2,
     Other = 3,
+
+    /// <summary>An idea sent from the app's suggestion box.</summary>
+    Suggestion = 4,
 }

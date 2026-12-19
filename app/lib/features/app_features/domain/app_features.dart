@@ -13,7 +13,16 @@ enum AppFeature {
   costEstimator('CostEstimator'),
 
   /// Paid plans: the Subscription and Plans screens and checkout.
-  subscriptions('Subscriptions', onByDefault: false);
+  subscriptions('Subscriptions', onByDefault: false),
+
+  /// The banner ad at the top of a screen.
+  adsBannerTop('AdsBannerTop'),
+
+  /// The banner ad in the middle of a screen's content.
+  adsBannerMiddle('AdsBannerMiddle'),
+
+  /// The banner ad fixed to the bottom of a screen.
+  adsBannerBottom('AdsBannerBottom');
 
   const AppFeature(this.wire, {this.onByDefault = true});
 

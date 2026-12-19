@@ -1,5 +1,6 @@
 using MolBhav.Application.Abstractions.Ingestion;
 using MolBhav.Application.Abstractions.Messaging;
+using MolBhav.Application.Abstractions.Pricing;
 using MolBhav.Application.Features.Pricing.Models;
 using MolBhav.Domain.Common.Results;
 using MolBhav.Domain.Ingestion;
@@ -12,7 +13,7 @@ namespace MolBhav.Application.Features.Pricing.GetPriceDataStatus;
 /// morning rather than a day later, but a failure right after a good pull stays quiet while the retry catches up).
 /// A feed that has never succeeded counts as delayed. With no scheduled feeds there is nothing to be late, so no banner.
 /// </summary>
-internal sealed class GetPriceDataStatusQueryHandler(IIngestionReadService readService, TimeProvider timeProvider)
+internal sealed class GetPriceDataStatusQueryHandler(IIngestionReadService readService, IPriceActivityReadService activity, TimeProvider timeProvider)
     : IQueryHandler<GetPriceDataStatusQuery, PriceDataStatusResponse>
 {
     /// <summary>A daily feed plus a buffer for a late or retried run.</summary>
@@ -28,7 +29,11 @@ internal sealed class GetPriceDataStatusQueryHandler(IIngestionReadService readS
         var isDelayed = feeds.Any(f => IsDelayed(f, now));
         var lastUpdated = feeds.Max(f => f.LastSuccessAtUtc);
 
-        return new PriceDataStatusResponse(isDelayed, lastUpdated);
+        // Prices are dated in India, so "today" is the IST calendar day.
+        var today = DateOnly.FromDateTime(now.UtcDateTime.AddHours(5.5));
+        var count = await activity.CountPricesDatedAsync(today, cancellationToken);
+
+        return new PriceDataStatusResponse(isDelayed, lastUpdated, count);
     }
 
     /// <summary>Also used by the admin dashboard, so both always agree on what "delayed" means.</summary>

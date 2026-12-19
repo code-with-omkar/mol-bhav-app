@@ -232,7 +232,7 @@ class _Form extends StatelessWidget {
     final c = context.mbColors;
     final l10n = context.l10n;
     final estimate = state.estimate;
-    final data = estimate.data;
+    final data = state.shown;
     final unit = state.material?.unit.name ?? '';
     final locale = Localizations.localeOf(context).languageCode;
     const gap = SizedBox(height: 14);
@@ -255,7 +255,7 @@ class _Form extends StatelessWidget {
     if (data == null) {
       return [
         if (estimate.isLoading && state.request != null)
-          const LinearProgressIndicator(minHeight: 2)
+          const MbSectionLoader()
         else
           Text(
             l10n.estimatePrompt,
@@ -265,6 +265,26 @@ class _Form extends StatelessWidget {
     }
     return [
       MbRevalidatingBar(active: estimate.isLoading),
+      // '' stands for the cheapest (the select can't emit null).
+      MbSelectField<String>(
+        label: l10n.estimateMarketLabel,
+        icon: MbIcons.market,
+        value: data.benchmarks.any((b) => b.name == state.marketName)
+            ? state.marketName
+            : '',
+        onChanged: (name) => context.read<CostEstimatorCubit>().selectMarket(
+          name.isEmpty ? null : name,
+        ),
+        items: [
+          MbSelectItem(value: '', label: l10n.estimateCheapestMarket),
+          for (final b in data.benchmarks)
+            MbSelectItem(
+              value: b.name,
+              label: '${b.name} · ${formatInr(b.price)}/$unit',
+            ),
+        ],
+      ),
+      gap,
       MbHighlightPanel(
         label: l10n.estimatedCost,
         value: formatInr(data.estimatedCost),
@@ -274,12 +294,15 @@ class _Form extends StatelessWidget {
           formatInr(data.lowestPrice),
           data.lowestSourceName,
         ),
-        body: Text(
-          l10n.estimateSavingsVsAverage(
-            formatInr(data.savings),
-            '${formatInr(data.averagePrice)}/$unit',
-          ),
-        ),
+        // A market dearer than the average saves nothing: say no more.
+        body: data.savings < 0
+            ? const SizedBox.shrink()
+            : Text(
+                l10n.estimateSavingsVsAverage(
+                  formatInr(data.savings),
+                  '${formatInr(data.averagePrice)}/$unit',
+                ),
+              ),
       ),
       if (state.landed case final landed?) ...[
         gap,
@@ -356,7 +379,7 @@ class _SavedList extends StatelessWidget {
         if (items == null && saved.status == LoadStatus.failure)
           MbTextLink(label: l10n.retry, onPressed: cubit.retrySaved)
         else if (items == null)
-          const LinearProgressIndicator(minHeight: 2)
+          const MbSectionLoader()
         else if (items.isEmpty)
           Text(
             l10n.savedEstimatesEmpty,

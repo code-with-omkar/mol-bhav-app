@@ -86,6 +86,24 @@ class Estimate extends Equatable {
   /// Date of the price the cheapest option is based on (data freshness).
   final DateTime updatedAt;
 
+  /// This estimate priced at the market called [name] instead of the cheapest;
+  /// the estimate itself when [name] is `null` or not among the compared ones.
+  Estimate forMarket(String? name) {
+    final market = benchmarks.where((b) => b.name == name).firstOrNull;
+    if (market == null || market.isLowest) return this;
+    return Estimate(
+      requirementId: requirementId,
+      estimatedCost: market.estimatedCost,
+      quantity: quantity,
+      lowestPrice: market.price,
+      lowestSourceName: market.name,
+      averagePrice: averagePrice,
+      savings: (averagePrice - market.price) * quantity,
+      benchmarks: benchmarks,
+      updatedAt: market.recordDate,
+    );
+  }
+
   @override
   List<Object?> get props => [
     requirementId,
@@ -150,19 +168,23 @@ class Benchmark extends Equatable {
   const Benchmark({
     required this.name,
     required this.price,
+    required this.estimatedCost,
     required this.isLowest,
     required this.recordDate,
   });
 
   final String name;
   final num price;
+
+  /// Total for the requested quantity here, with the platform's cost components.
+  final num estimatedCost;
   final bool isLowest;
 
   /// Date of the price this location is compared on.
   final DateTime recordDate;
 
   @override
-  List<Object?> get props => [name, price, isLowest, recordDate];
+  List<Object?> get props => [name, price, estimatedCost, isLowest, recordDate];
 }
 
 class SavedEstimate extends Equatable {

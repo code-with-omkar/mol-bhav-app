@@ -22,4 +22,9 @@ public interface IMarketOpportunityRepository : IRepository<MarketOpportunity, G
     /// <summary>The (user, product) pairs that already have an opportunity on <paramref name="detectedOn"/> — the
     /// once-a-day limit, checked in one query for the whole scan.</summary>
     Task<IReadOnlySet<(Guid UserId, Guid ProductId)>> GetFoundOnAsync(DateOnly detectedOn, CancellationToken cancellationToken = default);
+
+    /// <summary>The (user, product, price date) triples found since <paramref name="detectedSince"/>: a price that has
+    /// not been updated since is not announced again every day.</summary>
+    Task<IReadOnlySet<(Guid UserId, Guid ProductId, DateOnly PriceDate)>> GetSeenPricesAsync(
+        DateOnly detectedSince, CancellationToken cancellationToken = default);
 }

@@ -70,6 +70,35 @@ public sealed class MarketOpportunityScanTests
     }
 
     [Fact]
+    public async Task Uses_the_last_known_price_when_the_market_did_not_report_since()
+    {
+        var older = Yesterday.AddDays(-4);
+        GivenPrices(
+            Mandi(_punApmc, _pune, 2400),
+            Mandi(_lasalgaon, _nashik, 2020) with { RecordDate = older });
+
+        var result = await CreateHandler().Handle(new ScanMarketOpportunitiesCommand(), CancellationToken.None);
+
+        Assert.Equal(1, result.Value.Found);
+        Assert.Equal(older, Assert.Single(_added).PriceDate);
+    }
+
+    [Fact]
+    public async Task Does_not_announce_the_same_old_price_again()
+    {
+        var older = Yesterday.AddDays(-4);
+        GivenPrices(
+            Mandi(_punApmc, _pune, 2400),
+            Mandi(_lasalgaon, _nashik, 2020) with { RecordDate = older });
+        _opportunities.GetSeenPricesAsync(Arg.Any<DateOnly>(), Arg.Any<CancellationToken>())
+            .Returns(new HashSet<(Guid, Guid, DateOnly)> { (_user, _onion, older) });
+
+        await CreateHandler().Handle(new ScanMarketOpportunitiesCommand(), CancellationToken.None);
+
+        Assert.Empty(_added);
+    }
+
+    [Fact]
     public async Task Ignores_a_saving_below_the_threshold()
     {
         GivenPrices(Mandi(_punApmc, _pune, 2400), Mandi(_lasalgaon, _nashik, 2200));

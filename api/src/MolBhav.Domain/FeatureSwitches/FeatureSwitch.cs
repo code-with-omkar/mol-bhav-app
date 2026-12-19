@@ -18,6 +18,15 @@ public enum AppFeature
 
     /// <summary>Paid plans: the Subscription and Plans screens and checkout. Starts off.</summary>
     Subscriptions = 3,
+
+    /// <summary>The banner ad at the top of a screen.</summary>
+    AdsBannerTop = 4,
+
+    /// <summary>The banner ad placed in the middle of a screen's content.</summary>
+    AdsBannerMiddle = 5,
+
+    /// <summary>The banner ad fixed to the bottom of a screen.</summary>
+    AdsBannerBottom = 6,
 }
 
 public static class AppFeatureDefaults

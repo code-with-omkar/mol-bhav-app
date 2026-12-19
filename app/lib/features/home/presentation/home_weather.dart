@@ -67,10 +67,10 @@ class _HomeWeatherHeroState extends State<HomeWeatherHero> {
   @override
   Widget build(BuildContext context) {
     if (!weatherEnabled) return widget.header(null);
-    // Header rows above the greeting: safe area, padding, the 48px top row
-    // and the gap below it.
-    final top =
-        MediaQuery.paddingOf(context).top + MbSpacing.s2 + 48 + MbSpacing.s5;
+    // Sits in the slim top bar, left of the alerts bell and the avatar
+    // (40px each, 8px apart).
+    final top = MediaQuery.paddingOf(context).top + MbSpacing.s2 + 4;
+    const rightGap = MbSpacing.s4 + 40 + MbSpacing.s2 + 40 + MbSpacing.s2;
     final onHero = context.mbColors.inkOnHero;
     return BlocBuilder<WeatherCubit, WeatherState>(
       builder: (context, state) {
@@ -103,7 +103,7 @@ class _HomeWeatherHeroState extends State<HomeWeatherHero> {
             ),
             Positioned(
               top: top,
-              right: MbSpacing.s4,
+              right: rightGap,
               child: _WeatherButton(
                 today: today,
                 // Only while location or the forecast is actually being

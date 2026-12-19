@@ -56,6 +56,8 @@ await foreach (var r in Query(
 
 Console.WriteLine($"catalog: {products.Count} products, {variants.Count} variants, {mandis.Count} mandis");
 
+Dictionary<DateOnly, List<Row>>? byDay = null;
+
 // MB_COLLECT=1 loads no prices: it samples every 15th day for markets the catalog lacks and adds their names to the
 // source's saved feed list, so "Add every market from the feed" can create them before the real load.
 if (Environment.GetEnvironmentVariable("MB_COLLECT") == "1")
@@ -100,10 +102,22 @@ var failedDays = new List<DateOnly>();
 long totalInserted = 0;
 var started = DateTime.UtcNow;
 
+// MB_MARKETS="Name one|Name two" loads only those markets, found by name in the feed, instead of every market for a day.
+// Used to back-fill markets that were added to the catalog after their days were loaded.
+if (Environment.GetEnvironmentVariable("MB_MARKETS") is { Length: > 0 } onlyMarkets)
+{
+    byDay = [];
+    foreach (var market in onlyMarkets.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        foreach (var row in await FetchMarket(market))
+            if (DateOnly.TryParseExact(row.Date, ["dd/MM/yyyy", "d/M/yyyy"], CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) && d >= from && d <= to)
+                (byDay.TryGetValue(d, out var list) ? list : byDay[d] = []).Add(row);
+    Console.WriteLine($"markets {onlyMarkets}: {byDay.Count} day(s), {byDay.Values.Sum(v => v.Count)} row(s) in the feed");
+}
+
 for (var day = to; day >= from; day = day.AddDays(-1))
 {
     var label = day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-    if (done.Contains(label)) continue;
+    if (done.Contains(label) || (byDay is not null && !byDay.ContainsKey(day))) continue;
 
     try
     {
@@ -131,8 +145,26 @@ Console.WriteLine($"finished: {totalInserted:N0} rows inserted, {failedDays.Coun
 foreach (var (name, count) in unknownMarkets.OrderByDescending(m => m.Value).Take(25))
     Console.WriteLine($"  market not in catalog: {name} ({count:N0} rows)");
 
+async Task<List<Row>> FetchMarket(string market)
+{
+    var rows = new List<Row>();
+    while (true)
+    {
+        var url = $"https://api.data.gov.in/resource/{Resource}?api-key={Uri.EscapeDataString(key)}&format=json&limit=100&offset={rows.Count}&filters%5BMarket%5D={Uri.EscapeDataString(market)}";
+        using var page = await GetJson(url);
+        var root = page.RootElement;
+        var total = int.Parse(root.GetProperty("total").ToString(), CultureInfo.InvariantCulture);
+        var before = rows.Count;
+        foreach (var r in root.GetProperty("records").EnumerateArray())
+            rows.Add(new Row(Text(r, "Commodity"), Text(r, "Variety"), Text(r, "Market"), Text(r, "Min_Price"), Text(r, "Max_Price"), Text(r, "Modal_Price"), Text(r, "Arrival_Date"), Text(r, "State"), Text(r, "District")));
+        if (rows.Count >= total || rows.Count == before) return rows;
+        await Task.Delay(300);
+    }
+}
+
 async Task<List<Row>> FetchDay(DateOnly day)
 {
+    if (byDay is not null) return byDay.GetValueOrDefault(day) ?? [];
     var rows = new List<Row>();
     var date = Uri.EscapeDataString(day.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture));
     while (true)

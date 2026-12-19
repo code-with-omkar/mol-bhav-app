@@ -103,13 +103,15 @@ class _Content extends StatelessWidget {
                 trailing: const SubscriptionBadge(),
                 onTap: () => context.push(AppRoutes.billingSubscription),
               ),
-            MbListItem(
-              icon: MbIcons.others,
-              title: l10n.myCategories,
-              subtitle: profile.categoryNames.isEmpty
-                  ? null
-                  : profile.categoryNames.join(', '),
-              onTap: () => context.push<bool>(AppRoutes.editCategories),
+            WhenManyCategories(
+              child: MbListItem(
+                icon: MbIcons.others,
+                title: l10n.myCategories,
+                subtitle: profile.categoryNames.isEmpty
+                    ? null
+                    : profile.categoryNames.join(', '),
+                onTap: () => context.push<bool>(AppRoutes.editCategories),
+              ),
             ),
             MbListItem(
               icon: MbIcons.language,
@@ -121,7 +123,7 @@ class _Content extends StatelessWidget {
               MbListItem(
                 icon: MbIcons.report,
                 title: l10n.reportsTitle,
-                onTap: () => context.go(AppRoutes.reports),
+                onTap: () => context.push(AppRoutes.reports),
               ),
             // Not in the design's More list: the design gives the cost
             // estimator no entry point, so it is linked here.
@@ -129,7 +131,7 @@ class _Content extends StatelessWidget {
               MbListItem(
                 icon: MbIcons.estimator,
                 title: l10n.costEstimatorTitle,
-                onTap: () => context.go(AppRoutes.costEstimator),
+                onTap: () => context.push(AppRoutes.costEstimator),
               ),
             // Regional suppliers and hubs with a Call button (BRD §12).
             WhenCategory(
@@ -244,6 +246,12 @@ class _Content extends StatelessWidget {
                       '${DeepLinkConfig.inviteLink(userId: profile.userId)}',
                 ),
               ),
+            ),
+            MbListItem(
+              icon: MbIcons.opportunity,
+              title: l10n.suggestionBox,
+              subtitle: l10n.suggestionBoxSubtitle,
+              onTap: () => context.go(AppRoutes.suggestionBox),
             ),
             MbListItem(
               icon: MbIcons.help,

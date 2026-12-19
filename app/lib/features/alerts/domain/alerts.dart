@@ -43,7 +43,26 @@ class AlertItem extends Equatable {
     this.productCode = '',
     this.opportunityId,
     this.channel,
+    this.priceDate,
+    this.lastPrice,
   });
+
+  /// Day of the price this is based on, and that price. When it is older than
+  /// yesterday the card says so: the market has not reported since.
+  final DateTime? priceDate;
+  final num? lastPrice;
+
+  /// The price is from before yesterday.
+  bool isStaleAt(DateTime now) {
+    final date = priceDate;
+    if (date == null) return false;
+    final today = DateTime(now.year, now.month, now.day);
+    return DateTime(
+      date.year,
+      date.month,
+      date.day,
+    ).isBefore(today.subtract(const Duration(days: 1)));
+  }
 
   /// Chooses the product picture.
   final String productCode;
@@ -78,6 +97,8 @@ class AlertItem extends Equatable {
     productCode,
     opportunityId,
     channel,
+    priceDate,
+    lastPrice,
   ];
 }
 

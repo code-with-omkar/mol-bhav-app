@@ -96,6 +96,8 @@ import 'package:mol_bhav/features/admin/presentation/admin_ads_cubit.dart'
     as _i1072;
 import 'package:mol_bhav/features/admin/presentation/admin_audit_cubit.dart'
     as _i1019;
+import 'package:mol_bhav/features/admin/presentation/admin_banners_cubit.dart'
+    as _i230;
 import 'package:mol_bhav/features/admin/presentation/admin_campaign_cubit.dart'
     as _i237;
 import 'package:mol_bhav/features/admin/presentation/admin_campaign_form_cubit.dart'
@@ -203,6 +205,12 @@ import 'package:mol_bhav/features/catalog/domain/catalog.dart' as _i169;
 import 'package:mol_bhav/features/home/presentation/home_cubit.dart' as _i197;
 import 'package:mol_bhav/features/home/presentation/home_prefetcher.dart'
     as _i894;
+import 'package:mol_bhav/features/home_banners/data/home_banners_data.dart'
+    as _i341;
+import 'package:mol_bhav/features/home_banners/domain/home_banners.dart'
+    as _i983;
+import 'package:mol_bhav/features/home_banners/presentation/home_banners_cubit.dart'
+    as _i294;
 import 'package:mol_bhav/features/markets/data/mandi_prices_data.dart' as _i216;
 import 'package:mol_bhav/features/markets/data/markets_data.dart' as _i217;
 import 'package:mol_bhav/features/markets/domain/mandi_prices.dart' as _i995;
@@ -452,6 +460,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i995.GetMandiPrices>(
       () => _i995.GetMandiPrices(gh<_i995.MandiPricesRepository>()),
     );
+    gh.lazySingleton<_i983.HomeBannersRepository>(
+      () => _i341.HomeBannersRepositoryImpl(gh<_i361.Dio>()),
+    );
     gh.lazySingleton<_i405.OpportunitiesRemoteDataSource>(
       () => _i405.DioOpportunitiesRemoteDataSource(gh<_i361.Dio>()),
     );
@@ -573,6 +584,15 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i253.AdminTicketsCubit>(
       () => _i253.AdminTicketsCubit(gh<_i73.AdminSupportRepository>()),
+    );
+    gh.lazySingleton<_i294.HomeBannersCubit>(
+      () => _i294.HomeBannersCubit(gh<_i983.HomeBannersRepository>()),
+    );
+    gh.factory<_i230.AdminBannersCubit>(
+      () => _i230.AdminBannersCubit(
+        gh<_i983.HomeBannersRepository>(),
+        gh<_i294.HomeBannersCubit>(),
+      ),
     );
     gh.lazySingleton<_i552.NotificationService>(
       () => _i552.NotificationService(gh<_i234.NotificationDeviceDataSource>()),

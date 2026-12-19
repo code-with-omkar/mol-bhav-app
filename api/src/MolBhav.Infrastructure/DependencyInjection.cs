@@ -11,6 +11,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using MolBhav.Application.Abstractions.Alerting;
 using MolBhav.Application.Abstractions.AppNotices;
+using MolBhav.Application.Abstractions.HomeBanners;
 using MolBhav.Application.Abstractions.Audit;
 using MolBhav.Application.Abstractions.AppVersions;
 using MolBhav.Application.Abstractions.FeatureSwitches;
@@ -67,6 +68,7 @@ using MolBhav.Infrastructure.Persistence.Read.Watchlist;
 using MolBhav.Infrastructure.Persistence.Read.Weather;
 using MolBhav.Infrastructure.Persistence.Repositories.Alerting;
 using MolBhav.Infrastructure.Persistence.Repositories.AppNotices;
+using MolBhav.Infrastructure.Persistence.Repositories.HomeBanners;
 using MolBhav.Infrastructure.Persistence.Repositories.AppVersions;
 using MolBhav.Infrastructure.Persistence.Repositories.Audit;
 using MolBhav.Infrastructure.Persistence.Repositories.FeatureSwitches;
@@ -157,6 +159,7 @@ public static class DependencyInjection
         services.AddScoped<IPriceSourceRepository, PriceSourceRepository>();
         services.AddScoped<IPriceRecordRepository, PriceRecordRepository>();
         services.AddScoped<IPricingReadService, PricingReadService>();
+        services.AddScoped<IPriceActivityReadService, PriceActivityReadService>();
 
         return services;
     }
@@ -544,6 +547,7 @@ public static class DependencyInjection
     {
         services.AddScoped<IAdvertiserRepository, AdvertiserRepository>();
         services.AddScoped<IAppNoticeRepository, AppNoticeRepository>();
+        services.AddScoped<IHomeBannerRepository, HomeBannerRepository>();
         services.AddScoped<IFeatureSwitchRepository, FeatureSwitchRepository>();
         services.AddScoped<IAppVersionPolicyRepository, AppVersionPolicyRepository>();
         services.AddScoped<ICampaignRepository, CampaignRepository>();

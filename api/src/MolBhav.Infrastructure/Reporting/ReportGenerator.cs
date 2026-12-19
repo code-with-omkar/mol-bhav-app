@@ -46,10 +46,10 @@ internal sealed partial class ReportGenerator(
         var language = parameters.GetValueOrDefault(ReportParameters.Language) ?? "en";
         var range = $"{fromDate:yyyy-MM-dd}-to-{toDate:yyyy-MM-dd}";
 
-        (string FileName, string ContentType, byte[] Content) file;
+        (string FileName, string ContentType, byte[] Content)? rendered;
         try
         {
-            file = request.ReportType switch
+            rendered = request.ReportType switch
             {
                 ReportType.WeeklySummary => (
                     $"molbhav-weekly-summary-{range}.pdf",
@@ -63,6 +63,13 @@ internal sealed partial class ReportGenerator(
         {
             LogRenderFailed(logger, ex, request.ReportId, request.ReportType);
             return ReportGenerationOutcome.Failed("The report could not be rendered.");
+        }
+
+        // A file with only the column headings looks like a broken download; say what is missing instead.
+        if (rendered is not { } file)
+        {
+            return ReportGenerationOutcome.Failed(
+                $"No prices were recorded for this product and market between {fromDate:d MMM yyyy} and {toDate:d MMM yyyy}. Try a longer date range or another market.");
         }
 
         var now = timeProvider.GetUtcNow();
@@ -79,14 +86,14 @@ internal sealed partial class ReportGenerator(
         return ReportGenerationOutcome.Success($"/api/v1/reports/{request.ReportId}/download");
     }
 
-    private async Task<(string, string, byte[])> PriceHistoryAsync(
+    private async Task<(string, string, byte[])?> PriceHistoryAsync(
         Dictionary<string, string> parameters, DateOnly fromDate, DateOnly toDate, string language, string range, CancellationToken cancellationToken)
     {
         var productId = Guid.Parse(parameters[ReportParameters.ProductId], CultureInfo.InvariantCulture);
         Guid? mandiId = parameters.TryGetValue(ReportParameters.MandiId, out var mandi) && Guid.TryParse(mandi, out var id) ? id : null;
 
         var rows = await data.GetPriceHistoryAsync(productId, mandiId, fromDate, toDate, language, cancellationToken);
-        return ($"molbhav-price-history-{range}.csv", CsvType, PriceHistoryCsv.Write(rows));
+        return rows.Count == 0 ? null : ($"molbhav-price-history-{range}.csv", CsvType, PriceHistoryCsv.Write(rows));
     }
 
     private async Task<WeeklySummaryData> LoadWeeklySummaryAsync(

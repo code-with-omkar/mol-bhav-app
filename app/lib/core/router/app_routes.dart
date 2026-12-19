@@ -18,6 +18,7 @@ abstract final class AppRoutes {
   static const adminAppSchedules = '/admin/app/schedules';
   static const adminHistory = '/admin/app/history';
   static const adminAppNotice = '/admin/app/notice';
+  static const adminAppBanners = '/admin/app/banners';
   static const adminAppFeatures = '/admin/app/features';
   static const adminAppVersion = '/admin/app/version';
   static const adminAppMarkets = '/admin/app/markets';
@@ -61,6 +62,7 @@ abstract final class AppRoutes {
   static const alertRules = '/alerts/rules';
   static const helpSupport = '/more/help';
   static const raiseTicket = '/more/help/new-ticket';
+  static const suggestionBox = '/more/suggest';
   static const supportTickets = '/more/help/tickets';
 
   // Full screen.

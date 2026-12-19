@@ -365,7 +365,110 @@ class AppLocalizationsTa extends AppLocalizations {
   String get relatedMarkets => 'Related Markets';
 
   @override
-  String get trendsEmpty => 'No price history for this range.';
+  String get trendCompareToday => 'Compare with other markets today';
+
+  @override
+  String get trendSummaryTitle => 'Today\'s price';
+
+  @override
+  String get trendVsYesterday => 'Since yesterday';
+
+  @override
+  String get trendVsWeek => 'Since last week';
+
+  @override
+  String get trendVsMonth => 'Since last month';
+
+  @override
+  String get trendLowest => 'Lowest';
+
+  @override
+  String get trendAverage => 'Average';
+
+  @override
+  String get trendHighest => 'Highest';
+
+  @override
+  String get trendBuyTitle => 'Best time to buy';
+
+  @override
+  String trendBuyLow(String percent) {
+    return 'Good time to buy: $percent% below the recent average.';
+  }
+
+  @override
+  String trendBuyHigh(String percent) {
+    return 'Pricey right now: $percent% above the recent average. Buy only what you need.';
+  }
+
+  @override
+  String get trendBuyFair => 'A fair price, close to the recent average.';
+
+  @override
+  String get trendBuyUnknown =>
+      'Not enough price history yet to say if it is a good time.';
+
+  @override
+  String trendBuyWeekday(String day) {
+    return '$day is usually the cheapest day.';
+  }
+
+  @override
+  String get trendTableTitle => 'Daily prices';
+
+  @override
+  String get columnDate => 'Date';
+
+  @override
+  String get trendRelatedProducts => 'Related products';
+
+  @override
+  String get trendAlertTitle => 'Get told when the price drops';
+
+  @override
+  String trendAlertBody(String product, String market) {
+    return 'Set an alert for $product at $market and we will notify you.';
+  }
+
+  @override
+  String get trendEstimateTitle => 'Quick cost estimate';
+
+  @override
+  String trendEstimateResult(String total, String rate) {
+    return 'About $total at $rate';
+  }
+
+  @override
+  String get trendEstimateOpen => 'Open Cost Estimator';
+
+  @override
+  String trendStaleNote(String date, String price) {
+    return 'This market has not reported lately. Last price: $price on $date.';
+  }
+
+  @override
+  String get trendsEmpty =>
+      'No price history for this range. Try another market, product or range.';
+
+  @override
+  String get trendProductLabel => 'Product';
+
+  @override
+  String get trendMarketLabel => 'Market';
+
+  @override
+  String get trendUnlockTitle => 'Unlock 90-day and 1-year trends';
+
+  @override
+  String get trendUnlockBody =>
+      'Watch a short ad to see 90-day and 1-year price history for the next 24 hours.';
+
+  @override
+  String get trendUnlockWatch => 'Watch ad';
+
+  @override
+  String get trendUnlockFailed =>
+      'The ad was not completed, so the longer ranges stay locked.';
 
   @override
   String get buyingOpportunityTitle => 'Buying Opportunity';
@@ -518,6 +621,15 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get marketLabel => 'Market';
+
+  @override
+  String get reportDownloadedNotice => 'Report downloaded';
+
+  @override
+  String get estimateMarketLabel => 'Price at market';
+
+  @override
+  String get estimateCheapestMarket => 'Cheapest market';
 
   @override
   String get notifyWhen => 'Notify me when price';
@@ -1213,6 +1325,35 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get ticketCategoryOther => 'Something else';
+
+  @override
+  String get ticketCategorySuggestion => 'Suggestion';
+
+  @override
+  String get suggestionBox => 'Suggestion Box';
+
+  @override
+  String get suggestionBoxSubtitle => 'Tell us what would make MolBhav better';
+
+  @override
+  String get suggestionIntro =>
+      'Share an idea or a missing feature. We read every one, and any reply appears in your tickets.';
+
+  @override
+  String get suggestionSubjectHint => 'Add onion prices for my market';
+
+  @override
+  String get suggestionMessageHint =>
+      'Describe your idea and how it would help you.';
+
+  @override
+  String get sendSuggestion => 'Send suggestion';
+
+  @override
+  String get suggestionSent => 'Thank you! Your suggestion was sent.';
+
+  @override
+  String get mySuggestions => 'My suggestions';
 
   @override
   String get ticketSubjectLabel => 'Subject';
@@ -2689,6 +2830,27 @@ class AppLocalizationsTa extends AppLocalizations {
       'Sponsored cards and ad slots inside screens. Banner and reward ads are not affected.';
 
   @override
+  String get adminFeatureAdsBannerTop => 'Banner ad: top';
+
+  @override
+  String get adminFeatureAdsBannerTopHint =>
+      'A banner across the top of Home, Alerts and Watchlist.';
+
+  @override
+  String get adminFeatureAdsBannerMiddle => 'Banner ad: middle';
+
+  @override
+  String get adminFeatureAdsBannerMiddleHint =>
+      'A banner between sections on Home and Watchlist.';
+
+  @override
+  String get adminFeatureAdsBannerBottom => 'Banner ad: bottom';
+
+  @override
+  String get adminFeatureAdsBannerBottomHint =>
+      'A banner fixed to the bottom of Home, Alerts and Watchlist.';
+
+  @override
   String get adminFeatureReports => 'Reports';
 
   @override
@@ -2758,6 +2920,114 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get adminNoticeMessageRequired =>
       'Write the message users should see, or switch it off.';
+
+  @override
+  String get bannerSponsored => 'Sponsored';
+
+  @override
+  String get bannerInfo => 'Info';
+
+  @override
+  String get bannerSampleTitle => 'Buy at the right price';
+
+  @override
+  String get bannerSampleBody =>
+      'Compare mandi prices and find the cheapest market today.';
+
+  @override
+  String get adminBannersTitle => 'Home banners';
+
+  @override
+  String get adminBannersSubtitle =>
+      'Pictures that scroll at the top of Home: ads and information';
+
+  @override
+  String get adminBannersIntro =>
+      'Pictures shown at the top of Home, moving on by themselves. Each is fitted on a white background, so choose one shape that suits your pictures.';
+
+  @override
+  String get adminBannersShape => 'Banner shape (width:height)';
+
+  @override
+  String get adminBannersAdd => 'Add banner';
+
+  @override
+  String get adminBannersEmpty =>
+      'No banners yet. Users see nothing there until you add one.';
+
+  @override
+  String get adminBannersPick => 'Choose picture';
+
+  @override
+  String get adminBannersPickHint => 'JPG, PNG or WebP, up to 1 MB.';
+
+  @override
+  String get adminBannersTooLarge =>
+      'That picture is over 1 MB. Choose a smaller one.';
+
+  @override
+  String get adminBannersKindAd => 'Ad';
+
+  @override
+  String get adminBannersKindInfo => 'Info';
+
+  @override
+  String get adminBannersTitleField => 'Note for you (users do not see it)';
+
+  @override
+  String get adminBannersLink => 'Link when tapped (optional)';
+
+  @override
+  String get adminBannersLinkHint => 'https://… or /more/estimator';
+
+  @override
+  String get adminBannersVisible => 'Visible to users';
+
+  @override
+  String get adminBannersMoveUp => 'Move earlier';
+
+  @override
+  String get adminBannersMoveDown => 'Move later';
+
+  @override
+  String get adminBannersDelete => 'Delete';
+
+  @override
+  String get adminBannersDeleteTitle => 'Delete this banner?';
+
+  @override
+  String get adminBannersDeleteBody => 'The picture is removed for good.';
+
+  @override
+  String get adminBannersCancel => 'Cancel';
+
+  @override
+  String get homeNumMovers => 'Your watchlist today';
+
+  @override
+  String homeNumMoversValue(int up, int down) {
+    return '$up up · $down down';
+  }
+
+  @override
+  String get homeNumMoversCaption => 'Price moves since yesterday';
+
+  @override
+  String get homeNumSaving => 'Best saving';
+
+  @override
+  String homeNumSavingValue(String percent) {
+    return '$percent% cheaper';
+  }
+
+  @override
+  String get homeNumUpdated => 'Prices updated today';
+
+  @override
+  String get homeNumUpdatedToday => 'Fresh today';
+
+  @override
+  String get homeNumCheapest => 'Cheapest market';
 
   @override
   String get adminHistoryTitle => 'Pull history';
@@ -3457,6 +3727,11 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String opportunityHomePrice(String market, String price) {
     return '$market: $price';
+  }
+
+  @override
+  String alertLastUpdate(String date, String price) {
+    return 'Last price update: $date at $price';
   }
 
   @override

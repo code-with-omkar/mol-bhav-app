@@ -38,6 +38,22 @@ class MbLoadingView extends StatelessWidget {
   }
 }
 
+/// The loader for a section inside a scrolling page: always centred, with room
+/// around it, instead of a thin bar at the edge.
+class MbSectionLoader extends StatelessWidget {
+  const MbSectionLoader({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: MbSpacing.s6),
+      child: Center(
+        child: MbLoader(size: 40, semanticLabel: context.l10n.loading),
+      ),
+    );
+  }
+}
+
 /// Thin progress line shown over cached content while fresh data loads.
 /// Keeps its 2px height when idle so content doesn't shift.
 class MbRevalidatingBar extends StatelessWidget {

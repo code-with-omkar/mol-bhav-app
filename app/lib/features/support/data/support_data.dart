@@ -150,6 +150,7 @@ class SupportRepositoryImpl implements SupportRepository {
     TicketCategory.payment => 'Payment',
     TicketCategory.data => 'Data',
     TicketCategory.other => 'Other',
+    TicketCategory.suggestion => 'Suggestion',
   };
 
   /// `null` for a category this app version does not know.
@@ -158,6 +159,7 @@ class SupportRepositoryImpl implements SupportRepository {
     'Payment' => TicketCategory.payment,
     'Data' => TicketCategory.data,
     'Other' => TicketCategory.other,
+    'Suggestion' => TicketCategory.suggestion,
     _ => null,
   };
 

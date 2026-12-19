@@ -732,11 +732,185 @@ abstract class AppLocalizations {
   /// **'Related Markets'**
   String get relatedMarkets;
 
+  /// No description provided for @trendCompareToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare with other markets today'**
+  String get trendCompareToday;
+
+  /// No description provided for @trendSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s price'**
+  String get trendSummaryTitle;
+
+  /// No description provided for @trendVsYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Since yesterday'**
+  String get trendVsYesterday;
+
+  /// No description provided for @trendVsWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Since last week'**
+  String get trendVsWeek;
+
+  /// No description provided for @trendVsMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Since last month'**
+  String get trendVsMonth;
+
+  /// No description provided for @trendLowest.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest'**
+  String get trendLowest;
+
+  /// No description provided for @trendAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get trendAverage;
+
+  /// No description provided for @trendHighest.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest'**
+  String get trendHighest;
+
+  /// No description provided for @trendBuyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Best time to buy'**
+  String get trendBuyTitle;
+
+  /// No description provided for @trendBuyLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Good time to buy: {percent}% below the recent average.'**
+  String trendBuyLow(String percent);
+
+  /// No description provided for @trendBuyHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Pricey right now: {percent}% above the recent average. Buy only what you need.'**
+  String trendBuyHigh(String percent);
+
+  /// No description provided for @trendBuyFair.
+  ///
+  /// In en, this message translates to:
+  /// **'A fair price, close to the recent average.'**
+  String get trendBuyFair;
+
+  /// No description provided for @trendBuyUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough price history yet to say if it is a good time.'**
+  String get trendBuyUnknown;
+
+  /// No description provided for @trendBuyWeekday.
+  ///
+  /// In en, this message translates to:
+  /// **'{day} is usually the cheapest day.'**
+  String trendBuyWeekday(String day);
+
+  /// No description provided for @trendTableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily prices'**
+  String get trendTableTitle;
+
+  /// No description provided for @columnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get columnDate;
+
+  /// No description provided for @trendRelatedProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Related products'**
+  String get trendRelatedProducts;
+
+  /// No description provided for @trendAlertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get told when the price drops'**
+  String get trendAlertTitle;
+
+  /// No description provided for @trendAlertBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Set an alert for {product} at {market} and we will notify you.'**
+  String trendAlertBody(String product, String market);
+
+  /// No description provided for @trendEstimateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick cost estimate'**
+  String get trendEstimateTitle;
+
+  /// No description provided for @trendEstimateResult.
+  ///
+  /// In en, this message translates to:
+  /// **'About {total} at {rate}'**
+  String trendEstimateResult(String total, String rate);
+
+  /// No description provided for @trendEstimateOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Cost Estimator'**
+  String get trendEstimateOpen;
+
+  /// No description provided for @trendStaleNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This market has not reported lately. Last price: {price} on {date}.'**
+  String trendStaleNote(String date, String price);
+
   /// No description provided for @trendsEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No price history for this range.'**
+  /// **'No price history for this range. Try another market, product or range.'**
   String get trendsEmpty;
+
+  /// No description provided for @trendProductLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get trendProductLabel;
+
+  /// No description provided for @trendMarketLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Market'**
+  String get trendMarketLabel;
+
+  /// No description provided for @trendUnlockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock 90-day and 1-year trends'**
+  String get trendUnlockTitle;
+
+  /// No description provided for @trendUnlockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch a short ad to see 90-day and 1-year price history for the next 24 hours.'**
+  String get trendUnlockBody;
+
+  /// No description provided for @trendUnlockWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch ad'**
+  String get trendUnlockWatch;
+
+  /// No description provided for @trendUnlockFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The ad was not completed, so the longer ranges stay locked.'**
+  String get trendUnlockFailed;
 
   /// No description provided for @buyingOpportunityTitle.
   ///
@@ -1012,6 +1186,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Market'**
   String get marketLabel;
+
+  /// No description provided for @reportDownloadedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Report downloaded'**
+  String get reportDownloadedNotice;
+
+  /// No description provided for @estimateMarketLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Price at market'**
+  String get estimateMarketLabel;
+
+  /// No description provided for @estimateCheapestMarket.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheapest market'**
+  String get estimateCheapestMarket;
 
   /// No description provided for @notifyWhen.
   ///
@@ -2229,6 +2421,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something else'**
   String get ticketCategoryOther;
+
+  /// No description provided for @ticketCategorySuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion'**
+  String get ticketCategorySuggestion;
+
+  /// No description provided for @suggestionBox.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion Box'**
+  String get suggestionBox;
+
+  /// No description provided for @suggestionBoxSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what would make MolBhav better'**
+  String get suggestionBoxSubtitle;
+
+  /// No description provided for @suggestionIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Share an idea or a missing feature. We read every one, and any reply appears in your tickets.'**
+  String get suggestionIntro;
+
+  /// No description provided for @suggestionSubjectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add onion prices for my market'**
+  String get suggestionSubjectHint;
+
+  /// No description provided for @suggestionMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe your idea and how it would help you.'**
+  String get suggestionMessageHint;
+
+  /// No description provided for @sendSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Send suggestion'**
+  String get sendSuggestion;
+
+  /// No description provided for @suggestionSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! Your suggestion was sent.'**
+  String get suggestionSent;
+
+  /// No description provided for @mySuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'My suggestions'**
+  String get mySuggestions;
 
   /// No description provided for @ticketSubjectLabel.
   ///
@@ -4762,6 +5008,42 @@ abstract class AppLocalizations {
   /// **'Sponsored cards and ad slots inside screens. Banner and reward ads are not affected.'**
   String get adminFeatureAdsHint;
 
+  /// No description provided for @adminFeatureAdsBannerTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Banner ad: top'**
+  String get adminFeatureAdsBannerTop;
+
+  /// No description provided for @adminFeatureAdsBannerTopHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A banner across the top of Home, Alerts and Watchlist.'**
+  String get adminFeatureAdsBannerTopHint;
+
+  /// No description provided for @adminFeatureAdsBannerMiddle.
+  ///
+  /// In en, this message translates to:
+  /// **'Banner ad: middle'**
+  String get adminFeatureAdsBannerMiddle;
+
+  /// No description provided for @adminFeatureAdsBannerMiddleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A banner between sections on Home and Watchlist.'**
+  String get adminFeatureAdsBannerMiddleHint;
+
+  /// No description provided for @adminFeatureAdsBannerBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Banner ad: bottom'**
+  String get adminFeatureAdsBannerBottom;
+
+  /// No description provided for @adminFeatureAdsBannerBottomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A banner fixed to the bottom of Home, Alerts and Watchlist.'**
+  String get adminFeatureAdsBannerBottomHint;
+
   /// No description provided for @adminFeatureReports.
   ///
   /// In en, this message translates to:
@@ -4893,6 +5175,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Write the message users should see, or switch it off.'**
   String get adminNoticeMessageRequired;
+
+  /// No description provided for @bannerSponsored.
+  ///
+  /// In en, this message translates to:
+  /// **'Sponsored'**
+  String get bannerSponsored;
+
+  /// No description provided for @bannerInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get bannerInfo;
+
+  /// No description provided for @bannerSampleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy at the right price'**
+  String get bannerSampleTitle;
+
+  /// No description provided for @bannerSampleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare mandi prices and find the cheapest market today.'**
+  String get bannerSampleBody;
+
+  /// No description provided for @adminBannersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Home banners'**
+  String get adminBannersTitle;
+
+  /// No description provided for @adminBannersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures that scroll at the top of Home: ads and information'**
+  String get adminBannersSubtitle;
+
+  /// No description provided for @adminBannersIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures shown at the top of Home, moving on by themselves. Each is fitted on a white background, so choose one shape that suits your pictures.'**
+  String get adminBannersIntro;
+
+  /// No description provided for @adminBannersShape.
+  ///
+  /// In en, this message translates to:
+  /// **'Banner shape (width:height)'**
+  String get adminBannersShape;
+
+  /// No description provided for @adminBannersAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add banner'**
+  String get adminBannersAdd;
+
+  /// No description provided for @adminBannersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No banners yet. Users see nothing there until you add one.'**
+  String get adminBannersEmpty;
+
+  /// No description provided for @adminBannersPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose picture'**
+  String get adminBannersPick;
+
+  /// No description provided for @adminBannersPickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'JPG, PNG or WebP, up to 1 MB.'**
+  String get adminBannersPickHint;
+
+  /// No description provided for @adminBannersTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'That picture is over 1 MB. Choose a smaller one.'**
+  String get adminBannersTooLarge;
+
+  /// No description provided for @adminBannersKindAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad'**
+  String get adminBannersKindAd;
+
+  /// No description provided for @adminBannersKindInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get adminBannersKindInfo;
+
+  /// No description provided for @adminBannersTitleField.
+  ///
+  /// In en, this message translates to:
+  /// **'Note for you (users do not see it)'**
+  String get adminBannersTitleField;
+
+  /// No description provided for @adminBannersLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link when tapped (optional)'**
+  String get adminBannersLink;
+
+  /// No description provided for @adminBannersLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'https://… or /more/estimator'**
+  String get adminBannersLinkHint;
+
+  /// No description provided for @adminBannersVisible.
+  ///
+  /// In en, this message translates to:
+  /// **'Visible to users'**
+  String get adminBannersVisible;
+
+  /// No description provided for @adminBannersMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move earlier'**
+  String get adminBannersMoveUp;
+
+  /// No description provided for @adminBannersMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move later'**
+  String get adminBannersMoveDown;
+
+  /// No description provided for @adminBannersDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get adminBannersDelete;
+
+  /// No description provided for @adminBannersDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this banner?'**
+  String get adminBannersDeleteTitle;
+
+  /// No description provided for @adminBannersDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The picture is removed for good.'**
+  String get adminBannersDeleteBody;
+
+  /// No description provided for @adminBannersCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get adminBannersCancel;
+
+  /// No description provided for @homeNumMovers.
+  ///
+  /// In en, this message translates to:
+  /// **'Your watchlist today'**
+  String get homeNumMovers;
+
+  /// No description provided for @homeNumMoversValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{up} up · {down} down'**
+  String homeNumMoversValue(int up, int down);
+
+  /// No description provided for @homeNumMoversCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Price moves since yesterday'**
+  String get homeNumMoversCaption;
+
+  /// No description provided for @homeNumSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Best saving'**
+  String get homeNumSaving;
+
+  /// No description provided for @homeNumSavingValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% cheaper'**
+  String homeNumSavingValue(String percent);
+
+  /// No description provided for @homeNumUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices updated today'**
+  String get homeNumUpdated;
+
+  /// No description provided for @homeNumUpdatedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh today'**
+  String get homeNumUpdatedToday;
+
+  /// No description provided for @homeNumCheapest.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheapest market'**
+  String get homeNumCheapest;
 
   /// No description provided for @adminHistoryTitle.
   ///
@@ -6117,6 +6597,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{market}: {price}'**
   String opportunityHomePrice(String market, String price);
+
+  /// No description provided for @alertLastUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Last price update: {date} at {price}'**
+  String alertLastUpdate(String date, String price);
 
   /// No description provided for @opportunityLandedPrice.
   ///

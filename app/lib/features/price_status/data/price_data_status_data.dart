@@ -20,6 +20,7 @@ class PriceDataStatusRepositoryImpl implements PriceDataStatusRepository {
     return PriceDataStatus(
       isDelayed: json.flag('isDelayed'),
       lastUpdatedAt: json.dateOrNull('lastUpdatedAtUtc'),
+      pricesUpdatedToday: (json['pricesUpdatedToday'] as num?)?.toInt() ?? 0,
     );
   });
 }

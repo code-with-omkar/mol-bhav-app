@@ -13,6 +13,7 @@ String ticketCategoryLabel(BuildContext context, TicketCategory? category) {
     TicketCategory.payment => l10n.ticketCategoryPayment,
     TicketCategory.data => l10n.ticketCategoryData,
     TicketCategory.other || null => l10n.ticketCategoryOther,
+    TicketCategory.suggestion => l10n.ticketCategorySuggestion,
   };
 }
 

@@ -106,18 +106,25 @@ class MbOpportunityCard extends StatelessWidget {
           const SizedBox(height: MbSpacing.s3),
           Row(
             children: [
-              if (insight != null)
-                Flexible(
-                  child: MbBadge(label: insight!, icon: MbIcons.market),
-                ),
-              const Spacer(),
-              if (actionLabel != null)
+              // The insight takes the room the button leaves and shortens
+              // with an ellipsis; the button never wraps or gets squeezed.
+              Expanded(
+                child: insight == null
+                    ? const SizedBox.shrink()
+                    : Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: MbBadge(label: insight!, icon: MbIcons.market),
+                      ),
+              ),
+              if (actionLabel != null) ...[
+                const SizedBox(width: MbSpacing.s2),
                 MbButton(
                   label: actionLabel!,
                   variant: MbButtonVariant.secondary,
                   size: MbButtonSize.sm,
                   onPressed: onAction,
                 ),
+              ],
             ],
           ),
         ],

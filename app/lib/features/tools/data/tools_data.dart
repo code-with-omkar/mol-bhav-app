@@ -97,6 +97,7 @@ class EstimatorRepositoryImpl implements EstimatorRepository {
           Benchmark(
             name: r.str('locationName'),
             price: r.number('unitPrice'),
+            estimatedCost: r.number('estimatedCost'),
             isLowest: i == 0,
             recordDate: DateTime.parse(r.str('priceRecordDate')),
           ),

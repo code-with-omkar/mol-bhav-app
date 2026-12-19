@@ -1,4 +1,5 @@
 using MolBhav.Application.Abstractions.Ingestion;
+using MolBhav.Application.Abstractions.Pricing;
 using MolBhav.Application.Features.Pricing.GetPriceDataStatus;
 using MolBhav.Domain.Ingestion;
 using MolBhav.UnitTests.Billing;
@@ -10,12 +11,13 @@ public sealed class GetPriceDataStatusQueryHandlerTests
     private static readonly DateTimeOffset Now = new(2026, 10, 16, 12, 0, 0, TimeSpan.Zero);
 
     private readonly IIngestionReadService _readService = Substitute.For<IIngestionReadService>();
+    private readonly IPriceActivityReadService _activity = Substitute.For<IPriceActivityReadService>();
 
     private async Task<(bool IsDelayed, DateTimeOffset? LastUpdated)> StatusAsync(params FeedHealth[] feeds)
     {
         _readService.GetScheduledFeedHealthAsync(Arg.Any<CancellationToken>()).Returns(feeds);
 
-        var result = await new GetPriceDataStatusQueryHandler(_readService, new FixedTimeProvider(Now))
+        var result = await new GetPriceDataStatusQueryHandler(_readService, _activity, new FixedTimeProvider(Now))
             .Handle(new GetPriceDataStatusQuery(), CancellationToken.None);
 
         Assert.True(result.IsSuccess);

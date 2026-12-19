@@ -53,6 +53,8 @@ import '../../features/admin/presentation/admin_markets_page.dart';
 import '../../features/admin/presentation/admin_version_cubit.dart';
 import '../../features/admin/presentation/admin_version_page.dart';
 import '../../features/admin/presentation/admin_features_page.dart';
+import '../../features/admin/presentation/admin_banners_cubit.dart';
+import '../../features/admin/presentation/admin_banners_page.dart';
 import '../../features/admin/presentation/admin_notice_cubit.dart';
 import '../../features/admin/presentation/admin_notice_page.dart';
 import '../../features/admin/presentation/admin_campaign_cubit.dart';
@@ -112,6 +114,7 @@ import '../../features/onboarding/presentation/pages/business_profile_page.dart'
 import '../../features/onboarding/presentation/pages/select_category_page.dart';
 import '../../features/notifications/presentation/notification_preferences_page.dart';
 import '../../features/notifications/presentation/notification_prefs_cubit.dart';
+import '../../features/support/domain/support.dart';
 import '../../features/support/presentation/help_support_page.dart';
 import '../../features/support/presentation/my_tickets_page.dart';
 import '../../features/support/presentation/raise_ticket_page.dart';
@@ -403,9 +406,11 @@ GoRouter createAppRouter(
                   child: const MorePage(),
                 ),
                 routes: [
-                  // Inside the More tab so the bottom nav stays visible.
+                  // On the root navigator and opened with push, so Back
+                  // returns to wherever it was opened from (Home or More).
                   GoRoute(
                     path: 'estimator',
+                    parentNavigatorKey: _rootKey,
                     builder: (context, state) => BlocProvider(
                       create: (_) => getIt<CostEstimatorCubit>()..load(),
                       child: const CostEstimatorPage(),
@@ -445,9 +450,19 @@ GoRouter createAppRouter(
                   ),
                   GoRoute(
                     path: 'reports',
+                    parentNavigatorKey: _rootKey,
                     builder: (context, state) => BlocProvider(
                       create: (_) => getIt<ReportsCubit>()..load(),
                       child: const ReportsPage(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'suggest',
+                    builder: (context, state) => BlocProvider(
+                      create: (_) =>
+                          getIt<RaiseTicketCubit>()
+                            ..selectCategory(TicketCategory.suggestion),
+                      child: const RaiseTicketPage(suggestion: true),
                     ),
                   ),
                   GoRoute(
@@ -793,6 +808,13 @@ GoRouter createAppRouter(
                     builder: (context, state) => BlocProvider(
                       create: (_) => getIt<AdminNoticeCubit>()..load(),
                       child: const AdminNoticePage(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'banners',
+                    builder: (context, state) => BlocProvider(
+                      create: (_) => getIt<AdminBannersCubit>()..load(),
+                      child: const AdminBannersPage(),
                     ),
                   ),
                   GoRoute(

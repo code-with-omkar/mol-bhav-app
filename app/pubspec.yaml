@@ -44,6 +44,7 @@ dependencies:
   permission_handler: ^13.0.2
   in_app_purchase: ^3.3.2
   in_app_purchase_android: ^0.5.5
+  flutter_local_notifications: ^23.0.4
 
 dev_dependencies:
   flutter_test:

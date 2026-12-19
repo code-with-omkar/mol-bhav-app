@@ -19,8 +19,12 @@ import 'ticket_text.dart';
 
 /// Category, subject and message. On success the new ticket's thread replaces
 /// this screen, so the user lands where the answer will arrive.
+///
+/// As the suggestion box the category is fixed, so its chips are left out.
 class RaiseTicketPage extends StatelessWidget {
-  const RaiseTicketPage({super.key});
+  const RaiseTicketPage({super.key, this.suggestion = false});
+
+  final bool suggestion;
 
   @override
   Widget build(BuildContext context) {
@@ -31,8 +35,13 @@ class RaiseTicketPage extends StatelessWidget {
       listener: (context, state) {
         final createdId = state.createdId;
         if (state.submitStatus == SubmitStatus.success && createdId != null) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(l10n.ticketRaised)));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                suggestion ? l10n.suggestionSent : l10n.ticketRaised,
+              ),
+            ),
+          );
           context.pushReplacement(AppRoutes.supportTicket(createdId));
         } else if (state.submitStatus == SubmitStatus.failure) {
           showFailureSnackBar(context, state.submitFailure!);
@@ -44,31 +53,40 @@ class RaiseTicketPage extends StatelessWidget {
         const gap = SizedBox(height: MbSpacing.s4);
 
         return Scaffold(
-          appBar: MbAppBar(title: l10n.raiseTicket),
+          appBar: MbAppBar(
+            title: suggestion ? l10n.suggestionBox : l10n.raiseTicket,
+          ),
           body: ListView(
             padding: MbSpacing.screenPadding,
             children: [
-              Text(
-                l10n.ticketCategoryLabel,
-                style: t.fieldLabel.copyWith(color: c.ink),
-              ),
-              const SizedBox(height: MbSpacing.s2),
-              MbChipGroup<TicketCategory>.single(
-                semanticLabel: l10n.ticketCategoryLabel,
-                value: state.category,
-                onChanged: cubit.selectCategory,
-                options: [
-                  for (final category in TicketCategory.values)
-                    MbChipOption(
-                      value: category,
-                      label: ticketCategoryLabel(context, category),
-                    ),
-                ],
-              ),
+              if (suggestion)
+                Text(l10n.suggestionIntro, style: t.body.copyWith(color: c.ink))
+              else ...[
+                Text(
+                  l10n.ticketCategoryLabel,
+                  style: t.fieldLabel.copyWith(color: c.ink),
+                ),
+                const SizedBox(height: MbSpacing.s2),
+                MbChipGroup<TicketCategory>.single(
+                  semanticLabel: l10n.ticketCategoryLabel,
+                  value: state.category,
+                  onChanged: cubit.selectCategory,
+                  options: [
+                    for (final category in TicketCategory.values)
+                      if (category != TicketCategory.suggestion)
+                        MbChipOption(
+                          value: category,
+                          label: ticketCategoryLabel(context, category),
+                        ),
+                  ],
+                ),
+              ],
               gap,
               MbTextField(
                 label: l10n.ticketSubjectLabel,
-                hint: l10n.ticketSubjectHint,
+                hint: suggestion
+                    ? l10n.suggestionSubjectHint
+                    : l10n.ticketSubjectHint,
                 textInputAction: TextInputAction.next,
                 onChanged: cubit.subjectChanged,
                 helper: l10n.ticketSubjectHelper(
@@ -78,17 +96,28 @@ class RaiseTicketPage extends StatelessWidget {
               gap,
               MbTextField(
                 label: l10n.ticketMessageLabel,
-                hint: l10n.ticketMessageHint,
+                hint: suggestion
+                    ? l10n.suggestionMessageHint
+                    : l10n.ticketMessageHint,
                 keyboardType: TextInputType.multiline,
                 minLines: 5,
                 maxLines: 10,
                 onChanged: cubit.messageChanged,
               ),
+              if (suggestion) ...[
+                gap,
+                MbButton(
+                  label: l10n.mySuggestions,
+                  variant: MbButtonVariant.secondary,
+                  block: true,
+                  onPressed: () => context.push(AppRoutes.supportTickets),
+                ),
+              ],
             ],
           ),
           bottomNavigationBar: MbFooter(
             child: MbButton(
-              label: l10n.submitTicket,
+              label: suggestion ? l10n.sendSuggestion : l10n.submitTicket,
               size: MbButtonSize.lg,
               block: true,
               isLoading: state.submitStatus == SubmitStatus.submitting,

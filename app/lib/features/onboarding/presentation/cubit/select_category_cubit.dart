@@ -24,6 +24,12 @@ class SelectCategoryState extends Equatable {
   final SubmitStatus submitStatus;
   final Failure? submitFailure;
 
+  /// The one launched category, when there is nothing to choose between.
+  ProcurementCategory? get onlyCategory {
+    final available = categories.where((c) => c.isAvailable).toList();
+    return available.length == 1 ? available.single : null;
+  }
+
   bool get canSubmit =>
       selected.isNotEmpty && submitStatus != SubmitStatus.submitting;
 
@@ -80,16 +86,22 @@ class SelectCategoryCubit extends Cubit<SelectCategoryState> {
       result.fold(
         (failure) =>
             state.copyWith(status: LoadStatus.failure, failure: failure),
-        (categories) => state.copyWith(
-          status: LoadStatus.ready,
-          categories: categories,
-          selected: savedCodes == null
-              ? null
-              : {
-                  for (final c in categories)
-                    if (c.isAvailable && savedCodes.contains(c.code)) c.id,
-                },
-        ),
+        (categories) {
+          final available = categories.where((c) => c.isAvailable).toList();
+          return state.copyWith(
+            status: LoadStatus.ready,
+            categories: categories,
+            // One category is chosen for the user.
+            selected: available.length == 1
+                ? {available.single.id}
+                : savedCodes == null
+                ? null
+                : {
+                    for (final c in categories)
+                      if (c.isAvailable && savedCodes.contains(c.code)) c.id,
+                  },
+          );
+        },
       ),
     );
   }

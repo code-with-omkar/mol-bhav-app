@@ -39,4 +39,5 @@ public sealed record AlertResponse(
     decimal PercentChange,
     AlertThresholdType ThresholdType,
     DateTimeOffset TriggeredAtUtc,
-    bool IsRead);
+    bool IsRead,
+    DateOnly? PriceDate = null);

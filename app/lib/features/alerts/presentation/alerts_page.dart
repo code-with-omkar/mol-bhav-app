@@ -63,6 +63,7 @@ class AlertsPage extends StatelessWidget {
             child: ListView(
               padding: MbSpacing.screenPadding,
               children: [
+                const BannerAdSlot(position: BannerPosition.top),
                 MbSegmentedTabs<AlertFilter>(
                   value: state.filter,
                   onChanged: cubit.selectFilter,
@@ -110,7 +111,8 @@ class AlertsPage extends StatelessWidget {
                     items: alerts,
                     searchText: (a) =>
                         '${a.productName} ${a.locationName ?? ''}',
-                    searchHint: l10n.searchProductsHint,
+                    searchHint: l10n.searchMarketsHint,
+                    minItems: 2,
                     sorts: [
                       MbSort(
                         l10n.sortNewest,
@@ -132,6 +134,13 @@ class AlertsPage extends StatelessWidget {
                     filters: [
                       MbFilter(l10n.priceUp, (a) => a.percentChange > 0),
                       MbFilter(l10n.priceDown, (a) => a.percentChange < 0),
+                      // One chip per market, so a buyer can narrow to theirs.
+                      for (final market in {
+                        for (final a in alerts)
+                          if ((a.locationName ?? '').isNotEmpty)
+                            a.locationName!,
+                      }.take(8))
+                        MbFilter(market, (a) => a.locationName == market),
                     ],
                     builder: (_, visible) => Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -193,18 +202,29 @@ class _AlertTile extends StatelessWidget {
           : rose
           ? l10n.alertRoseIn(alert.productName, percent, location)
           : l10n.alertDroppedIn(alert.productName, percent, location),
-      details: alert.kind == AlertKind.opportunity
-          ? [
-              l10n.opportunityHomePrice(
-                alert.homeLocationName ?? '—',
-                formatInr(alert.previousPrice),
-              ),
-              l10n.opportunityLandedPrice(formatInr(alert.newPrice)),
-            ]
-          : [
-              l10n.alertPreviousPrice(formatInr(alert.previousPrice)),
-              l10n.alertCurrentPrice(formatInr(alert.newPrice)),
-            ],
+      details: [
+        ...alert.kind == AlertKind.opportunity
+            ? [
+                l10n.opportunityHomePrice(
+                  alert.homeLocationName ?? '—',
+                  formatInr(alert.previousPrice),
+                ),
+                l10n.opportunityLandedPrice(formatInr(alert.newPrice)),
+              ]
+            : [
+                l10n.alertPreviousPrice(formatInr(alert.previousPrice)),
+                l10n.alertCurrentPrice(formatInr(alert.newPrice)),
+              ],
+        // The market has not reported lately: say when, and what it was.
+        if (alert.isStaleAt(DateTime.now()) && alert.lastPrice != null)
+          l10n.alertLastUpdate(
+            formatDayMonth(
+              alert.priceDate!,
+              Localizations.localeOf(context).languageCode,
+            ),
+            formatInr(alert.lastPrice!),
+          ),
+      ],
       channel: switch (alert.channel) {
         AlertChannel.whatsapp => l10n.sentOnWhatsApp,
         AlertChannel.push => l10n.sentAsPush,

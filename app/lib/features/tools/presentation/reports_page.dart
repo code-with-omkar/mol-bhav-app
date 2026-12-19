@@ -58,6 +58,7 @@ class _ReportsPageState extends State<ReportsPage> {
       name: file.name,
       mimeType: file.mimeType,
       bytes: file.bytes,
+      noticeTitle: context.l10n.reportDownloadedNotice,
     );
     if (!opened && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -131,7 +132,7 @@ class _ReportsPageState extends State<ReportsPage> {
         if (state.reports.status == LoadStatus.failure)
           MbErrorView(failure: state.reports.failure!, onRetry: cubit.load)
         else
-          const LinearProgressIndicator(minHeight: 2),
+          const MbSectionLoader(),
       ];
     }
     final known = [

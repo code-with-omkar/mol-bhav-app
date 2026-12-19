@@ -156,6 +156,12 @@ class AdminAppPage extends StatelessWidget {
             ),
             const SizedBox(height: MbSpacing.s2),
             _Entry(
+              title: l10n.adminBannersTitle,
+              subtitle: l10n.adminBannersSubtitle,
+              onTap: () => context.go(AppRoutes.adminAppBanners),
+            ),
+            const SizedBox(height: MbSpacing.s2),
+            _Entry(
               title: l10n.adminSchedulesTitle,
               subtitle: l10n.adminSchedulesSubtitle,
               onTap: () => context.go(AppRoutes.adminAppSchedules),

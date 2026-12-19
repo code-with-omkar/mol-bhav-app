@@ -12,6 +12,8 @@
   <ItemGroup>
     <!-- Noto Sans (SIL OFL 1.1) for Latin + Indic scripts in PDF reports, loaded from the assembly at startup. -->
     <EmbeddedResource Include="Reporting\Fonts\*.ttf" LogicalName="MolBhav.Fonts.%(Filename)%(Extension)" />
+    <!-- The colour logo mark for the PDF header (the name is never printed beside it). -->
+    <EmbeddedResource Include="Reporting\Assets\molbhav_mark.png" LogicalName="MolBhav.Assets.molbhav_mark.png" />
   </ItemGroup>
 
   <ItemGroup>

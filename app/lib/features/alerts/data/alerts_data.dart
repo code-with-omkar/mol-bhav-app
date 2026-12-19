@@ -379,6 +379,8 @@ class AlertsRepositoryImpl implements AlertsRepository {
       createdAt: o.detectedAt,
       channel: null,
       opportunityId: o.id,
+      priceDate: o.priceDate,
+      lastPrice: o.bestPrice,
     );
   }
 
@@ -406,6 +408,10 @@ class AlertsRepositoryImpl implements AlertsRepository {
       createdAt: a.date('triggeredAtUtc'),
       channel: null,
       opportunityId: null,
+      priceDate: a.strOrNull('priceDate') == null
+          ? null
+          : DateTime.tryParse(a.str('priceDate')),
+      lastPrice: a.numberOrNull('newPrice'),
     );
   }
 }

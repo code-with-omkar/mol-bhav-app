@@ -17,6 +17,7 @@ import '../../../core/utils/timestamps.dart';
 import '../../../shared/widgets/category_visuals.dart';
 import '../../../shared/widgets/mb_app_bar.dart';
 import '../../../shared/widgets/mb_button.dart';
+import '../../../shared/widgets/mb_filterable_list.dart';
 import '../../../shared/widgets/mb_icon_button.dart';
 import '../../../shared/widgets/mb_icons.dart';
 import '../../../shared/widgets/mb_layout.dart';
@@ -121,26 +122,6 @@ class _Content extends StatelessWidget {
           ],
         ),
         gap,
-        MbPriceTable(
-          nameHeader: l10n.columnMarket,
-          priceHeader: l10n.columnPricePer(data.priceUnit),
-          rows: [
-            for (final m in data.markets)
-              MbPriceRow(
-                name: m.marketName,
-                price: formatInr(m.price),
-                unit: data.priceUnit,
-                best: m.marketId == data.bestMarketId,
-                badge: m.marketId == data.bestMarketId
-                    ? MbBadge(
-                        label: l10n.bestPriceBadge,
-                        tone: MbBadgeTone.bestSolid,
-                      )
-                    : null,
-              ),
-          ],
-        ),
-        gap,
         MbHighlightPanel(
           label: l10n.potentialDifference,
           value: formatInr(data.potentialDifference),
@@ -171,6 +152,32 @@ class _Content extends StatelessWidget {
                     ],
                   ),
                 ),
+        ),
+        gap,
+        MbFilterableList(
+          items: data.markets,
+          searchText: (m) => m.marketName,
+          searchHint: l10n.searchMarketsHint,
+          minItems: 5,
+          builder: (_, visible) => MbPriceTable(
+            nameHeader: l10n.columnMarket,
+            priceHeader: l10n.columnPricePer(data.priceUnit),
+            rows: [
+              for (final m in visible)
+                MbPriceRow(
+                  name: m.marketName,
+                  price: formatInr(m.price),
+                  unit: data.priceUnit,
+                  best: m.marketId == data.bestMarketId,
+                  badge: m.marketId == data.bestMarketId
+                      ? MbBadge(
+                          label: l10n.bestPriceBadge,
+                          tone: MbBadgeTone.bestSolid,
+                        )
+                      : null,
+                ),
+            ],
+          ),
         ),
         gap,
         MbSourceNote(

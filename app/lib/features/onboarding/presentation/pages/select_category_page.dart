@@ -30,9 +30,16 @@ class SelectCategoryPage extends StatelessWidget {
     final cubit = context.read<SelectCategoryCubit>();
 
     return BlocConsumer<SelectCategoryCubit, SelectCategoryState>(
-      listenWhen: (p, n) => p.submitStatus != n.submitStatus,
+      listenWhen: (p, n) =>
+          p.submitStatus != n.submitStatus || p.status != n.status,
       listener: (context, state) {
-        if (state.submitStatus == SubmitStatus.success) {
+        if (state.status == LoadStatus.ready &&
+            state.onlyCategory != null &&
+            !editing &&
+            state.submitStatus == SubmitStatus.idle) {
+          // Nothing to choose between: save the only category and move on.
+          cubit.submit();
+        } else if (state.submitStatus == SubmitStatus.success) {
           // Home and More show the saved name, place and categories.
           context.read<ProfileCubit>().refresh();
           editing ? context.pop(true) : context.go(AppRoutes.home);
@@ -41,8 +48,11 @@ class SelectCategoryPage extends StatelessWidget {
         }
       },
       builder: (context, state) {
+        final skipped = state.onlyCategory != null && !editing;
         final hasList =
-            state.status == LoadStatus.ready && state.categories.isNotEmpty;
+            state.status == LoadStatus.ready &&
+            state.categories.isNotEmpty &&
+            !skipped;
         return Scaffold(
           appBar: const MbAppBar(),
           body: switch (state.status) {
@@ -55,6 +65,13 @@ class SelectCategoryPage extends StatelessWidget {
               message: l10n.categoriesEmpty,
               onRetry: cubit.load,
             ),
+            LoadStatus.ready when skipped =>
+              state.submitStatus == SubmitStatus.failure
+                  ? MbErrorView(
+                      failure: state.submitFailure!,
+                      onRetry: cubit.submit,
+                    )
+                  : const MbLoadingView(),
             LoadStatus.ready => _CategoryList(state: state),
           },
           bottomNavigationBar: hasList

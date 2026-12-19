@@ -380,9 +380,26 @@ class PriceTrendsCubit extends Cubit<PriceTrendsState> {
   String? _commodityId;
   String? _marketId;
 
+  String? get commodityId => _commodityId;
+  String? get marketId => _marketId;
+
   Future<void> load(String commodityId, String marketId) {
     _commodityId = commodityId;
     _marketId = marketId;
+    return _fetch();
+  }
+
+  /// Another product and/or market, keeping the range. The old chart stays
+  /// until the new one arrives.
+  Future<void> select({String? commodityId, String? marketId}) {
+    if ((commodityId ?? _commodityId) == _commodityId &&
+        (marketId ?? _marketId) == _marketId) {
+      return Future.value();
+    }
+    // Related markets belong to one product: a new product starts from its
+    // own data, not from the old product's market list.
+    _commodityId = commodityId ?? _commodityId;
+    _marketId = marketId ?? _marketId;
     return _fetch();
   }
 
@@ -405,7 +422,13 @@ class PriceTrendsCubit extends Cubit<PriceTrendsState> {
       ),
     );
     final result = await _getTrend(commodityId, marketId, range);
-    if (isClosed || state.range != range) return;
+    // Stale when the range, product or market changed meanwhile.
+    if (isClosed ||
+        state.range != range ||
+        _commodityId != commodityId ||
+        _marketId != marketId) {
+      return;
+    }
     emit(PriceTrendsState(range: range, data: DataState.fromResult(result)));
   }
 }

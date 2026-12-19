@@ -45,6 +45,8 @@ internal sealed partial class ScanMarketOpportunitiesCommandHandler(
 
         var components = await costComponents.GetActiveAsync(cancellationToken);
         var alreadyFound = await opportunities.GetFoundOnAsync(today, cancellationToken);
+        var seenPrices = await opportunities.GetSeenPricesAsync(
+            today.AddDays(-Math.Max(1, settings.FreshnessDays)), cancellationToken);
         var foundNow = new HashSet<(Guid, Guid)>();
 
         var compared = 0;
@@ -64,6 +66,15 @@ internal sealed partial class ScanMarketOpportunitiesCommandHandler(
 
             compared++;
             var (variantId, home, best, landed) = candidate.Value;
+
+            // The newest price may be days old (a market that did not report today). It still counts — the screen
+            // says when it was last updated — but the same old price is announced once, not every morning.
+            var isStale = best.RecordDate < today.AddDays(-1);
+            if (isStale && seenPrices.Contains((watcher.UserId, watcher.ProductId, best.RecordDate)))
+            {
+                continue;
+            }
+
             if (LandedCost.SavingsPercent(home.ModalPrice, landed) < settings.MinSavingsPercent)
             {
                 continue;

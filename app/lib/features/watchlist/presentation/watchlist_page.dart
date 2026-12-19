@@ -102,6 +102,7 @@ class _WatchlistPageState extends State<WatchlistPage> {
               child: ListView(
                 padding: MbSpacing.screenPadding,
                 children: [
+                  const BannerAdSlot(position: BannerPosition.top),
                   if (_searching) ...[
                     MbTextField(
                       controller: _search,
@@ -177,6 +178,7 @@ class _WatchlistPageState extends State<WatchlistPage> {
                       ),
                     ),
                   ],
+                  const BannerAdSlot(position: BannerPosition.middle),
                   if (data.updatedAt != null) ...[
                     const SizedBox(height: 14),
                     MbSourceNote(updated: context.updatedAt(data.updatedAt!)),

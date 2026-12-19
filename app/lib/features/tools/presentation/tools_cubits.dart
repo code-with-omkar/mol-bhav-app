@@ -28,6 +28,7 @@ class CostEstimatorState extends Equatable {
     this.quantityText = '',
     this.freightText = '',
     this.handlingText = '',
+    this.marketName,
     this.estimate = const DataState(),
     this.isSaved = false,
     this.saved = const DataState(),
@@ -50,7 +51,13 @@ class CostEstimatorState extends Equatable {
   /// Optional extras for the landed cost: freight per unit, handling in total.
   final String freightText;
   final String handlingText;
+
+  /// The market the cost is shown for; `null` is the cheapest one.
+  final String? marketName;
   final DataState<Estimate> estimate;
+
+  /// The estimate at the chosen market (the cheapest when none is chosen).
+  Estimate? get shown => estimate.data?.forMarket(marketName);
 
   /// The shown estimate is kept in the saved list.
   final bool isSaved;
@@ -76,7 +83,7 @@ class CostEstimatorState extends Equatable {
   /// The delivered cost, once the estimate is shown and the user added freight
   /// or handling; `null` otherwise.
   LandedCost? get landed {
-    final estimate = this.estimate.data;
+    final estimate = shown;
     if (estimate == null) return null;
     final landed = LandedCost.of(
       estimate,
@@ -103,6 +110,7 @@ class CostEstimatorState extends Equatable {
     String? quantityText,
     String? freightText,
     String? handlingText,
+    ValueGetter<String?>? marketName,
     DataState<Estimate>? estimate,
     bool? isSaved,
     DataState<List<SavedEstimate>>? saved,
@@ -120,6 +128,7 @@ class CostEstimatorState extends Equatable {
     quantityText: quantityText ?? this.quantityText,
     freightText: freightText ?? this.freightText,
     handlingText: handlingText ?? this.handlingText,
+    marketName: marketName != null ? marketName() : this.marketName,
     estimate: estimate ?? this.estimate,
     isSaved: isSaved ?? this.isSaved,
     saved: saved ?? this.saved,
@@ -140,6 +149,7 @@ class CostEstimatorState extends Equatable {
     quantityText,
     freightText,
     handlingText,
+    marketName,
     estimate,
     isSaved,
     saved,
@@ -293,6 +303,11 @@ class CostEstimatorCubit extends Cubit<CostEstimatorState> {
 
   void handlingChanged(String text) =>
       emit(state.copyWith(handlingText: text.trim()));
+
+  /// Shows the cost at one of the compared markets; `null` = the cheapest.
+  /// Worked out from the estimate, so nothing is priced again.
+  void selectMarket(String? name) =>
+      emit(state.copyWith(marketName: () => name));
 
   Future<void> retryEstimate() => _estimate();
 

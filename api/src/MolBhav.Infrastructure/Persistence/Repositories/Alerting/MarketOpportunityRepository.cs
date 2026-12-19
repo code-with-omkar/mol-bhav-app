@@ -19,4 +19,16 @@ internal sealed class MarketOpportunityRepository(MolBhavDbContext dbContext)
 
         return pairs.Select(p => (p.UserId, p.ProductId)).ToHashSet();
     }
+
+    public async Task<IReadOnlySet<(Guid UserId, Guid ProductId, DateOnly PriceDate)>> GetSeenPricesAsync(
+        DateOnly detectedSince,
+        CancellationToken cancellationToken = default)
+    {
+        var rows = await Set.AsNoTracking()
+            .Where(o => o.DetectedOn >= detectedSince)
+            .Select(o => new { o.UserId, o.ProductId, o.PriceDate })
+            .ToListAsync(cancellationToken);
+
+        return rows.Select(r => (r.UserId, r.ProductId, r.PriceDate)).ToHashSet();
+    }
 }

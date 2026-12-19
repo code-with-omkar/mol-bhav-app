@@ -96,6 +96,9 @@ class AdminFeaturesPage extends StatelessWidget {
         AppFeature.reports => l10n.adminFeatureReports,
         AppFeature.costEstimator => l10n.adminFeatureCostEstimator,
         AppFeature.subscriptions => l10n.adminFeatureSubscriptions,
+        AppFeature.adsBannerTop => l10n.adminFeatureAdsBannerTop,
+        AppFeature.adsBannerMiddle => l10n.adminFeatureAdsBannerMiddle,
+        AppFeature.adsBannerBottom => l10n.adminFeatureAdsBannerBottom,
       };
 
   static String _subtitle(AppLocalizations l10n, AppFeature feature) =>
@@ -104,5 +107,8 @@ class AdminFeaturesPage extends StatelessWidget {
         AppFeature.reports => l10n.adminFeatureReportsHint,
         AppFeature.costEstimator => l10n.adminFeatureCostEstimatorHint,
         AppFeature.subscriptions => l10n.adminFeatureSubscriptionsHint,
+        AppFeature.adsBannerTop => l10n.adminFeatureAdsBannerTopHint,
+        AppFeature.adsBannerMiddle => l10n.adminFeatureAdsBannerMiddleHint,
+        AppFeature.adsBannerBottom => l10n.adminFeatureAdsBannerBottomHint,
       };
 }
