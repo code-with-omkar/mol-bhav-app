@@ -148,7 +148,6 @@ class BusinessProfileCubit extends Cubit<BusinessProfileState> {
             : () => profile!.businessTypeId,
         stateCode: knownState ? () => stateCode : null,
         districtCode: knownState ? () => profile!.districtCode : null,
-        language: AppLanguage.fromCode(profile?.preferredLanguage),
       ),
     );
     if (knownState) await _loadDistricts();

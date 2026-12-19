@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/branding/branding.dart';
 import '../../core/error/failure.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
@@ -13,7 +14,15 @@ String failureMessage(BuildContext context, Failure failure) {
   return switch (failure) {
     NetworkFailure() => l10n.errorNetwork,
     UnauthorizedFailure() => l10n.errorSession,
-    ServerFailure(:final message) => message ?? l10n.errorServer,
+    ServerFailure(:final statusCode, :final message) => switch (statusCode) {
+      429 => l10n.errorTooManyRequests,
+      502 || 503 || 504 => l10n.errorUnavailable,
+      final code? when code >= 500 => l10n.errorServer,
+      404 => message ?? l10n.errorNotFound,
+      400 => message ?? l10n.errorUnexpected,
+      _ => message ?? l10n.errorServer,
+    },
+    LimitReachedFailure(:final message) => message ?? l10n.errorServer,
     _ => l10n.errorUnexpected,
   };
 }
@@ -24,9 +33,22 @@ class MbLoadingView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Semantics(
-        label: context.l10n.loading,
-        child: const CircularProgressIndicator(),
+      child: MbLoader(size: 48, semanticLabel: context.l10n.loading),
+    );
+  }
+}
+
+/// The loader for a section inside a scrolling page: always centred, with room
+/// around it, instead of a thin bar at the edge.
+class MbSectionLoader extends StatelessWidget {
+  const MbSectionLoader({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: MbSpacing.s6),
+      child: Center(
+        child: MbLoader(size: 40, semanticLabel: context.l10n.loading),
       ),
     );
   }
@@ -98,26 +120,70 @@ class MbErrorView extends StatelessWidget {
   }
 }
 
-class MbEmptyView extends StatelessWidget {
-  const MbEmptyView({super.key, required this.message, this.onRetry});
+/// A page that does not exist (a mistyped or outdated link).
+class MbNotFoundView extends StatelessWidget {
+  const MbNotFoundView({super.key, required this.onHome});
 
-  final String message;
-  final VoidCallback? onRetry;
+  final VoidCallback onHome;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return _MessageView(
       icon: MbIcons.info,
-      message: message,
-      action: onRetry == null
-          ? null
-          : MbButton(
-              label: context.l10n.retry,
-              icon: MbIcons.refresh,
-              variant: MbButtonVariant.secondary,
-              onPressed: onRetry,
-            ),
+      message: '${l10n.pageNotFoundTitle}\n${l10n.pageNotFoundBody}',
+      action: MbButton(
+        label: l10n.goHome,
+        icon: MbIcons.home,
+        variant: MbButtonVariant.secondary,
+        onPressed: onHome,
+      ),
     );
+  }
+}
+
+class MbEmptyView extends StatelessWidget {
+  const MbEmptyView({
+    super.key,
+    required this.message,
+    this.onRetry,
+    this.actionLabel,
+    this.actionIcon,
+    this.onAction,
+  });
+
+  final String message;
+
+  /// Shows a "Retry" button. Use [onAction] instead when the empty state has
+  /// something better to offer than trying again.
+  final VoidCallback? onRetry;
+
+  /// A button that moves the user on, e.g. "Add to watchlist". Replaces
+  /// the Retry button when set.
+  final String? actionLabel;
+  final MbIcons? actionIcon;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget? action;
+    if (onAction != null && actionLabel != null) {
+      action = MbButton(
+        label: actionLabel!,
+        icon: actionIcon,
+        onPressed: onAction,
+      );
+    } else if (onRetry != null) {
+      action = MbButton(
+        label: context.l10n.retry,
+        icon: MbIcons.refresh,
+        variant: MbButtonVariant.secondary,
+        onPressed: onRetry,
+      );
+    } else {
+      action = null;
+    }
+    return _MessageView(icon: MbIcons.info, message: message, action: action);
   }
 }
 

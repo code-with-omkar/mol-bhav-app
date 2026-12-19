@@ -98,6 +98,7 @@ class MbSourceNote extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.mbColors;
     final t = context.mbText;
+    final named = source?.isNotEmpty ?? false;
     return Row(
       children: [
         MbIcon(MbIcons.freshness, size: 14, color: c.inkMuted),
@@ -106,13 +107,12 @@ class MbSourceNote extends StatelessWidget {
           child: Text.rich(
             TextSpan(
               children: [
-                if (source != null)
+                if (named)
                   TextSpan(
                     text: source,
                     style: t.microStrong.copyWith(color: c.inkMuted),
                   ),
-                if (source != null && updated != null)
-                  const TextSpan(text: ' · '),
+                if (named && updated != null) const TextSpan(text: ' · '),
                 if (updated != null) TextSpan(text: updated),
               ],
             ),

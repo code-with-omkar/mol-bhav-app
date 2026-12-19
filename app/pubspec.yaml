@@ -7,9 +7,11 @@ environment:
   sdk: ^3.13.2
 
 dependencies:
+  cached_network_image: ^3.4.1
   crypto: ^3.0.6
   dio: ^5.11.1
   equatable: ^3.0.0
+  file_picker: ^13.1.0
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.1
@@ -21,6 +23,9 @@ dependencies:
   get_it: ^9.3.0
   go_router: ^18.0.1
   google_fonts: ^8.2.1
+  google_mobile_ads: ^9.1.0
+  google_sign_in: ^7.2.0
+  google_sign_in_web: ^1.1.0
   injectable: ^3.0.0
   intl: ^0.20.3
   open_filex: ^4.7.0
@@ -28,12 +33,18 @@ dependencies:
   package_info_plus: ^10.2.1
   share_plus: ^13.3.0
   shared_preferences: ^2.5.5
+  geolocator: ^14.0.2
   firebase_core: ^3.0.0
   firebase_messaging: ^15.0.0
   sms_autofill: ^2.4.0
   url_launcher: ^6.3.2
+  visibility_detector: ^0.4.0+2
   web: ^1.1.1
   razorpay_flutter: ^1.4.7
+  permission_handler: ^13.0.2
+  in_app_purchase: ^3.3.2
+  in_app_purchase_android: ^0.5.5
+  flutter_local_notifications: ^23.0.4
 
 dev_dependencies:
   flutter_test:
@@ -51,26 +62,30 @@ flutter:
   assets:
     - assets/images/
     - assets/branding/
+    - assets/products/
 
 flutter_launcher_icons:
-  image_path: assets/branding/molbhav_mark.png
   android: true
   ios: true
+  image_path: "assets/branding/icon_launcher_1024.png"
+  image_path_ios: "assets/branding/icon_ios_1024.png"
   remove_alpha_ios: true
-  background_color_ios: "#FFFFFF"
-  adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: assets/branding/molbhav_mark.png
-  adaptive_icon_foreground_inset: 22
+  adaptive_icon_background: "#1F6F4A"
+  adaptive_icon_foreground: "assets/branding/adaptive_foreground_432.png"
+  adaptive_icon_foreground_inset: 0 # the foreground already carries its own safe-zone padding
+  adaptive_icon_monochrome: "assets/branding/adaptive_monochrome_432.png"
   web:
-    generate: true
-    image_path: assets/branding/molbhav_mark.png
-    background_color: "#F7F8F5"
-    theme_color: "#168447"
+    generate: false # the prepared files in web/ are kept (maskable icons need a smaller mark)
 
 flutter_native_splash:
-  color: "#F7F8F5"
-  image: assets/branding/molbhav_splash_mark.png
+  color: "#1F6F4A"
+  image: assets/branding/splash_mark_192.png
+  color_dark: "#1F6F4A"
+  image_dark: assets/branding/splash_mark_192.png
   android_12:
-    color: "#F7F8F5"
-    image: assets/branding/molbhav_splash_mark.png
-  web: true
+    color: "#1F6F4A"
+    image: assets/branding/splash_mark_960.png
+    color_dark: "#1F6F4A"
+    image_dark: assets/branding/splash_mark_960.png
+  fullscreen: false
+  web: false

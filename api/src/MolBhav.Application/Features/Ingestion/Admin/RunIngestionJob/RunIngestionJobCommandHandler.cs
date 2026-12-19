@@ -1,15 +1,11 @@
-using System.Text.Json;
-using MolBhav.Application.Abstractions.Catalog;
+using Microsoft.Extensions.Logging;
 using MolBhav.Application.Abstractions.Ingestion;
-using MolBhav.Application.Abstractions.Market;
 using MolBhav.Application.Abstractions.Messaging;
 using MolBhav.Application.Abstractions.Pricing;
 using MolBhav.Application.Features.Catalog.Models;
-using MolBhav.Domain.Catalog;
+using MolBhav.Application.Features.Ingestion.Common;
 using MolBhav.Domain.Common.Results;
 using MolBhav.Domain.Ingestion;
-using MolBhav.Domain.Market;
-using MolBhav.Domain.Pricing;
 
 namespace MolBhav.Application.Features.Ingestion.Admin.RunIngestionJob;
 
@@ -21,16 +17,15 @@ namespace MolBhav.Application.Features.Ingestion.Admin.RunIngestionJob;
 /// persisted price record commit together, and each persisted record's <c>PriceRecordedDomainEvent</c> reaches the
 /// outbox in the same save — Alerting evaluates it exactly as it would a manually entered price.
 /// </summary>
-internal sealed class RunIngestionJobCommandHandler(
+internal sealed partial class RunIngestionJobCommandHandler(
     IDataIngestionJobRepository jobs,
-    IDataIngestionErrorRepository errors,
     IPriceSourceRepository sources,
-    IPriceRecordRepository records,
-    IProductRepository products,
-    IMandiRepository mandis,
-    ISupplierRepository suppliers,
+    ISourceFeedOptionsRepository feedOptions,
     IIngestionSourceAdapter adapter,
-    TimeProvider timeProvider) : ICommandHandler<RunIngestionJobCommand, CreatedResponse>
+    IngestionRecordWriter writer,
+    IFeedCatalogAutoAdd catalogAutoAdd,
+    TimeProvider timeProvider,
+    ILogger<RunIngestionJobCommandHandler> logger) : ICommandHandler<RunIngestionJobCommand, CreatedResponse>
 {
     public async Task<Result<CreatedResponse>> Handle(RunIngestionJobCommand request, CancellationToken cancellationToken)
     {
@@ -45,9 +40,17 @@ internal sealed class RunIngestionJobCommandHandler(
             return Error.Validation("PriceSource.Inactive", "Cannot run ingestion for an inactive price source.");
         }
 
+        // Checked before a job is created, so a bad filter leaves nothing behind.
+        var filter = IngestionFilter.Create(request.States, request.Commodities, request.Markets);
+        if (filter.IsFailure)
+        {
+            return Result.Failure<CreatedResponse>(filter.Error);
+        }
+
         var now = timeProvider.GetUtcNow();
 
-        var jobResult = DataIngestionJob.Start(source.Id, request.TriggerType, request.TriggeredByUserId, now);
+        var asOfDate = request.AsOfDate ?? IngestionDates.DefaultAsOf(now);
+        var jobResult = DataIngestionJob.Start(source.Id, request.TriggerType, request.TriggeredByUserId, asOfDate, now);
         if (jobResult.IsFailure)
         {
             return Result.Failure<CreatedResponse>(jobResult.Error);
@@ -56,125 +59,41 @@ internal sealed class RunIngestionJobCommandHandler(
         var job = jobResult.Value;
         jobs.Add(job);
 
-        var fetch = await adapter.FetchAsync(new IngestionFetchRequest(source.Code, DateOnly.FromDateTime(now.UtcDateTime)), cancellationToken);
+        var fetch = await adapter.FetchAsync(new IngestionFetchRequest(source.Code, asOfDate, filter.Value), cancellationToken);
         if (!fetch.IsSuccess)
         {
             job.MarkAdapterFailed(fetch.FailureReason ?? "Ingestion adapter failed with no reason given.", timeProvider.GetUtcNow());
             return new CreatedResponse(job.Id);
         }
 
-        var persisted = 0;
-        var failed = 0;
-
-        foreach (var raw in fetch.Records)
+        // A source's API serves its whole feed (Agmarknet: every commodity in every market in India). Rows for products or
+        // locations the catalog does not have are dropped rather than stored as thousands of errors per run; the job's
+        // counts cover the rows that matched the catalog. Likewise a feed names far more varieties than the catalog
+        // tracks, so an unknown variety is stored as the product's no-variant price rather than rejected.
+        // A full pull saw the whole feed: remember which states, markets and commodities it has (filter dropdowns).
+        if (fetch.FeedNames is { } names)
         {
-            var resolved = await ResolveAsync(raw, source.Id, cancellationToken);
-            if (resolved.IsFailure)
+            var existing = await feedOptions.GetByPriceSourceIdAsync(source.Id, cancellationToken);
+            if (existing is not null)
             {
-                failed++;
-                var error = DataIngestionError.Create(job.Id, JsonSerializer.Serialize(raw), resolved.Error.Description, timeProvider.GetUtcNow());
-                if (error.IsSuccess)
-                {
-                    errors.Add(error.Value);
-                }
-
-                continue;
+                existing.Replace(names.Commodities, names.Markets, timeProvider.GetUtcNow());
+            }
+            else if (SourceFeedOptions.Create(source.Id, names.Commodities, names.Markets, timeProvider.GetUtcNow()) is { IsSuccess: true } created)
+            {
+                feedOptions.Add(created.Value);
             }
 
-            records.Add(resolved.Value);
-            persisted++;
+            // Markets and commodities seen for the first time join the catalog before the prices are matched to it.
+            await catalogAutoAdd.AddNewAsync(source.Id, names, cancellationToken);
         }
 
-        job.Complete(fetch.Records.Count, persisted, failed, timeProvider.GetUtcNow());
+        var counts = await writer.WriteAsync(
+            job, source.CategoryId, fetch.Records, cancellationToken, skipRowsOutsideCatalog: true, fallbackToProductForUnknownVariety: true);
+        job.Complete(counts.Fetched, counts.Persisted, counts.Unchanged, counts.Failed, timeProvider.GetUtcNow());
+        LogSkipped(logger, source.Code, asOfDate, counts.Skipped, fetch.Records.Count);
         return new CreatedResponse(job.Id);
     }
 
-    /// <summary>
-    /// Resolves one adapter row onto internal ids and creates the <see cref="PriceRecord"/> — never throws; every
-    /// failure mode (bad code format, unknown product/variant/location, duplicate, domain validation) comes back as
-    /// a <see cref="Result"/> so the caller can record it as one <see cref="DataIngestionError"/> and continue.
-    /// </summary>
-    private async Task<Result<PriceRecord>> ResolveAsync(IngestedPriceRecord raw, Guid priceSourceId, CancellationToken cancellationToken)
-    {
-        var productCode = CatalogCode.Create(raw.ProductCode);
-        if (productCode.IsFailure)
-        {
-            return Result.Failure<PriceRecord>(productCode.Error);
-        }
-
-        var product = await products.GetByCodeAsync(productCode.Value, cancellationToken);
-        if (product is null)
-        {
-            return Error.Validation("Ingestion.ProductNotFound", $"No active product with code '{raw.ProductCode}'.");
-        }
-
-        Guid? variantId = null;
-        if (!string.IsNullOrWhiteSpace(raw.VariantCode))
-        {
-            var variantCode = CatalogCode.Create(raw.VariantCode);
-            if (variantCode.IsFailure)
-            {
-                return Result.Failure<PriceRecord>(variantCode.Error);
-            }
-
-            var variant = product.Variants.FirstOrDefault(v => v.Code == variantCode.Value && v.IsActive);
-            if (variant is null)
-            {
-                return Error.Validation("Ingestion.VariantNotFound", $"No active variant '{raw.VariantCode}' for product '{raw.ProductCode}'.");
-            }
-
-            variantId = variant.Id;
-        }
-
-        var locationCode = MarketCode.Create(raw.LocationCode);
-        if (locationCode.IsFailure)
-        {
-            return Result.Failure<PriceRecord>(locationCode.Error);
-        }
-
-        Guid? mandiId = null;
-        Guid? supplierId = null;
-        if (raw.LocationKind == LocationKind.Mandi)
-        {
-            var mandi = await mandis.GetByCodeAsync(locationCode.Value, cancellationToken);
-            if (mandi is null)
-            {
-                return Error.Validation("Ingestion.MandiNotFound", $"No active mandi with code '{raw.LocationCode}'.");
-            }
-
-            mandiId = mandi.Id;
-        }
-        else
-        {
-            var supplier = await suppliers.GetByCodeAsync(locationCode.Value, cancellationToken);
-            if (supplier is null)
-            {
-                return Error.Validation("Ingestion.SupplierNotFound", $"No active supplier with code '{raw.LocationCode}'.");
-            }
-
-            supplierId = supplier.Id;
-        }
-
-        // Ingestion always records at the product's default unit — cross-unit source feeds are out of scope
-        // (same simplification ProcurementRequirement makes; see its doc comment).
-        if (await records.DuplicateExistsAsync(
-            product.Id, variantId, product.DefaultUnitId, raw.LocationKind, mandiId, supplierId, priceSourceId, raw.RecordDate, cancellationToken))
-        {
-            return Error.Conflict("Ingestion.Duplicate", "A price record already exists for this product/location/source/date.");
-        }
-
-        return PriceRecord.Create(
-            product.Id,
-            variantId,
-            product.DefaultUnitId,
-            raw.LocationKind,
-            mandiId,
-            supplierId,
-            priceSourceId,
-            raw.MinPrice,
-            raw.MaxPrice,
-            raw.ModalPrice,
-            raw.ArrivalQuantity,
-            raw.RecordDate);
-    }
+    [LoggerMessage(Level = LogLevel.Information, Message = "Ingestion {SourceCode} {AsOfDate}: skipped {Skipped} of {Total} rows (outside the catalog, or another unknown variety of a price already stored)")]
+    private static partial void LogSkipped(ILogger logger, string sourceCode, DateOnly asOfDate, int skipped, int total);
 }

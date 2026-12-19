@@ -16,7 +16,13 @@ import '../domain/account.dart';
 abstract interface class AccountRemoteDataSource {
   Future<Map<String, dynamic>> getProfile();
 
+  Future<void> updateProfile(Map<String, dynamic> body);
+
   Future<void> updateNotifications(Map<String, dynamic> body);
+
+  Future<void> changePassword(Map<String, dynamic> body);
+
+  Future<void> deleteAccount(Map<String, dynamic> body);
 }
 
 @LazySingleton(as: AccountRemoteDataSource)
@@ -30,10 +36,22 @@ class DioAccountRemoteDataSource implements AccountRemoteDataSource {
       (await _dio.get<Map<String, dynamic>>('/profile')).data!;
 
   @override
+  Future<void> updateProfile(Map<String, dynamic> body) =>
+      _dio.put<void>('/profile', data: body);
+
+  @override
   Future<void> updateNotifications(Map<String, dynamic> body) async {
     // Notification preferences are not yet a separate API endpoint.
     // No-op until a dedicated endpoint is added.
   }
+
+  @override
+  Future<void> changePassword(Map<String, dynamic> body) =>
+      _dio.post<void>('/auth/password/change', data: body);
+
+  @override
+  Future<void> deleteAccount(Map<String, dynamic> body) =>
+      _dio.post<void>('/auth/account/delete', data: body);
 }
 
 @LazySingleton(as: AccountRepository)
@@ -80,6 +98,11 @@ class AccountRepositoryImpl implements AccountRepository {
       isPro: j.str('subscriptionTier') == 'pro',
       pushEnabled: j.flag('pushEnabled'),
       whatsappEnabled: j.flag('whatsAppEnabled'),
+      isAdmin: j.flag('isAdmin'),
+      // Older cached bodies lack these: assume a password, nothing linked.
+      hasPassword: j['hasPassword'] as bool? ?? true,
+      hasGoogleLogin: j.flag('hasGoogleLogin'),
+      googleEmail: j.strOrNull('googleEmail'),
     );
   }
 
@@ -90,6 +113,38 @@ class AccountRepositoryImpl implements AccountRepository {
   }) => runApiCall(
     () => _remote.updateNotifications({'push': push, 'whatsapp': whatsapp}),
   );
+
+  @override
+  Future<Result<void>> updateLanguage(String code) => runApiCall(() async {
+    // PUT /profile is a full replacement: send back what is saved, in the
+    // keys the server accepts (district is the English name).
+    final j = await _remote.getProfile();
+    await _remote.updateProfile({
+      'displayName': j.strOrNull('displayName'),
+      'businessType':
+          j.strOrNull('businessTypeCode') ?? j.strOrNull('businessType'),
+      'state': j.strOrNull('stateCode') ?? j.strOrNull('state'),
+      'district': j.strOrNull('district') ?? j.strOrNull('districtName'),
+      'preferredLanguage': code,
+      'categories': j.strings('categories'),
+    });
+    await invalidateProfile();
+  });
+
+  @override
+  Future<Result<void>> changePassword({
+    String? currentPassword,
+    required String newPassword,
+  }) => runApiCall(
+    () => _remote.changePassword({
+      'currentPassword': ?currentPassword,
+      'newPassword': newPassword,
+    }),
+  );
+
+  @override
+  Future<Result<void>> deleteAccount({String? password}) =>
+      runApiCall(() => _remote.deleteAccount({'password': ?password}));
 
   @override
   Future<void> signOut() => _session.signOut();

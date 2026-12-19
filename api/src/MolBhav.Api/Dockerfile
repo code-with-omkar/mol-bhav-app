@@ -19,6 +19,8 @@ WORKDIR /app
 ENV ASPNETCORE_HTTP_PORTS=8080 \
     DOTNET_RUNNING_IN_CONTAINER=true
 EXPOSE 8080
+# Npgsql probes for Kerberos on connect; without the library it logs an error on every start.
+RUN apt-get update && apt-get install -y --no-install-recommends libgssapi-krb5-2 && rm -rf /var/lib/apt/lists/*
 COPY --from=build /app/publish .
 USER $APP_UID
 ENTRYPOINT ["dotnet", "MolBhav.Api.dll"]

@@ -8,9 +8,37 @@ abstract final class AppRoutes {
   static const editProfile = '$businessProfile?edit=1';
   static const editCategories = '$selectCategory?edit=1';
 
+  // The admin app (admins only): its own tabs, separate from the user app's.
+  static const admin = '/admin';
+  static const adminAds = '/admin/ads';
+  static const adminCampaigns = '/admin/ads/campaigns';
+  static const adminCampaignNew = '/admin/ads/campaigns/new';
+  static const adminUsers = '/admin/users';
+  static const adminApp = '/admin/app';
+  static const adminAppSchedules = '/admin/app/schedules';
+  static const adminHistory = '/admin/app/history';
+  static const adminAppNotice = '/admin/app/notice';
+  static const adminAppBanners = '/admin/app/banners';
+  static const adminAppFeatures = '/admin/app/features';
+  static const adminAppVersion = '/admin/app/version';
+  static const adminAppMarkets = '/admin/app/markets';
+  static const adminAppCommodities = '/admin/app/commodities';
+  static const adminAppProducts = '/admin/app/products';
+  static const adminAppCategories = '/admin/app/categories';
+  static const adminAppUnits = '/admin/app/units';
+  static const adminAppMandis = '/admin/app/mandis';
+  static const adminAppStates = '/admin/app/states';
+  static const adminAppSuppliers = '/admin/app/suppliers';
+  static const adminAppActivity = '/admin/app/activity';
+  static const adminAppSupport = '/admin/app/support';
+  static const adminAppPlans = '/admin/app/plans';
+  static const adminAppCoupons = '/admin/app/coupons';
+  static const adminAppSubscriptions = '/admin/app/subscriptions';
+
   // Bottom-nav tabs.
   static const home = '/home';
   static const markets = '/markets';
+  static const weather = '/home/weather';
   static const watchlist = '/watchlist';
   static const alerts = '/alerts';
   static const more = '/more';
@@ -21,9 +49,20 @@ abstract final class AppRoutes {
   static const watchlistAdd = '/watchlist/add';
   static const reports = '/more/reports';
   static const costEstimator = '/more/estimator';
+  static const suppliers = '/more/suppliers';
+  static const changePassword = '/more/password';
+  static const deleteAccount = '/more/delete-account';
+
+  /// Forgot password, reached from Login without a session.
+  static const forgotPassword = '/login/forgot';
+
+  /// One-time permissions step on the first launch after install.
+  static const permissions = '/welcome';
+  static const adminSchedules = '/more/admin/schedules';
   static const alertRules = '/alerts/rules';
   static const helpSupport = '/more/help';
   static const raiseTicket = '/more/help/new-ticket';
+  static const suggestionBox = '/more/suggest';
   static const supportTickets = '/more/help/tickets';
 
   // Full screen.
@@ -43,6 +82,26 @@ abstract final class AppRoutes {
     path: billingCheckout,
     queryParameters: {'plan': planCode},
   ).toString();
+
+  /// One price-feed run in the admin app.
+  static String adminJob(String jobId) =>
+      '$adminHistory/${Uri.encodeComponent(jobId)}';
+
+  /// One ad campaign's daily delivery in the admin app.
+  static String adminCampaign(String campaignId) =>
+      '$adminAds/${Uri.encodeComponent(campaignId)}';
+
+  /// Edit one ad campaign in the admin app.
+  static String adminCampaignEdit(String campaignId) =>
+      '$adminCampaigns/${Uri.encodeComponent(campaignId)}/edit';
+
+  /// One support ticket in the admin app.
+  static String adminTicket(String ticketId) =>
+      '$adminAppSupport/${Uri.encodeComponent(ticketId)}';
+
+  /// One user in the admin app.
+  static String adminUser(String userId) =>
+      '$adminUsers/${Uri.encodeComponent(userId)}';
 
   static String opportunity(String id) =>
       '/opportunities/${Uri.encodeComponent(id)}';

@@ -14,6 +14,7 @@ namespace MolBhav.Application.Features.Billing.ExpireLapsed;
 /// </summary>
 internal sealed partial class ExpireLapsedSubscriptionsCommandHandler(
     ISubscriptionRepository subscriptions,
+    IGooglePlayBilling googlePlay,
     IUserRepository users,
     TimeProvider timeProvider,
     ILogger<ExpireLapsedSubscriptionsCommandHandler> logger)
@@ -23,9 +24,27 @@ internal sealed partial class ExpireLapsedSubscriptionsCommandHandler(
     {
         var lapsed = await subscriptions.GetLapsedActiveAsync(timeProvider.GetUtcNow(), request.BatchSize, cancellationToken);
 
+        var now = timeProvider.GetUtcNow();
         var expired = 0;
         foreach (var subscription in lapsed)
         {
+            // A Google Play subscription renews on Google's side, so ask Google before ending it. If Google cannot be
+            // reached it is left Active and tried again on the next sweep, rather than cutting off a paying user.
+            if (subscription.GooglePlayPurchaseToken is { } token && googlePlay.IsConfigured)
+            {
+                var lookup = await googlePlay.GetPurchaseAsync(token, cancellationToken);
+                if (lookup.Unavailable)
+                {
+                    continue;
+                }
+
+                if (lookup.Purchase is { Entitled: true } renewed && renewed.ExpiresAtUtc > now)
+                {
+                    subscription.ApplyGooglePlayState(entitled: true, renewed.ExpiresAtUtc, renewed.AutoRenewing);
+                    continue;
+                }
+            }
+
             if (subscription.Expire().IsFailure)
             {
                 continue;

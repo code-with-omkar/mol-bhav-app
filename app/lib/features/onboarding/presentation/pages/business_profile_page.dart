@@ -22,6 +22,7 @@ import '../../domain/entities/onboarding_entities.dart';
 import '../cubit/business_profile_cubit.dart';
 
 /// Onboarding step 1: name, business type, state, district, preferred language.
+/// When editing, the language is changed from More instead.
 class BusinessProfilePage extends StatelessWidget {
   const BusinessProfilePage({super.key, this.editing = false});
 
@@ -67,7 +68,11 @@ class BusinessProfilePage extends StatelessWidget {
               failure: state.optionsFailure!,
               onRetry: cubit.load,
             ),
-            LoadStatus.ready => _Form(state: state, options: state.options!),
+            LoadStatus.ready => _Form(
+              state: state,
+              options: state.options!,
+              showLanguage: !editing,
+            ),
           },
           bottomNavigationBar: ready
               ? MbFooter(
@@ -87,7 +92,13 @@ class BusinessProfilePage extends StatelessWidget {
 }
 
 class _Form extends StatelessWidget {
-  const _Form({required this.state, required this.options});
+  const _Form({
+    required this.state,
+    required this.options,
+    required this.showLanguage,
+  });
+
+  final bool showLanguage;
 
   final BusinessProfileState state;
   final ProfileOptions options;
@@ -135,18 +146,20 @@ class _Form extends StatelessWidget {
         ),
         gap,
         _DistrictField(state: state),
-        gap,
-        MbSelectField<AppLanguage>(
-          label: l10n.preferredLanguageLabel,
-          icon: MbIcons.language,
-          value: state.language,
-          onChanged: cubit.selectLanguage,
-          helper: l10n.preferredLanguageHelper,
-          items: [
-            for (final language in AppLanguage.values)
-              MbSelectItem(value: language, label: language.nativeName),
-          ],
-        ),
+        if (showLanguage) ...[
+          gap,
+          MbSelectField<AppLanguage>(
+            label: l10n.preferredLanguageLabel,
+            icon: MbIcons.language,
+            value: state.language,
+            onChanged: cubit.selectLanguage,
+            helper: l10n.preferredLanguageHelper,
+            items: [
+              for (final language in AppLanguage.values)
+                MbSelectItem(value: language, label: language.nativeName),
+            ],
+          ),
+        ],
       ],
     );
   }

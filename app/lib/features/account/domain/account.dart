@@ -19,6 +19,10 @@ class AccountProfile extends Equatable {
     required this.isPro,
     required this.pushEnabled,
     required this.whatsappEnabled,
+    this.isAdmin = false,
+    this.hasPassword = true,
+    this.hasGoogleLogin = false,
+    this.googleEmail,
   });
 
   /// Empty until the user enters one.
@@ -45,6 +49,17 @@ class AccountProfile extends Equatable {
   final bool pushEnabled;
   final bool whatsappEnabled;
 
+  /// Shows the Admin entry on More. A UI hint only: the API enforces the Admin
+  /// role on every admin endpoint, and the role is granted only server-side.
+  final bool isAdmin;
+
+  /// False for accounts created with Google only — they cannot unlink it.
+  final bool hasPassword;
+  final bool hasGoogleLogin;
+
+  /// Shown as "Linked: name@gmail.com".
+  final String? googleEmail;
+
   AccountProfile withNotifications({bool? push, bool? whatsapp}) =>
       AccountProfile(
         name: name,
@@ -61,6 +76,10 @@ class AccountProfile extends Equatable {
         isPro: isPro,
         pushEnabled: push ?? pushEnabled,
         whatsappEnabled: whatsapp ?? whatsappEnabled,
+        isAdmin: isAdmin,
+        hasPassword: hasPassword,
+        hasGoogleLogin: hasGoogleLogin,
+        googleEmail: googleEmail,
       );
 
   @override
@@ -79,6 +98,10 @@ class AccountProfile extends Equatable {
     isPro,
     pushEnabled,
     whatsappEnabled,
+    isAdmin,
+    hasPassword,
+    hasGoogleLogin,
+    googleEmail,
   ];
 }
 
@@ -94,9 +117,42 @@ abstract interface class AccountRepository {
     required bool whatsapp,
   });
 
+  /// Saves the language used for alerts and reports on the account.
+  Future<Result<void>> updateLanguage(String code);
+
+  /// Sets a new password. [currentPassword] is required when the account
+  /// already has one; null sets a first password.
+  Future<Result<void>> changePassword({
+    String? currentPassword,
+    required String newPassword,
+  });
+
+  /// Permanently deletes the account. [password] is required when the account
+  /// has one.
+  Future<Result<void>> deleteAccount({String? password});
+
   /// Clears the stored session.
   Future<void> signOut();
 }
+
+/// The password rules the API enforces (8–128 characters, a letter and a
+/// digit), so the form can say what is wrong before sending.
+enum NewPasswordProblem { tooWeak, sameAsCurrent, mismatch }
+
+Set<NewPasswordProblem> newPasswordProblems({
+  required String current,
+  required String password,
+  required String confirm,
+}) => {
+  if (password.length < 8 ||
+      password.length > 128 ||
+      !password.contains(RegExp(r'[A-Za-zऀ-ॿ]')) ||
+      !password.contains(RegExp(r'[0-9०-९]')))
+    NewPasswordProblem.tooWeak,
+  if (current.isNotEmpty && password == current)
+    NewPasswordProblem.sameAsCurrent,
+  if (password != confirm) NewPasswordProblem.mismatch,
+};
 
 @injectable
 class WatchAccountProfile {
@@ -124,6 +180,15 @@ class UpdateNotifications {
 
   Future<Result<void>> call({required bool push, required bool whatsapp}) =>
       _repository.updateNotifications(push: push, whatsapp: whatsapp);
+}
+
+@injectable
+class UpdatePreferredLanguage {
+  const UpdatePreferredLanguage(this._repository);
+
+  final AccountRepository _repository;
+
+  Future<Result<void>> call(String code) => _repository.updateLanguage(code);
 }
 
 @injectable

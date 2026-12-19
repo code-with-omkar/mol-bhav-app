@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../shared/widgets/mb_filterable_list.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_theme.dart';
@@ -16,6 +17,8 @@ import '../../../shared/widgets/mb_panels.dart';
 import '../../../shared/widgets/mb_price.dart';
 import '../../../shared/widgets/mb_state_views.dart';
 import '../../../shared/widgets/mb_text_field.dart';
+import '../../monetization/presentation/ads/banner_ad_slot.dart';
+import '../../catalog/presentation/product_images.dart';
 import '../domain/watchlist.dart';
 import 'watch_star.dart';
 import 'watchlist_cubit.dart';
@@ -58,6 +61,7 @@ class _WatchlistPageState extends State<WatchlistPage> {
     final l10n = context.l10n;
     final cubit = context.read<WatchlistCubit>();
     return Scaffold(
+      bottomNavigationBar: const BannerAdSlot(),
       appBar: MbAppBar(
         title: l10n.watchlistTitle,
         actions: [
@@ -82,9 +86,12 @@ class _WatchlistPageState extends State<WatchlistPage> {
                 : const MbLoadingView();
           }
           if (data.items.isEmpty) {
+            // Nothing to retry: the list is simply empty, so offer the next step.
             return MbEmptyView(
               message: l10n.watchlistEmpty,
-              onRetry: cubit.load,
+              actionLabel: l10n.addToWatchlist,
+              actionIcon: MbIcons.plus,
+              onAction: () => context.push(AppRoutes.watchlistAdd),
             );
           }
           final items = state.visibleItems;
@@ -95,6 +102,7 @@ class _WatchlistPageState extends State<WatchlistPage> {
               child: ListView(
                 padding: MbSpacing.screenPadding,
                 children: [
+                  const BannerAdSlot(position: BannerPosition.top),
                   if (_searching) ...[
                     MbTextField(
                       controller: _search,
@@ -125,11 +133,52 @@ class _WatchlistPageState extends State<WatchlistPage> {
                       ),
                     )
                   else
-                    MbGroup(
-                      children: [
-                        for (final item in items) _SwipeRow(item: item),
+                    // The app bar searches; here the order and quick filters.
+                    MbFilterableList<WatchlistItem>(
+                      items: items,
+                      sorts: [
+                        MbSort(l10n.sortAdded, null),
+                        MbSort(
+                          l10n.sortName,
+                          (a, b) => a.name.compareTo(b.name),
+                        ),
+                        MbSort(
+                          l10n.sortPriceLow,
+                          (a, b) => a.price.compareTo(b.price),
+                        ),
+                        MbSort(
+                          l10n.sortPriceHigh,
+                          (a, b) => b.price.compareTo(a.price),
+                        ),
+                        MbSort(
+                          l10n.sortRise,
+                          (a, b) => (b.percent ?? 0).compareTo(a.percent ?? 0),
+                        ),
+                        MbSort(
+                          l10n.sortFall,
+                          (a, b) => (a.percent ?? 0).compareTo(b.percent ?? 0),
+                        ),
                       ],
+                      filters: [
+                        MbFilter(l10n.priceUp, (i) => (i.percent ?? 0) > 0),
+                        MbFilter(l10n.priceDown, (i) => (i.percent ?? 0) < 0),
+                      ],
+                      builder: (_, visible) => MbGroup(
+                        children: [
+                          for (final item in visible) _SwipeRow(item: item),
+                        ],
+                      ),
                     ),
+                  if (items.isNotEmpty) ...[
+                    const SizedBox(height: MbSpacing.s2),
+                    Text(
+                      l10n.watchlistPriceNote,
+                      style: context.mbText.caption.copyWith(
+                        color: context.mbColors.inkMuted,
+                      ),
+                    ),
+                  ],
+                  const BannerAdSlot(position: BannerPosition.middle),
                   if (data.updatedAt != null) ...[
                     const SizedBox(height: 14),
                     MbSourceNote(updated: context.updatedAt(data.updatedAt!)),
@@ -175,6 +224,7 @@ class _SwipeRow extends StatelessWidget {
       child: MbPriceRow(
         thumb: categoryIcon(item.categoryCode),
         thumbTone: categoryTint(item.categoryCode),
+        thumbImage: productImageAsset(item.productCode),
         name: item.name,
         meta: _meta(context, item),
         price: formatInr(item.price),

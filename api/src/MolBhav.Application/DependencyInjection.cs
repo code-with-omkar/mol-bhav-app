@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using MolBhav.Application.Abstractions.Events;
 using MolBhav.Application.Common.Behaviors;
 using MolBhav.Application.Features.Billing.Activation;
+using MolBhav.Application.Features.Monetization;
 
 namespace MolBhav.Application;
 
@@ -20,6 +21,8 @@ public static class DependencyInjection
             config.AddOpenBehavior(typeof(RequestLoggingBehavior<,>));
             config.AddOpenBehavior(typeof(ValidationBehavior<,>));
             config.AddOpenBehavior(typeof(UnitOfWorkBehavior<,>));
+            // Inside the unit of work: the audit entry commits with the change it describes.
+            config.AddOpenBehavior(typeof(AuditBehavior<,>));
         });
 
         services.AddValidatorsFromAssembly(assembly, ServiceLifetime.Scoped, includeInternalTypes: true);
@@ -27,6 +30,10 @@ public static class DependencyInjection
         services.AddDomainEventHandlers(assembly);
 
         services.AddScoped<SubscriptionActivationService>();
+        services.AddScoped<IEntitlementService, EntitlementService>();
+        services.AddScoped<Features.Promotions.Admin.CampaignInputResolver>();
+        services.AddScoped<Features.Ingestion.Common.IngestionRecordWriter>();
+        services.AddScoped<Features.Ingestion.Common.IFeedCatalogAutoAdd, Features.Ingestion.Common.FeedCatalogAutoAdd>();
 
         return services;
     }

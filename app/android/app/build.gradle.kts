@@ -6,6 +6,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Push notifications need android/app/google-services.json (from the Firebase console).
+// Without it the app builds and runs with push switched off.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 // Release signing comes from android/key.properties (gitignored; see docs/release-signing.md).
 // Without it the release build falls back to the debug key so `flutter run --release` still works,
 // but that APK must never be uploaded to a store.
@@ -21,6 +27,8 @@ android {
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // Needed by flutter_local_notifications (java.time on older Android).
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -46,6 +54,12 @@ android {
         // build verifies nothing and claims no links.
         manifestPlaceholders["deepLinkHost"] =
             (project.findProperty("deep_link_host") as String?) ?: "invalid.example"
+
+        // AdMob app id. Defaults to Google's sample id, which only ever serves
+        // test ads; release builds pass the real one: -Padmob_app_id=ca-app-pub-…~…
+        manifestPlaceholders["admobAppId"] =
+            (project.findProperty("admob_app_id") as String?)
+                ?: "ca-app-pub-3940256099942544~3347511713"
     }
 
     signingConfigs {
@@ -74,6 +88,10 @@ kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
 
 flutter {

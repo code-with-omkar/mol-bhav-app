@@ -15,6 +15,8 @@ using MolBhav.Application.Features.Market.Admin.CreateSupplier;
 using MolBhav.Application.Features.Market.Admin.GetAdminMandis;
 using MolBhav.Application.Features.Market.Admin.GetAdminStates;
 using MolBhav.Application.Features.Market.Admin.GetAdminSuppliers;
+using MolBhav.Application.Features.Market.Admin.ImportAllFeedMarkets;
+using MolBhav.Application.Features.Market.Admin.ImportFeedMarkets;
 using MolBhav.Application.Features.Market.Admin.UpdateDistrict;
 using MolBhav.Application.Features.Market.Admin.UpdateMandi;
 using MolBhav.Application.Features.Market.Admin.UpdateState;
@@ -27,6 +29,7 @@ namespace MolBhav.Api.Controllers.V1;
 /// Market/location administration (BRD §22): states, districts, mandis, suppliers/hubs. Admin role only.
 /// Nothing is deleted — items are deactivated (<c>isActive: false</c>) because prices reference them. Codes are immutable.
 /// </summary>
+[EvictReferenceDataCache] // edits here change cached catalog / market / plan / translation responses
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/admin/market")]
 [Authorize(Policy = AuthorizationPolicies.Admin)]
@@ -182,6 +185,33 @@ public sealed class AdminMarketController(ISender sender) : ApiControllerBase(se
 
         return NoContentOrProblem(await Sender.Send(command, cancellationToken));
     }
+
+    /// <summary>
+    /// Adds markets from a price source's saved feed list to the catalog as mandis (and their districts when missing),
+    /// using the code ingestion looks prices up under. Markets already in the catalog, or not in the feed list, are
+    /// reported in <c>skipped</c> with a reason rather than failing the request.
+    /// </summary>
+    /// <response code="400">No feed list saved for that state yet, or the state is not in the catalog.</response>
+    [HttpPost("feed-markets/import")]
+    [Consumes(MediaTypeNames.Application.Json)]
+    [ProducesResponseType<ApiResponse<ImportFeedMarketsResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, MediaTypeNames.Application.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, MediaTypeNames.Application.ProblemJson)]
+    public async Task<IActionResult> ImportFeedMarkets([FromBody] ImportFeedMarketsRequest request, CancellationToken cancellationToken) =>
+        OkEnvelope(await Sender.Send(new ImportFeedMarketsCommand(request.PriceSourceId, request.State, request.Markets), cancellationToken));
+
+    /// <summary>
+    /// Adds every market in the price source's saved feed list: states the catalog lacks are created, then each state's
+    /// markets and districts. Anything already in the catalog is left alone, so it is safe to run again.
+    /// </summary>
+    /// <response code="400">No feed list saved yet (<c>FeedMarkets.NoFeedList</c>) or the source is not supported.</response>
+    [HttpPost("feed-markets/import-all")]
+    [Consumes(MediaTypeNames.Application.Json)]
+    [ProducesResponseType<ApiResponse<ImportAllFeedMarketsResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, MediaTypeNames.Application.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, MediaTypeNames.Application.ProblemJson)]
+    public async Task<IActionResult> ImportAllFeedMarkets([FromBody] ImportAllFeedMarketsRequest request, CancellationToken cancellationToken) =>
+        OkEnvelope(await Sender.Send(new ImportAllFeedMarketsCommand(request.PriceSourceId), cancellationToken));
 
     private string CollectionLocation(string path) => $"{Request.PathBase}/api/v1/admin/market/{path}";
 }

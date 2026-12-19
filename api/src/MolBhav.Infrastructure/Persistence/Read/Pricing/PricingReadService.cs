@@ -1,4 +1,5 @@
 using Dapper;
+using MolBhav.Application.Abstractions.Localization;
 using MolBhav.Application.Abstractions.Pricing;
 using MolBhav.Application.Common.Models;
 using MolBhav.Application.Features.Pricing.Models;
@@ -14,7 +15,7 @@ namespace MolBhav.Infrastructure.Persistence.Read.Pricing;
 /// resolved with a pair of LEFT JOINs picked by <c>location_kind</c>, mirroring the two-nullable-FK model on
 /// <see cref="PriceRecord"/>.
 /// </summary>
-internal sealed class PricingReadService(IDbConnectionFactory connectionFactory) : IPricingReadService
+internal sealed class PricingReadService(IDbConnectionFactory connectionFactory, ILanguageContext languageContext) : IPricingReadService
 {
     private const string Products = Schemas.Catalog + "." + ProductConfiguration.TableName;
     private const string ProductTranslations = Schemas.Catalog + "." + ProductConfiguration.TranslationsTableName;
@@ -25,6 +26,7 @@ internal sealed class PricingReadService(IDbConnectionFactory connectionFactory)
     private const string Suppliers = Schemas.Market + "." + SupplierConfiguration.TableName;
     private const string Districts = Schemas.Market + "." + DistrictConfiguration.TableName;
     private const string States = Schemas.Market + "." + StateConfiguration.TableName;
+    private const string Categories = Schemas.Catalog + "." + ProcurementCategoryConfiguration.TableName;
     private const string PriceSources = Schemas.Pricing + "." + PriceSourceConfiguration.TableName;
     private const string PriceRecords = Schemas.Pricing + "." + PriceRecordConfiguration.TableName;
 
@@ -37,16 +39,47 @@ internal sealed class PricingReadService(IDbConnectionFactory connectionFactory)
 
     // A WITH clause only scopes the single statement that follows it, so the CTE is repeated for both the
     // count and the data query rather than shared across the semicolon-separated Dapper batch.
+    // One index probe per location (newest row first), so the cost follows the number of locations and not the years of
+    // history: ix_price_records_mandi_id_product_id_record_date for mandis, the supplier index for suppliers.
     private const string LatestRecordsCte = $"""
         WITH latest AS (
-            SELECT DISTINCT ON (COALESCE(r.mandi_id, r.supplier_id))
-                r.mandi_id, r.supplier_id, r.min_price, r.max_price, r.modal_price,
-                r.unit_id, r.arrival_quantity, r.record_date, r.price_source_id
-            FROM {PriceRecords} r
-            WHERE r.product_id = @ProductId AND NOT r.is_voided
-              AND (@LocationKind::text IS NULL OR r.location_kind = @LocationKind::text)
-            ORDER BY COALESCE(r.mandi_id, r.supplier_id), r.record_date DESC
+            SELECT r.*
+            FROM {Mandis} loc
+            CROSS JOIN LATERAL (
+                SELECT x.mandi_id, x.supplier_id, x.min_price, x.max_price, x.modal_price,
+                       x.unit_id, x.arrival_quantity, x.record_date, x.price_source_id
+                FROM {PriceRecords} x
+                WHERE x.mandi_id = loc.id AND x.product_id = @ProductId AND NOT x.is_voided
+                  AND (@SinceDate::date IS NULL OR x.record_date >= @SinceDate::date)
+                ORDER BY x.record_date DESC
+                LIMIT 1
+            ) r
+            WHERE (@LocationKind::text IS NULL OR @LocationKind::text = 'Mandi')
+              AND (@LocationId::uuid IS NULL OR loc.id = @LocationId::uuid)
+              AND (@StateId::uuid IS NULL OR loc.district_id IN (SELECT sd.id FROM {Districts} sd WHERE sd.state_id = @StateId::uuid))
+            UNION ALL
+            SELECT r.*
+            FROM {Suppliers} loc
+            CROSS JOIN LATERAL (
+                SELECT x.mandi_id, x.supplier_id, x.min_price, x.max_price, x.modal_price,
+                       x.unit_id, x.arrival_quantity, x.record_date, x.price_source_id
+                FROM {PriceRecords} x
+                WHERE x.supplier_id = loc.id AND x.product_id = @ProductId AND NOT x.is_voided
+                  AND (@SinceDate::date IS NULL OR x.record_date >= @SinceDate::date)
+                ORDER BY x.record_date DESC
+                LIMIT 1
+            ) r
+            WHERE (@LocationKind::text IS NULL OR @LocationKind::text = 'Supplier')
+              AND (@LocationId::uuid IS NULL OR loc.id = @LocationId::uuid)
+              AND (@StateId::uuid IS NULL OR loc.district_id IN (SELECT sd.id FROM {Districts} sd WHERE sd.state_id = @StateId::uuid))
         )
+        """;
+
+    // The feed carries typing mistakes such as Rs 0.01 a quintal, which would always win a comparison. When comparing
+    // recent prices (or ranking by price), a price under a tenth of the middle one is left out.
+    private const string PlausiblePrice = """
+        ((@SinceDate::date IS NULL AND NOT @CheapestFirst)
+          OR r.modal_price >= (SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY l.modal_price) FROM latest l) * 0.1)
         """;
 
     private static readonly string LatestPricesSql = $"""
@@ -54,15 +87,16 @@ internal sealed class PricingReadService(IDbConnectionFactory connectionFactory)
         SELECT count(*)
         FROM latest r
         {LocationJoins}
-        WHERE (@DistrictId::uuid IS NULL OR d.id = @DistrictId::uuid);
+        WHERE (@DistrictId::uuid IS NULL OR d.id = @DistrictId::uuid)
+          AND {PlausiblePrice};
 
         {LatestRecordsCte}
         SELECT
             CASE WHEN r.mandi_id IS NOT NULL THEN 'Mandi' ELSE 'Supplier' END AS location_kind,
             COALESCE(m.id, sup.id) AS location_id,
-            COALESCE(m.name, sup.name) AS location_name,
-            d.name AS district_name,
-            st.name AS state_name,
+            COALESCE(m.local_names->>@Lang, m.name, sup.name) AS location_name,
+            coalesce(d.local_names->>@Lang, d.name) AS district_name,
+            coalesce(st.local_names->>@Lang, st.name) AS state_name,
             r.min_price, r.max_price, r.modal_price,
             u.code AS unit_code, u.symbol AS unit_symbol,
             r.arrival_quantity, r.record_date,
@@ -72,7 +106,8 @@ internal sealed class PricingReadService(IDbConnectionFactory connectionFactory)
         JOIN {Units} u ON u.id = r.unit_id
         JOIN {PriceSources} src ON src.id = r.price_source_id
         WHERE (@DistrictId::uuid IS NULL OR d.id = @DistrictId::uuid)
-        ORDER BY st.name, d.name, location_name
+          AND {PlausiblePrice}
+        ORDER BY CASE WHEN @CheapestFirst THEN r.modal_price END, coalesce(st.local_names->>@Lang, st.name), coalesce(d.local_names->>@Lang, d.name), location_name
         LIMIT @Limit OFFSET @Offset;
         """;
 
@@ -140,7 +175,10 @@ internal sealed class PricingReadService(IDbConnectionFactory connectionFactory)
         """;
 
     private const string AdminPriceSourcesSql = $"""
-        SELECT s.id, s.code, s.name, s.is_active FROM {PriceSources} s ORDER BY s.name;
+        SELECT s.id, s.code, s.name, s.is_active, c.code AS category_code
+        FROM {PriceSources} s
+        JOIN {Categories} c ON c.id = s.category_id
+        ORDER BY c.display_order, s.name;
         """;
 
     private const string AdminPriceRecordListFrom = $"""
@@ -185,6 +223,11 @@ internal sealed class PricingReadService(IDbConnectionFactory connectionFactory)
         args.Add("ProductId", filter.ProductId);
         args.Add("LocationKind", filter.LocationKind?.ToString());
         args.Add("DistrictId", filter.DistrictId);
+        args.Add("StateId", filter.StateId);
+        args.Add("LocationId", filter.LocationId);
+        args.Add("SinceDate", filter.SinceDate);
+        args.Add("CheapestFirst", filter.CheapestFirst);
+        args.Add("Lang", languageContext.CurrentLanguage);
         args.Add("Limit", filter.Page.PageSize);
         args.Add("Offset", filter.Page.Offset);
 
@@ -272,7 +315,7 @@ internal sealed class PricingReadService(IDbConnectionFactory connectionFactory)
     {
         await using var connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
         var rows = await connection.QueryAsync<AdminPriceSourceRow>(Command(AdminPriceSourcesSql, null, cancellationToken));
-        return rows.Select(s => new AdminPriceSourceResponse(s.Id, s.Code, s.Name, s.IsActive)).ToArray();
+        return rows.Select(s => new AdminPriceSourceResponse(s.Id, s.Code, s.Name, s.IsActive, s.CategoryCode)).ToArray();
     }
 
     public async Task<PagedResult<AdminPriceRecordResponse>> GetAdminPriceRecordsAsync(AdminPriceRecordFilter filter, CancellationToken cancellationToken = default)
@@ -384,6 +427,8 @@ internal sealed class PricingReadService(IDbConnectionFactory connectionFactory)
         public string Name { get; init; } = string.Empty;
 
         public bool IsActive { get; init; }
+
+        public string CategoryCode { get; init; } = string.Empty;
     }
 
     private sealed class AdminPriceRecordRow

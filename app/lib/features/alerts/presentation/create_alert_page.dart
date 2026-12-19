@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/error/failure.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/locale/app_language.dart';
 import '../../../core/theme/app_theme.dart';
@@ -17,11 +18,14 @@ import '../../../shared/widgets/mb_icons.dart';
 import '../../../shared/widgets/mb_layout.dart';
 import '../../../shared/widgets/mb_panels.dart';
 import '../../../shared/widgets/mb_price.dart';
+import '../../../shared/widgets/mb_search_select_field.dart';
 import '../../../shared/widgets/mb_select_field.dart';
 import '../../../shared/widgets/mb_state_views.dart';
 import '../../../shared/widgets/mb_text_field.dart';
+import '../../monetization/presentation/unlock_sheet.dart';
 import '../domain/alerts.dart';
 import 'alerts_cubits.dart';
+import '../../../core/notifications/whatsapp_alerts.dart';
 
 /// Threshold alert rule: product, market, condition, value, channels.
 class CreateAlertPage extends StatelessWidget {
@@ -39,7 +43,15 @@ class CreateAlertPage extends StatelessWidget {
               .showSnackBar(SnackBar(content: Text(l10n.alertSaved)));
           context.pop();
         } else if (state.submitStatus == SubmitStatus.failure) {
-          showFailureSnackBar(context, state.submitFailure!);
+          final failure = state.submitFailure!;
+          if (failure is LimitReachedFailure) {
+            // Free alerts used up: unlock with an ad (or go Pro), then save.
+            showUnlockSheet(context, failure.feature).then((unlocked) {
+              if (unlocked && !cubit.isClosed) cubit.submit();
+            });
+          } else {
+            showFailureSnackBar(context, failure);
+          }
         }
       },
       builder: (context, state) {
@@ -92,7 +104,8 @@ class _Form extends StatelessWidget {
     return ListView(
       padding: MbSpacing.screenPadding,
       children: [
-        MbSelectField<String>(
+        MbSearchSelectField<String>(
+          searchHint: l10n.searchProductsHint,
           label: l10n.productLabel,
           icon: product == null
               ? MbIcons.others
@@ -105,9 +118,22 @@ class _Form extends StatelessWidget {
           ],
         ),
         gap,
-        MbSelectField<String>(
+        MbSearchSelectField<String>(
+          searchHint: l10n.searchItemsHint,
+          label: l10n.stateLabel,
+          icon: MbIcons.market,
+          value: state.stateId,
+          onChanged: cubit.selectState,
+          items: [
+            for (final s in options.states)
+              MbSelectItem(value: s.id, label: s.name),
+          ],
+        ),
+        gap,
+        MbSearchSelectField<String>(
           label: l10n.marketLabel,
           icon: MbIcons.market,
+          searchHint: l10n.searchMarketsHint,
           value: state.marketId,
           onChanged: cubit.selectMarket,
           items: [
@@ -115,23 +141,7 @@ class _Form extends StatelessWidget {
               MbSelectItem(value: m.id, label: m.name),
           ],
         ),
-        if (state.canWidenStates) ...[
-          const SizedBox(height: MbSpacing.s2),
-          MbGroup(
-            children: [
-              MbListItem(
-                icon: MbIcons.market,
-                title: l10n.showAllStates,
-                subtitle: state.homeStateName,
-                trailing: MbToggle(
-                  value: state.allStates,
-                  onChanged: cubit.toggleAllStates,
-                  semanticLabel: l10n.showAllStates,
-                ),
-              ),
-            ],
-          ),
-        ],
+        if (state.loadingMarkets) const LinearProgressIndicator(minHeight: 2),
         gap,
         Text(l10n.notifyWhen, style: t.fieldLabel.copyWith(color: c.ink)),
         const SizedBox(height: MbSpacing.s2),
@@ -185,24 +195,25 @@ class _Form extends StatelessWidget {
                 semanticLabel: l10n.pushNotification,
               ),
             ),
-            MbListItem(
-              icon: MbIcons.message,
-              iconTone: MbTone.green,
-              title: l10n.whatsapp,
-              subtitle: options.whatsappNumber == null
-                  ? null
-                  : language == null
-                  ? options.whatsappNumber
-                  : l10n.whatsappTarget(
-                      options.whatsappNumber!,
-                      language.nativeName,
-                    ),
-              trailing: MbToggle(
-                value: state.whatsapp,
-                onChanged: cubit.toggleWhatsapp,
-                semanticLabel: l10n.whatsapp,
+            if (whatsAppAlertsEnabled)
+              MbListItem(
+                icon: MbIcons.message,
+                iconTone: MbTone.green,
+                title: l10n.whatsapp,
+                subtitle: options.whatsappNumber == null
+                    ? null
+                    : language == null
+                    ? options.whatsappNumber
+                    : l10n.whatsappTarget(
+                        options.whatsappNumber!,
+                        language.nativeName,
+                      ),
+                trailing: MbToggle(
+                  value: state.whatsapp,
+                  onChanged: cubit.toggleWhatsapp,
+                  semanticLabel: l10n.whatsapp,
+                ),
               ),
-            ),
           ],
         ),
       ],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../shared/widgets/mb_search_select_field.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/mb_dimens.dart';
@@ -102,12 +103,10 @@ class _Form extends StatelessWidget {
           ),
           gap,
         ],
-        MbSelectField<String>(
+        MbSearchSelectField<String>(
           label: l10n.materialLabel,
           icon: categoryIcon(state.categoryCode ?? ''),
-          hint: state.materials.isLoading
-              ? l10n.loading
-              : l10n.selectPlaceholder,
+          searchHint: l10n.searchProductsHint,
           value: state.materialId,
           error: state.materials.status == LoadStatus.failure
               ? l10n.errorServer
@@ -184,6 +183,44 @@ class _Form extends StatelessWidget {
           ],
         ),
         gap,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: MbTextField(
+                label: l10n.freightLabel(material?.unit.name ?? ''),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                ],
+                onChanged: cubit.freightChanged,
+              ),
+            ),
+            const SizedBox(width: MbSpacing.s3),
+            Expanded(
+              child: MbTextField(
+                label: l10n.handlingLabel,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                ],
+                onChanged: cubit.handlingChanged,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: MbSpacing.s1),
+        Text(
+          l10n.landedOptionalHelper,
+          style: context.mbText.caption.copyWith(
+            color: context.mbColors.inkMuted,
+          ),
+        ),
+        gap,
         ..._result(context),
         const SizedBox(height: MbSpacing.s6),
         _SavedList(state: state),
@@ -195,7 +232,7 @@ class _Form extends StatelessWidget {
     final c = context.mbColors;
     final l10n = context.l10n;
     final estimate = state.estimate;
-    final data = estimate.data;
+    final data = state.shown;
     final unit = state.material?.unit.name ?? '';
     final locale = Localizations.localeOf(context).languageCode;
     const gap = SizedBox(height: 14);
@@ -218,7 +255,7 @@ class _Form extends StatelessWidget {
     if (data == null) {
       return [
         if (estimate.isLoading && state.request != null)
-          const LinearProgressIndicator(minHeight: 2)
+          const MbSectionLoader()
         else
           Text(
             l10n.estimatePrompt,
@@ -228,6 +265,26 @@ class _Form extends StatelessWidget {
     }
     return [
       MbRevalidatingBar(active: estimate.isLoading),
+      // '' stands for the cheapest (the select can't emit null).
+      MbSelectField<String>(
+        label: l10n.estimateMarketLabel,
+        icon: MbIcons.market,
+        value: data.benchmarks.any((b) => b.name == state.marketName)
+            ? state.marketName
+            : '',
+        onChanged: (name) => context.read<CostEstimatorCubit>().selectMarket(
+          name.isEmpty ? null : name,
+        ),
+        items: [
+          MbSelectItem(value: '', label: l10n.estimateCheapestMarket),
+          for (final b in data.benchmarks)
+            MbSelectItem(
+              value: b.name,
+              label: '${b.name} · ${formatInr(b.price)}/$unit',
+            ),
+        ],
+      ),
+      gap,
       MbHighlightPanel(
         label: l10n.estimatedCost,
         value: formatInr(data.estimatedCost),
@@ -237,13 +294,49 @@ class _Form extends StatelessWidget {
           formatInr(data.lowestPrice),
           data.lowestSourceName,
         ),
-        body: Text(
-          l10n.estimateSavingsVsAverage(
-            formatInr(data.savings),
-            '${formatInr(data.averagePrice)}/$unit',
+        // A market dearer than the average saves nothing: say no more.
+        body: data.savings < 0
+            ? const SizedBox.shrink()
+            : Text(
+                l10n.estimateSavingsVsAverage(
+                  formatInr(data.savings),
+                  '${formatInr(data.averagePrice)}/$unit',
+                ),
+              ),
+      ),
+      if (state.landed case final landed?) ...[
+        gap,
+        MbCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.landedCostTitle,
+                style: context.mbText.caption.copyWith(color: c.inkMuted),
+              ),
+              const SizedBox(height: MbSpacing.s1),
+              Text(
+                formatInr(landed.total),
+                style: context.mbText.title.copyWith(color: c.ink),
+              ),
+              const SizedBox(height: MbSpacing.s1),
+              Text(
+                l10n.landedPerUnit(formatInr(landed.perUnit), unit),
+                style: context.mbText.body.copyWith(color: c.ink),
+              ),
+              const SizedBox(height: MbSpacing.s1),
+              Text(
+                l10n.landedBreakdown(
+                  formatInr(landed.goods),
+                  formatInr(landed.freight),
+                  formatInr(landed.handling),
+                ),
+                style: context.mbText.caption.copyWith(color: c.inkMuted),
+              ),
+            ],
           ),
         ),
-      ),
+      ],
       gap,
       MbPriceTable(
         nameHeader: l10n.columnSource,
@@ -286,7 +379,7 @@ class _SavedList extends StatelessWidget {
         if (items == null && saved.status == LoadStatus.failure)
           MbTextLink(label: l10n.retry, onPressed: cubit.retrySaved)
         else if (items == null)
-          const LinearProgressIndicator(minHeight: 2)
+          const MbSectionLoader()
         else if (items.isEmpty)
           Text(
             l10n.savedEstimatesEmpty,

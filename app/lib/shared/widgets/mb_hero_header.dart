@@ -18,8 +18,10 @@ class MbHeroHeader extends StatelessWidget {
     required this.alertsLabel,
     this.subtitle,
     this.chip,
+    this.onChipTap,
     this.unread = false,
     this.onAlerts,
+    this.background,
   });
 
   static const overlap = MbSpacing.s6;
@@ -32,8 +34,13 @@ class MbHeroHeader extends StatelessWidget {
 
   /// Short profile line in a pill, e.g. `Caterer · Pune, Maharashtra`.
   final String? chip;
+
+  final VoidCallback? onChipTap;
   final bool unread;
   final VoidCallback? onAlerts;
+
+  /// Drawn over the hero art, behind the content (e.g. weather sprites).
+  final Widget? background;
 
   @override
   Widget build(BuildContext context) {
@@ -47,9 +54,7 @@ class MbHeroHeader extends StatelessWidget {
         color: c.hero,
         child: Stack(
           children: [
-            Positioned.fill(
-              child: CustomPaint(painter: _HeroArtPainter(c.molGreen)),
-            ),
+            if (background != null) Positioned.fill(child: background!),
             SafeArea(
               bottom: false,
               child: Padding(
@@ -57,8 +62,10 @@ class MbHeroHeader extends StatelessWidget {
                   MbSpacing.s4,
                   MbSpacing.s2,
                   MbSpacing.s4,
-                  MbSpacing.s8 + overlap,
+                  MbSpacing.s2 + overlap,
                 ),
+                // A slim bar: logo, alerts and avatar, then one line with the
+                // greeting and the location pill.
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -78,57 +85,61 @@ class MbHeroHeader extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(height: MbSpacing.s5),
-                    Text(
-                      greeting,
-                      style: t.body.copyWith(
-                        fontSize: 13,
-                        height: 18 / 13,
-                        color: onHero.withValues(alpha: 0.9),
-                      ),
-                    ),
-                    if (name.isNotEmpty)
-                      Text(name, style: t.valueMd.copyWith(color: onHero)),
-                    if (chip != null) ...[
-                      const SizedBox(height: MbSpacing.s2),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: onHero.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(MbRadius.pill),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            MbIcon(MbIcons.market, size: 14, color: onHero),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                chip!,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: t.caption.copyWith(color: onHero),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                    if (subtitle != null) ...[
-                      const SizedBox(height: 4),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 240),
-                        child: Text(
-                          subtitle!,
-                          style: t.cardSubtitle.copyWith(
-                            color: onHero.withValues(alpha: 0.9),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            // The greeting already ends with a comma.
+                            name.isEmpty
+                                ? greeting.replaceFirst(RegExp(r',\s*$'), '')
+                                : '$greeting $name',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: t.label.copyWith(color: onHero),
                           ),
                         ),
-                      ),
-                    ],
+                        if (chip != null) ...[
+                          const SizedBox(width: MbSpacing.s2),
+                          Flexible(
+                            child: GestureDetector(
+                              onTap: onChipTap,
+                              behavior: HitTestBehavior.opaque,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: onHero.withValues(alpha: 0.14),
+                                  borderRadius: BorderRadius.circular(
+                                    MbRadius.pill,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    MbIcon(
+                                      MbIcons.market,
+                                      size: 12,
+                                      color: onHero,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Flexible(
+                                      child: Text(
+                                        chip!,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: t.micro.copyWith(color: onHero),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -182,39 +193,4 @@ class _Bell extends StatelessWidget {
       ],
     );
   }
-}
-
-/// The single rising Mol Green line standing in for the board's photograph.
-class _HeroArtPainter extends CustomPainter {
-  _HeroArtPainter(this.color);
-
-  final Color color;
-
-  static const _points = [
-    Offset(170, 170),
-    Offset(220, 150),
-    Offset(250, 158),
-    Offset(290, 120),
-    Offset(320, 128),
-    Offset(390, 60),
-  ];
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final sx = size.width / 390, sy = size.height / 200;
-    final path = Path()
-      ..addPolygon([
-        for (final p in _points) Offset(p.dx * sx, p.dy * sy),
-      ], false);
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = color.withValues(alpha: 0.9)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_HeroArtPainter old) => old.color != color;
 }

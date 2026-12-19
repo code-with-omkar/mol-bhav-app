@@ -5,23 +5,32 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../core/error/failure.dart';
+import '../../../core/error/result.dart';
 import '../../../core/locale/locale_cubit.dart';
 import '../../../core/utils/data_state.dart';
 import '../../../core/utils/statuses.dart';
 import '../../account/domain/account.dart';
 import '../../account/presentation/profile_cubit.dart';
 import '../../catalog/domain/catalog.dart';
+import '../../opportunities/domain/opportunities.dart';
 import '../../watchlist/domain/watchlist.dart';
 import '../../watchlist/presentation/watchlist_cubit.dart';
 import '../domain/home_entities.dart';
+import 'home_prefetcher.dart';
 
 /// Home = the shared profile + the shared watchlist + the user's categories.
 /// Rebuilds whenever either shared cubit changes, so an edited profile or a
 /// starred product shows here without a manual refresh.
 @injectable
 class HomeCubit extends Cubit<DataState<HomeDashboard>> {
-  HomeCubit(this._profile, this._watchlist, this._catalog, LocaleCubit locale)
-    : super(const DataState()) {
+  HomeCubit(
+    this._profile,
+    this._watchlist,
+    this._catalog,
+    this._opportunities,
+    LocaleCubit locale, [
+    this._prefetcher,
+  ]) : super(const DataState()) {
     _subs = [
       _profile.stream.listen((_) => _onProfile()),
       _watchlist.stream.listen((_) => _rebuild()),
@@ -32,9 +41,18 @@ class HomeCubit extends Cubit<DataState<HomeDashboard>> {
 
   static const _previewSize = 5;
 
+  /// Opportunities in the Home slider.
+  static const maxTopOpportunities = 5;
+
+  /// An opportunity older than this is no longer shown on Home.
+  static const _opportunityShelfLife = Duration(days: 3);
+
   final ProfileCubit _profile;
   final WatchlistCubit _watchlist;
   final CatalogRepository _catalog;
+  final OpportunitiesRepository _opportunities;
+  final HomePrefetcher? _prefetcher;
+  List<MarketOpportunity> _recentOpportunities = const [];
   late final List<StreamSubscription<Object?>> _subs;
 
   List<CatalogCategory>? _categories;
@@ -50,12 +68,31 @@ class HomeCubit extends Cubit<DataState<HomeDashboard>> {
       _profile.ensureLoaded(),
       _watchlist.ensureLoaded(),
       if (_categories == null) _loadCategories(),
+      _loadOpportunities(),
     ]);
+    // Home is on screen: warm the cache for the tabs opened next.
+    _prefetcher?.warm();
   }
 
   /// Pull-to-refresh: everything from the API again.
-  Future<void> refresh() =>
-      Future.wait([_profile.load(), _watchlist.load(), _loadCategories()]);
+  Future<void> refresh() async {
+    await Future.wait([
+      _profile.load(),
+      _watchlist.load(),
+      _loadCategories(),
+      _loadOpportunities(),
+    ]);
+  }
+
+  /// Best effort: Home works the same without opportunities.
+  Future<void> _loadOpportunities() async {
+    final result = await _opportunities.getRecent();
+    if (isClosed) return;
+    if (result case Ok(:final value)) {
+      _recentOpportunities = value;
+      _rebuild();
+    }
+  }
 
   Future<void> retry() => refresh();
 
@@ -101,7 +138,12 @@ class HomeCubit extends Cubit<DataState<HomeDashboard>> {
       );
       return;
     }
-    final dashboard = _dashboard(profile, categories, _watchlist.state.items);
+    final dashboard = _dashboard(
+      profile,
+      categories,
+      _watchlist.state.items,
+      _recentOpportunities,
+    );
     final revalidating =
         profileState.isLoading ||
         _watchlist.state.data.isLoading ||
@@ -117,6 +159,7 @@ class HomeCubit extends Cubit<DataState<HomeDashboard>> {
     AccountProfile profile,
     List<CatalogCategory> categories,
     List<WatchlistItem> watchlist,
+    List<MarketOpportunity> opportunities,
   ) {
     final codes = profile.categoryCodes.toSet();
     return HomeDashboard(
@@ -130,7 +173,7 @@ class HomeCubit extends Cubit<DataState<HomeDashboard>> {
           if (codes.isEmpty || codes.contains(c.code))
             HomeCategory(code: c.code, name: c.name, highlights: const []),
       ],
-      topOpportunity: null,
+      topOpportunities: topOpportunities(opportunities, watchlist),
       watchlist: [
         for (final i in watchlist.take(_previewSize))
           WatchlistPreview(
@@ -138,12 +181,67 @@ class HomeCubit extends Cubit<DataState<HomeDashboard>> {
             marketId: i.marketId,
             name: i.variety == null ? i.name : '${i.name} · ${i.variety}',
             categoryCode: i.categoryCode,
+            productCode: i.productCode,
             price: i.price,
             unit: i.unit,
             percent: i.percent,
           ),
       ],
     );
+  }
+
+  /// Recent opportunities for products still on the watchlist, with a price
+  /// downloaded in the last few days: the newest one per product, biggest
+  /// saving first, at most [maxTopOpportunities].
+  @visibleForTesting
+  static List<TopOpportunity> topOpportunities(
+    List<MarketOpportunity> opportunities,
+    List<WatchlistItem> watchlist, {
+    DateTime? now,
+  }) {
+    final today = now ?? DateTime.now();
+    final cutoff = today.subtract(_opportunityShelfLife);
+    // Price dates are whole days, so compare them with a day.
+    final oldestPrice = DateTime(
+      today.year,
+      today.month,
+      today.day,
+    ).subtract(_opportunityShelfLife);
+    final newestFirst = [...opportunities]
+      ..sort((a, b) => b.detectedAt.compareTo(a.detectedAt));
+    final seen = <String>{};
+    final picked = <(MarketOpportunity, WatchlistItem)>[];
+    for (final o in newestFirst) {
+      if (o.detectedAt.isBefore(cutoff) || !seen.add(o.productId)) continue;
+      // No price, or one too old to buy at: leave it out.
+      if (o.bestPrice <= 0 || o.priceDate.isBefore(oldestPrice)) continue;
+      final watched = watchlist
+          .where((w) => w.commodityId == o.productId)
+          .firstOrNull;
+      if (watched == null) continue;
+      picked.add((o, watched));
+    }
+    picked.sort((a, b) => b.$1.savingsPercent.compareTo(a.$1.savingsPercent));
+    return [
+      for (final (o, watched) in picked.take(maxTopOpportunities))
+        TopOpportunity(
+          commodityId: o.productId,
+          product: o.displayName,
+          categoryCode: watched.categoryCode,
+          productCode: watched.productCode,
+          priceSource: o.bestDistrict,
+          updatedAt: o.priceDate,
+          price: o.bestPrice,
+          unit: o.unit,
+          change: -o.savingsPerUnit,
+          percent: -o.savingsPercent.toDouble(),
+          trend: const [],
+          bestMarketName: o.bestName,
+          opportunityId: o.id,
+          referenceMarketName: o.homeName,
+          savingsPercent: o.savingsPercent,
+        ),
+    ];
   }
 
   @override

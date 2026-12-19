@@ -11,13 +11,21 @@ typedef MbFontResolver = TextStyle Function(TextStyle base, {bool deva});
 /// Manrope for Latin UI with Noto Sans Devanagari fallback (Hindi, Marathi);
 /// Noto Sans Devanagari for Devanagari-first copy such as the tagline.
 TextStyle googleFontResolver(TextStyle base, {bool deva = false}) {
-  if (deva) return GoogleFonts.notoSansDevanagari(textStyle: base);
+  if (deva) {
+    return GoogleFonts.notoSansDevanagari(textStyle: base)
+        .copyWith(locale: _devaShaping);
+  }
   final devaFallback = GoogleFonts.notoSansDevanagari(
     fontWeight: base.fontWeight,
   ).fontFamily;
   return GoogleFonts.manrope(textStyle: base)
-      .copyWith(fontFamilyFallback: [?devaFallback]);
+      .copyWith(fontFamilyFallback: [?devaFallback], locale: _devaShaping);
 }
+
+/// Noto Sans Devanagari's Marathi rules break the ट्र conjunct (महाराष्ट्र
+/// draws with a visible virama), so Marathi is shaped with the Hindi rules.
+/// This only picks glyphs: the app's language and strings are unaffected.
+const _devaShaping = Locale('hi');
 
 /// Keeps the platform font. Used by tests, which must not fetch fonts.
 TextStyle platformFontResolver(TextStyle base, {bool deva = false}) => base;

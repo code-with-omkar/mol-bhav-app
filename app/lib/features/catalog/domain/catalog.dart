@@ -54,17 +54,21 @@ class CatalogProduct extends Equatable {
     required this.name,
     required this.subCategoryName,
     required this.defaultUnit,
+    this.code = '',
   });
 
   final String id;
   final String name;
   final String subCategoryName;
 
+  /// Stable catalogue code, such as `onion`.
+  final String code;
+
   /// Prices and procurement quantities are expressed in this unit.
   final CatalogUnit defaultUnit;
 
   @override
-  List<Object?> get props => [id, name, subCategoryName, defaultUnit];
+  List<Object?> get props => [id, name, subCategoryName, defaultUnit, code];
 }
 
 class CatalogVariant extends Equatable {

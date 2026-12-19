@@ -28,6 +28,8 @@ abstract interface class BillingRemoteDataSource {
 
   Future<Map<String, dynamic>> activate(Map<String, dynamic> body);
 
+  Future<Map<String, dynamic>> verifyGooglePlay(Map<String, dynamic> body);
+
   Future<void> cancel();
 }
 
@@ -73,6 +75,14 @@ class DioBillingRemoteDataSource implements BillingRemoteDataSource {
         '/billing/subscription/activate',
         data: body,
       )).data!;
+
+  @override
+  Future<Map<String, dynamic>> verifyGooglePlay(
+    Map<String, dynamic> body,
+  ) async => (await _dio.post<Map<String, dynamic>>(
+    '/billing/google-play/verify',
+    data: body,
+  )).data!;
 
   @override
   Future<void> cancel() => _dio.post<void>('/billing/subscription/cancel');
@@ -169,6 +179,16 @@ class BillingRepositoryImpl implements BillingRepository {
     return _subscription(j);
   });
 
+  @override
+  Future<Result<Subscription>> verifyGooglePlayPurchase(String purchaseToken) =>
+      runApiCall(() async {
+        final j = await _remote.verifyGooglePlay({
+          'purchaseToken': purchaseToken,
+        });
+        await _cache.invalidate(const [subscriptionKey]);
+        return _subscription(j);
+      });
+
   static Plan _plan(Map<String, dynamic> j) => Plan(
     id: j.str('id'),
     code: j.str('code'),
@@ -177,6 +197,8 @@ class BillingRepositoryImpl implements BillingRepository {
     pricePaise: (j.number('price') * 100).round(),
     currency: j.str('currency'),
     cycle: _cycle(j.str('billingPeriod')),
+    googlePlayProductId: j['googlePlayProductId'] as String?,
+    googlePlayBasePlanId: j['googlePlayBasePlanId'] as String?,
   );
 
   static Subscription _subscription(Map<String, dynamic> j) => Subscription(

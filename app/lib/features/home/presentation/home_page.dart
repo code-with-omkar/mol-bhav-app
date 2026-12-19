@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/di/injection.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_theme.dart';
@@ -9,17 +10,27 @@ import '../../../core/theme/mb_dimens.dart';
 import '../../../core/utils/data_state.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/statuses.dart';
-import '../../../core/utils/timestamps.dart';
 import '../../../shared/widgets/category_visuals.dart';
-import '../../../shared/widgets/mb_cards.dart';
 import '../../../shared/widgets/mb_category_card.dart';
 import '../../../shared/widgets/mb_hero_header.dart';
 import '../../../shared/widgets/mb_icon.dart';
 import '../../../shared/widgets/mb_panels.dart';
 import '../../../shared/widgets/mb_price.dart';
 import '../../../shared/widgets/mb_state_views.dart';
+import '../../app_features/domain/app_features.dart';
+import '../../app_features/presentation/feature_switches_cubit.dart';
+import '../../monetization/presentation/ads/banner_ad_slot.dart';
+import '../../promotions/domain/promotions.dart';
+import '../../promotions/presentation/ad_slot.dart';
+import '../../catalog/presentation/product_images.dart';
 import '../domain/home_entities.dart';
+import '../../weather/presentation/weather_cubit.dart';
+import '../../home_banners/presentation/home_banner_carousel.dart';
+import '../../home_banners/presentation/home_banners_cubit.dart';
 import 'home_cubit.dart';
+import 'home_numbers_strip.dart';
+import 'home_opportunity_slider.dart';
+import 'home_weather.dart';
 
 /// Category-aware dashboard: Market → Compare → Opportunity → Action.
 class HomePage extends StatelessWidget {
@@ -31,11 +42,12 @@ class HomePage extends StatelessWidget {
       builder: (context, state) {
         final data = state.data;
         return Scaffold(
+          bottomNavigationBar: const BannerAdSlot(),
           body: switch (state.status) {
             _ when data != null => MbRevalidating(
               active: state.isRevalidating,
               child: RefreshIndicator(
-                onRefresh: context.read<HomeCubit>().refresh,
+                onRefresh: () => _refresh(context),
                 child: _Dashboard(data: data),
               ),
             ),
@@ -50,6 +62,17 @@ class HomePage extends StatelessWidget {
         );
       },
     );
+  }
+
+  /// Dashboard plus the forecast, when a station is known (refreshing
+  /// without one would raise the permission prompt from Home).
+  static Future<void> _refresh(BuildContext context) {
+    final weather = context.read<WeatherCubit>();
+    return Future.wait([
+      context.read<HomeCubit>().refresh(),
+      getIt<HomeBannersCubit>().load(),
+      if (weather.state.station != null) weather.refreshWeather(),
+    ]);
   }
 }
 
@@ -82,7 +105,7 @@ class _Dashboard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.mbColors;
     final l10n = context.l10n;
-    final top = data.topOpportunity;
+    final tops = data.topOpportunities;
     const gap = SizedBox(height: MbSpacing.s4);
 
     return SingleChildScrollView(
@@ -90,14 +113,17 @@ class _Dashboard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          MbHeroHeader(
-            name: data.userName,
-            greeting: _greeting(context),
-            chip: _chip(context),
-            subtitle: l10n.homeSubtitle,
-            alertsLabel: l10n.alertsLabel,
-            unread: data.hasUnreadAlerts,
-            onAlerts: () => context.go(AppRoutes.alerts),
+          HomeWeatherHero(
+            onOpenWeather: () => context.go(AppRoutes.weather),
+            header: (background) => MbHeroHeader(
+              name: data.userName,
+              greeting: _greeting(context),
+              chip: _chip(context),
+              alertsLabel: l10n.alertsLabel,
+              unread: data.hasUnreadAlerts,
+              onAlerts: () => context.go(AppRoutes.alerts),
+              background: background,
+            ),
           ),
           Transform.translate(
             offset: const Offset(0, -MbHeroHeader.overlap),
@@ -108,103 +134,110 @@ class _Dashboard extends StatelessWidget {
                   top: Radius.circular(MbRadius.xl),
                 ),
               ),
-              padding: const EdgeInsets.fromLTRB(
-                MbSpacing.s4,
-                MbSpacing.s5,
-                MbSpacing.s4,
-                MbSpacing.s4,
-              ),
+              padding: const EdgeInsets.only(bottom: MbSpacing.s4),
+              // The slider runs edge to edge; the rounded top of the sheet
+              // clips it. Everything else keeps the side margins.
+              clipBehavior: Clip.antiAlias,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Accounts created without a name (e.g. before the name
-                  // field, or claimed with a password) get a way to add one.
-                  if (data.userName.isEmpty) ...[
-                    MbGroup(
+                  const HomeBannerCarousel(),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: MbSpacing.s4,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        MbListItem(
-                          icon: MbIcons.user,
-                          title: l10n.addYourName,
-                          onTap: () =>
-                              context.push<bool>(AppRoutes.editProfile),
+                        const BannerAdSlot(position: BannerPosition.top),
+                        // Accounts created without a name (e.g. before the name
+                        // field, or claimed with a password) get a way to add one.
+                        if (data.userName.isEmpty) ...[
+                          MbGroup(
+                            children: [
+                              MbListItem(
+                                icon: MbIcons.user,
+                                title: l10n.addYourName,
+                                onTap: () =>
+                                    context.push<bool>(AppRoutes.editProfile),
+                              ),
+                            ],
+                          ),
+                          gap,
+                        ],
+                        HomeNumbersStrip(data: data),
+                        gap,
+                        const _QuickActions(),
+                        gap,
+                        // One category is no choice to make, so the section only
+                        // appears when there are two or more.
+                        if (data.categories.length > 1) ...[
+                          MbSectionHeader(title: l10n.homeBuyingToday),
+                          gap,
+                          _CategoryGrid(categories: data.categories),
+                          gap,
+                        ],
+                        MbSectionHeader(
+                          title: l10n.homeTopOpportunities,
+                          actionLabel: l10n.viewAll,
+                          onAction: () => context.go(AppRoutes.alerts),
                         ),
-                      ],
-                    ),
-                    gap,
-                  ],
-                  const _QuickActions(),
-                  gap,
-                  MbSectionHeader(title: l10n.homeBuyingToday),
-                  gap,
-                  _CategoryGrid(categories: data.categories),
-                  gap,
-                  MbSectionHeader(
-                    title: l10n.homeTopOpportunities,
-                    actionLabel: l10n.viewAll,
-                    onAction: () => context.go(AppRoutes.alerts),
-                  ),
-                  gap,
-                  if (top == null)
-                    Text(
-                      l10n.homeNoOpportunity,
-                      style: context.mbText.body.copyWith(color: c.inkMuted),
-                    )
-                  else
-                    MbOpportunityCard(
-                      product: top.product,
-                      meta: top.priceSource,
-                      time: context.timestamp(top.updatedAt),
-                      price: formatInr(top.price),
-                      unit: top.unit,
-                      change: top.change,
-                      percent: top.percent,
-                      trend: top.trend.length > 1 ? top.trend : null,
-                      insight: top.bestMarketName == null
-                          ? null
-                          : l10n.bestPriceIn(top.bestMarketName!),
-                      thumb: categoryIcon(top.categoryCode),
-                      tone: categoryTint(top.categoryCode),
-                      actionLabel: l10n.compareMarkets,
-                      onAction: () => context.go(
-                        AppRoutes.marketsFor(commodityId: top.commodityId),
-                      ),
-                    ),
-                  gap,
-                  MbSectionHeader(
-                    title: l10n.homeMyWatchlist,
-                    actionLabel: l10n.viewAll,
-                    onAction: () => context.go(AppRoutes.watchlist),
-                  ),
-                  gap,
-                  if (data.watchlist.isEmpty)
-                    Text(
-                      l10n.watchlistEmpty,
-                      style: context.mbText.body.copyWith(color: c.inkMuted),
-                    )
-                  else
-                    MbGroup(
-                      children: [
-                        for (final item in data.watchlist)
-                          MbPriceRow(
-                            thumb: categoryIcon(item.categoryCode),
-                            thumbTone: categoryTint(item.categoryCode),
-                            name: item.name,
-                            price: formatInr(item.price),
-                            unit: item.unit,
-                            percent: item.percent,
-                            onTap: () => context.go(
-                              item.marketId.isEmpty
-                                  ? AppRoutes.marketsFor(
-                                      commodityId: item.commodityId,
-                                    )
-                                  : AppRoutes.trendsFor(
-                                      item.commodityId,
-                                      item.marketId,
-                                    ),
+                        gap,
+                        if (tops.isEmpty)
+                          Text(
+                            l10n.homeNoOpportunity,
+                            style: context.mbText.body.copyWith(
+                              color: c.inkMuted,
                             ),
+                          )
+                        else
+                          HomeOpportunitySlider(items: tops),
+                        gap,
+                        const BannerAdSlot(position: BannerPosition.middle),
+                        const AdSlot(placement: PromotionPlacement.homeFeed),
+                        MbSectionHeader(
+                          title: l10n.homeMyWatchlist,
+                          actionLabel: l10n.viewAll,
+                          onAction: () => context.go(AppRoutes.watchlist),
+                        ),
+                        gap,
+                        if (data.watchlist.isEmpty)
+                          Text(
+                            l10n.watchlistEmpty,
+                            style: context.mbText.body.copyWith(
+                              color: c.inkMuted,
+                            ),
+                          )
+                        else
+                          MbGroup(
+                            children: [
+                              for (final item in data.watchlist)
+                                MbPriceRow(
+                                  thumb: categoryIcon(item.categoryCode),
+                                  thumbTone: categoryTint(item.categoryCode),
+                                  thumbImage: productImageAsset(
+                                    item.productCode,
+                                  ),
+                                  name: item.name,
+                                  price: formatInr(item.price),
+                                  unit: item.unit,
+                                  percent: item.percent,
+                                  onTap: () => context.go(
+                                    item.marketId.isEmpty
+                                        ? AppRoutes.marketsFor(
+                                            commodityId: item.commodityId,
+                                          )
+                                        : AppRoutes.trendsFor(
+                                            item.commodityId,
+                                            item.marketId,
+                                          ),
+                                  ),
+                                ),
+                            ],
                           ),
                       ],
                     ),
+                  ),
                 ],
               ),
             ),
@@ -269,12 +302,18 @@ class _QuickActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final actions = [
-      (
-        MbIcons.estimator,
-        l10n.quickCostEstimate,
-        () => context.go(AppRoutes.costEstimator),
-      ),
-      (MbIcons.report, l10n.reportsTitle, () => context.go(AppRoutes.reports)),
+      if (context.featureOn(AppFeature.costEstimator))
+        (
+          MbIcons.estimator,
+          l10n.quickCostEstimate,
+          () => context.push(AppRoutes.costEstimator),
+        ),
+      if (context.featureOn(AppFeature.reports))
+        (
+          MbIcons.report,
+          l10n.reportsTitle,
+          () => context.push(AppRoutes.reports),
+        ),
       (
         MbIcons.compare,
         l10n.compareMarkets,

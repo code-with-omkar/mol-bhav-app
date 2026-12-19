@@ -18,7 +18,15 @@ enum AlertChannel { whatsapp, push }
 enum PriceCondition { below, above, percent }
 
 /// Server-side rule threshold, mirrored 1:1 from the API's `thresholdType`.
-enum AlertThresholdType { priceDrop, priceSpike, priceBelow, priceAbove }
+/// Mirrors the API's `AlertThresholdType`. [priceChange] is "changes by %"
+/// in either direction (what the create form offers).
+enum AlertThresholdType {
+  priceDrop,
+  priceSpike,
+  priceBelow,
+  priceAbove,
+  priceChange,
+}
 
 class AlertItem extends Equatable {
   const AlertItem({
@@ -31,9 +39,33 @@ class AlertItem extends Equatable {
     required this.createdAt,
     required this.isUnread,
     this.locationName,
+    this.homeLocationName,
+    this.productCode = '',
     this.opportunityId,
     this.channel,
+    this.priceDate,
+    this.lastPrice,
   });
+
+  /// Day of the price this is based on, and that price. When it is older than
+  /// yesterday the card says so: the market has not reported since.
+  final DateTime? priceDate;
+  final num? lastPrice;
+
+  /// The price is from before yesterday.
+  bool isStaleAt(DateTime now) {
+    final date = priceDate;
+    if (date == null) return false;
+    final today = DateTime(now.year, now.month, now.day);
+    return DateTime(
+      date.year,
+      date.month,
+      date.day,
+    ).isBefore(today.subtract(const Duration(days: 1)));
+  }
+
+  /// Chooses the product picture.
+  final String productCode;
 
   final String id;
   final AlertKind kind;
@@ -44,6 +76,9 @@ class AlertItem extends Equatable {
   final DateTime createdAt;
   final bool isUnread;
   final String? locationName;
+
+  /// Opportunities: the home-district market [previousPrice] is from.
+  final String? homeLocationName;
   final String? opportunityId;
   final AlertChannel? channel;
 
@@ -58,8 +93,12 @@ class AlertItem extends Equatable {
     createdAt,
     isUnread,
     locationName,
+    homeLocationName,
+    productCode,
     opportunityId,
     channel,
+    priceDate,
+    lastPrice,
   ];
 }
 
@@ -130,17 +169,27 @@ class AlertMarket extends Equatable {
   List<Object?> get props => [id, name, stateName];
 }
 
-/// Reference data for the Create Alert form.
+class AlertState extends Equatable {
+  const AlertState({required this.id, required this.name});
+
+  final String id;
+  final String name;
+
+  @override
+  List<Object?> get props => [id, name];
+}
+
+/// Reference data for the Create Alert form. Markets are loaded per state.
 class AlertOptions extends Equatable {
   const AlertOptions({
     required this.products,
-    required this.markets,
+    required this.states,
     this.whatsappNumber,
     this.whatsappLanguage,
   });
 
   final List<AlertProduct> products;
-  final List<AlertMarket> markets;
+  final List<AlertState> states;
 
   /// Where WhatsApp alerts go; null hides the subtitle on the toggle.
   final String? whatsappNumber;
@@ -151,7 +200,7 @@ class AlertOptions extends Equatable {
   @override
   List<Object?> get props => [
     products,
-    markets,
+    states,
     whatsappNumber,
     whatsappLanguage,
   ];
@@ -163,14 +212,18 @@ class CurrentPrice extends Equatable {
     required this.marketName,
     required this.price,
     required this.unit,
+    this.stateName,
   });
 
   final String marketName;
   final num price;
   final String unit;
 
+  /// The market's state, used to open the form on a market passed in.
+  final String? stateName;
+
   @override
-  List<Object?> get props => [marketName, price, unit];
+  List<Object?> get props => [marketName, price, unit, stateName];
 }
 
 class AlertRule extends Equatable {
@@ -236,9 +289,12 @@ class UpdateAlertRuleRequest extends Equatable {
 }
 
 abstract interface class AlertsRepository {
-  Future<Result<List<AlertItem>>> getAlerts(AlertFilter filter);
+  /// Saved list first (instant), then the live one — see `watchCachedApiCall`.
+  Stream<Result<List<AlertItem>>> watchAlerts(AlertFilter filter);
 
   Future<Result<AlertOptions>> getOptions();
+
+  Future<Result<List<AlertMarket>>> getMarkets(String stateId);
 
   Future<Result<CurrentPrice>> getCurrentPrice(
     String commodityId,
@@ -247,7 +303,9 @@ abstract interface class AlertsRepository {
 
   Future<Result<void>> create(NewAlert alert);
 
-  Future<Result<List<AlertRule>>> getAlertRules();
+  /// Saved rules first, then live. Create / update / delete drop the saved
+  /// copy, so the next watch reflects the change.
+  Stream<Result<List<AlertRule>>> watchAlertRules();
 
   Future<Result<void>> updateAlertRule(String id, UpdateAlertRuleRequest req);
 
@@ -260,8 +318,8 @@ class GetAlerts {
 
   final AlertsRepository _repository;
 
-  Future<Result<List<AlertItem>>> call(AlertFilter filter) =>
-      _repository.getAlerts(filter);
+  Stream<Result<List<AlertItem>>> call(AlertFilter filter) =>
+      _repository.watchAlerts(filter);
 }
 
 @injectable
@@ -271,6 +329,16 @@ class GetAlertOptions {
   final AlertsRepository _repository;
 
   Future<Result<AlertOptions>> call() => _repository.getOptions();
+}
+
+@injectable
+class GetAlertMarkets {
+  const GetAlertMarkets(this._repository);
+
+  final AlertsRepository _repository;
+
+  Future<Result<List<AlertMarket>>> call(String stateId) =>
+      _repository.getMarkets(stateId);
 }
 
 @injectable

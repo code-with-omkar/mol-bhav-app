@@ -36,6 +36,15 @@ Failure mapDioException(DioException e) {
     case DioExceptionType.badResponse:
       final status = e.response?.statusCode;
       if (status == 401) return const UnauthorizedFailure();
+      final limited = status == 403
+          ? limitedFeatureFor(errorCode(e.response?.data))
+          : null;
+      if (limited != null) {
+        return LimitReachedFailure(
+          limited,
+          message: serverMessage(e.response?.data),
+        );
+      }
       return ServerFailure(
         statusCode: status,
         message: serverMessage(e.response?.data),
@@ -49,10 +58,26 @@ Failure mapDioException(DioException e) {
   }
 }
 
-/// Reads the `message` (or RFC 7807 `detail`/`title`) from an error body.
+/// The API's stable `errorCode` on an RFC 7807 body.
+String? errorCode(Object? data) =>
+    data is Map<String, dynamic> && data['errorCode'] is String
+    ? data['errorCode'] as String
+    : null;
+
+/// Which free-tier limit an API error code reports, if any.
+LimitedFeature? limitedFeatureFor(String? code) => switch (code) {
+  'Entitlement.WatchlistLimitReached' => LimitedFeature.watchlist,
+  'Entitlement.AlertRuleLimitReached' => LimitedFeature.alertRules,
+  'Report.ProRequired' => LimitedFeature.proReport,
+  _ => null,
+};
+
+/// Reads the `message` (or RFC 7807 `detail`) from an error body. The generic
+/// `title` ("Not Found", "An unexpected error occurred.") is English whatever
+/// the app language, so it is never shown.
 String? serverMessage(Object? data) {
   if (data is Map<String, dynamic>) {
-    for (final key in const ['message', 'detail', 'title']) {
+    for (final key in const ['message', 'detail']) {
       final value = data[key];
       if (value is String && value.isNotEmpty) return value;
     }

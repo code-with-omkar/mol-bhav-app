@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../core/brand.dart';
+import '../../core/branding/branding.dart';
 
-/// MolBhav logo. The full lockup has dark type, so on the hero band only the
-/// mark is shown.
+/// The MolBhav mark (rupee with a sprout). Mark only: the brand rules keep the
+/// name off the app's own screens. `color` on light surfaces, `reverse` on the
+/// green hero band. Kept under its old name so every call site picks up the
+/// new logo.
 class MbWordmark extends StatelessWidget {
   const MbWordmark({
     super.key,
@@ -12,21 +14,22 @@ class MbWordmark extends StatelessWidget {
     this.alignment = Alignment.centerLeft,
   });
 
-  static const logoAsset = 'assets/branding/molbhav_logo.png';
-  static const markAsset = 'assets/branding/molbhav_mark.png';
-
   final double size;
   final bool onHero;
   final Alignment alignment;
 
   @override
   Widget build(BuildContext context) {
-    return Image.asset(
-      onHero ? markAsset : logoAsset,
-      height: onHero ? size * 1.4 : size * 1.6,
-      fit: BoxFit.contain,
+    final box = size * 1.4;
+    return Align(
       alignment: alignment,
-      semanticLabel: '${Brand.name} — ${Brand.descriptor}',
+      widthFactor: 1,
+      heightFactor: 1,
+      child: MbLogoMark(
+        size: box,
+        variant: onHero ? MbLogoVariant.reverse : MbLogoVariant.color,
+        semanticLabel: 'MolBhav',
+      ),
     );
   }
 }

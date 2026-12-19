@@ -7,6 +7,7 @@ Future<bool> saveAndOpen({
   required String name,
   required String mimeType,
   required Uint8List bytes,
+  String? noticeTitle,
 }) async {
   final blob = web.Blob([bytes.toJS].toJS, web.BlobPropertyBag(type: mimeType));
   final url = web.URL.createObjectURL(blob);

@@ -4,6 +4,9 @@ namespace MolBhav.Domain.Billing;
 
 public static class BillingErrors
 {
+    public static readonly Error SubscriptionsOff =
+        Error.BusinessRule("Subscription.NotAvailable", "Paid plans are not available yet.");
+
     public static readonly Error PlanNotFound =
         Error.NotFound("Plan.NotFound", "The plan does not exist or is not on sale.");
 
@@ -24,6 +27,21 @@ public static class BillingErrors
 
     public static readonly Error GatewayUnavailable =
         Error.Unavailable("Payment.GatewayUnavailable", "The payment gateway is unavailable. Try again shortly.");
+
+    public static readonly Error GooglePlayNotConfigured =
+        Error.Unavailable("GooglePlay.NotConfigured", "Google Play purchases are not available yet.");
+
+    public static readonly Error GooglePlayPurchaseInvalid =
+        Error.Validation("GooglePlay.PurchaseInvalid", "Google Play does not recognise this purchase.");
+
+    public static readonly Error GooglePlayUnknownProduct =
+        Error.NotFound("GooglePlay.UnknownProduct", "This Google Play product is not linked to a plan.");
+
+    public static readonly Error CancelInGooglePlay =
+        Error.BusinessRule("Subscription.CancelInGooglePlay", "This subscription is billed by Google Play. Cancel it in Google Play.");
+
+    public static readonly Error GooglePlayNotYours =
+        Error.Conflict("GooglePlay.NotYours", "This purchase belongs to a different account.");
 
     public static readonly Error CouponInvalid =
         Error.Validation("Coupon.Invalid", "The coupon is invalid, expired, or not applicable to this plan.");

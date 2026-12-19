@@ -3,11 +3,15 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using System.Text.RegularExpressions;
+using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MolBhav.Application.Abstractions.Ingestion;
-using MolBhav.Domain.Pricing;
+using MolBhav.Domain.Ingestion;
+using Polly;
+using Polly.CircuitBreaker;
+using Polly.Retry;
+using Polly.Timeout;
 
 namespace MolBhav.Infrastructure.Ingestion;
 
@@ -46,76 +50,124 @@ internal sealed partial class AgmarknetIngestionSourceAdapter(
         var dateFilter = request.AsOfDate.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
 
         var allRecords = new List<IngestedPriceRecord>();
-        var offset = 0;
 
         var httpClient = httpClientFactory.CreateClient(HttpClientName);
-        httpClient.Timeout = TimeSpan.FromSeconds(opts.RequestTimeoutSeconds);
+        // HttpClient.Timeout is one client-wide timer that would cut across the layered timeouts below; they own the limits.
+        httpClient.Timeout = Timeout.InfiniteTimeSpan;
+
+        // One pipeline per run, so its circuit breaker starts closed and judges only this run's requests.
+        var pipeline = BuildPipeline(opts, request.SourceCode);
+
+        // The whole run is bounded too: a slow day ends the run, and the scheduler tries again later.
+        using var runBudget = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        runBudget.CancelAfter(TimeSpan.FromSeconds(opts.RunBudgetSeconds));
+        var runToken = runBudget.Token;
 
         LogFetchStarted(logger, request.SourceCode, request.AsOfDate);
 
+        // The source's schedule filter: an empty list is "all", otherwise one pass per state × commodity × market
+        // (data.gov.in filters server-side on exact names). No filter = the whole feed in one pass.
+        var filter = request.Filter ?? IngestionFilter.Empty;
+        var passes = (
+            from state in OrAll(filter.States)
+            from commodity in OrAll(filter.Commodities)
+            from market in OrAll(filter.Markets)
+            select (state, commodity, market)).ToList();
+
+        // A full pull sees every row, so it can tell the app which names exist (for the filter dropdowns).
+        var commoditiesSeen = filter.IsEmpty ? new HashSet<string>(StringComparer.OrdinalIgnoreCase) : null;
+        var marketsSeen = filter.IsEmpty ? new HashSet<FeedMarket>() : null;
+
         try
         {
-            while (true)
+            foreach (var (state, commodity, market) in passes)
             {
-                var url = BuildUrl(opts.ApiKey, dateFilter, opts.PageSize, offset);
-                AgmarknetResponse? response;
+                var offset = 0;
+                while (true)
+                {
+                    var url = BuildUrl(opts.ApiKey, dateFilter, state, commodity, market, opts.PageSize, offset);
+                    AgmarknetResponse? response;
 
-                try
-                {
-                    response = await httpClient.GetFromJsonAsync<AgmarknetResponse>(url, cancellationToken);
-                }
-                catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Unauthorized)
-                {
-                    LogUnauthorized(logger, request.SourceCode);
-                    return IngestionFetchResult.Failed("Agmarknet API key is invalid or unauthorised. Check Agmarknet:ApiKey.");
-                }
-                catch (HttpRequestException ex)
-                {
-                    LogHttpError(logger, request.SourceCode, ex);
-                    return IngestionFetchResult.Failed($"Agmarknet HTTP error: {ex.Message}");
-                }
-                catch (Exception ex) when (ex is not OperationCanceledException)
-                {
-                    LogUnexpectedError(logger, request.SourceCode, ex);
-                    return IngestionFetchResult.Failed($"Agmarknet fetch failed unexpectedly: {ex.Message}");
-                }
-
-                if (response is null || !string.Equals(response.Status, "ok", StringComparison.OrdinalIgnoreCase))
-                {
-                    var msg = response?.Message ?? "Empty or non-ok response";
-                    LogBadResponse(logger, request.SourceCode, msg);
-                    return IngestionFetchResult.Failed($"Agmarknet returned a non-ok response: {msg}");
-                }
-
-                if (response.Records is null || response.Records.Count == 0)
-                {
-                    break; // No more pages.
-                }
-
-                foreach (var raw in response.Records)
-                {
-                    var record = MapRecord(raw, request.AsOfDate, opts);
-                    if (record is not null)
+                    try
                     {
-                        allRecords.Add(record);
+                        response = await GetPageAsync(httpClient, pipeline, url, opts, runToken);
+                    }
+                    catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Unauthorized)
+                    {
+                        LogUnauthorized(logger, request.SourceCode);
+                        return IngestionFetchResult.Failed("Agmarknet API key is invalid or unauthorised. Check Agmarknet:ApiKey.");
+                    }
+                    catch (BrokenCircuitException)
+                    {
+                        // Several attempts in a row failed: the server is down. Stop now instead of trying every remaining pass.
+                        LogCircuitOpen(logger, request.SourceCode);
+                        return IngestionFetchResult.Failed(
+                            "Agmarknet looks unavailable (several requests failed in a row), so this run stopped early. It will try again at the next scheduled run.");
+                    }
+                    catch (HttpRequestException ex)
+                    {
+                        LogHttpError(logger, request.SourceCode, ex);
+                        return IngestionFetchResult.Failed($"Agmarknet HTTP error: {ex.Message}");
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        LogUnexpectedError(logger, request.SourceCode, ex);
+                        return IngestionFetchResult.Failed($"Agmarknet fetch failed unexpectedly: {ex.Message}");
+                    }
+
+                    if (response is null || !string.Equals(response.Status, "ok", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var msg = response?.Message ?? "Empty or non-ok response";
+                        LogBadResponse(logger, request.SourceCode, msg);
+                        return IngestionFetchResult.Failed($"Agmarknet returned a non-ok response: {msg}");
+                    }
+
+                    if (response.Records is null || response.Records.Count == 0)
+                    {
+                        break; // No more pages.
+                    }
+
+                    foreach (var raw in response.Records)
+                    {
+                        if (marketsSeen is not null && !string.IsNullOrWhiteSpace(raw.Market) && !string.IsNullOrWhiteSpace(raw.State))
+                        {
+                            marketsSeen.Add(new FeedMarket(raw.Market.Trim(), raw.State.Trim(), raw.District?.Trim() ?? string.Empty));
+                        }
+
+                        if (commoditiesSeen is not null && !string.IsNullOrWhiteSpace(raw.Commodity))
+                        {
+                            commoditiesSeen.Add(raw.Commodity.Trim());
+                        }
+
+                        var record = MapRecord(raw, request.AsOfDate, opts);
+                        if (record is not null)
+                        {
+                            allRecords.Add(record);
+                        }
+                    }
+
+                    LogPageFetched(logger, request.SourceCode, offset, response.Records.Count, response.Total);
+
+                    // Advance or stop.
+                    offset += response.Records.Count;
+                    if (response.Records.Count < opts.PageSize || offset >= response.Total)
+                    {
+                        break;
+                    }
+
+                    // Polite throttle between pages.
+                    if (opts.ThrottleDelayMs > 0)
+                    {
+                        await Task.Delay(opts.ThrottleDelayMs, runToken);
                     }
                 }
-
-                LogPageFetched(logger, request.SourceCode, offset, response.Records.Count, response.Total);
-
-                // Advance or stop.
-                offset += response.Records.Count;
-                if (response.Records.Count < opts.PageSize || offset >= response.Total)
-                {
-                    break;
-                }
-
-                // Polite throttle between pages.
-                if (opts.ThrottleDelayMs > 0)
-                {
-                    await Task.Delay(opts.ThrottleDelayMs, cancellationToken);
-                }
             }
+        }
+        catch (OperationCanceledException) when (runBudget.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+        {
+            LogRunBudgetElapsed(logger, request.SourceCode, opts.RunBudgetSeconds);
+            return IngestionFetchResult.Failed(
+                $"Agmarknet was too slow: the run stopped after {TimeSpan.FromSeconds(opts.RunBudgetSeconds).TotalMinutes:0.#} minutes. It will try again at the next scheduled run.");
         }
         catch (OperationCanceledException)
         {
@@ -124,7 +176,9 @@ internal sealed partial class AgmarknetIngestionSourceAdapter(
         }
 
         LogFetchCompleted(logger, request.SourceCode, request.AsOfDate, allRecords.Count);
-        return IngestionFetchResult.Success(allRecords);
+        return IngestionFetchResult.Success(
+            allRecords,
+            marketsSeen is null || commoditiesSeen is null ? null : new FeedNames([.. commoditiesSeen], [.. marketsSeen]));
     }
 
     /// <summary>
@@ -157,145 +211,221 @@ internal sealed partial class AgmarknetIngestionSourceAdapter(
         var records = (response?.Records ?? [])
             .Select(raw => MapRecord(raw, request.AsOfDate, opts))
             .OfType<IngestedPriceRecord>()
-            .Select(r => r with { RecordDate = request.AsOfDate })
+            .Select(r => VaryForDay(r with { RecordDate = request.AsOfDate }))
             .ToList();
 
         LogMockUsed(logger, request.SourceCode, path, records.Count);
         return IngestionFetchResult.Success(records);
     }
 
+    /// <summary>
+    /// Mock prices move from day to day (deterministically, −12%…+12% per product and location) so alerts, trends and
+    /// "unchanged" counts can be exercised in Development. The same day always yields the same figures, so re-running a
+    /// day stays idempotent. Never used outside mock mode.
+    /// </summary>
+    internal static IngestedPriceRecord VaryForDay(IngestedPriceRecord price)
+    {
+        var key = $"{price.ProductCode}|{price.VariantCode}|{price.LocationCode}|{price.RecordDate.DayNumber}";
+        var hash = 17u;
+        foreach (var c in key)
+        {
+            hash = unchecked((hash * 31u) + c);
+        }
+
+        var factor = 1m + (((int)(hash % 25u) - 12) / 100m);
+
+        decimal Scale(decimal value) => decimal.Round(value * factor, 0, MidpointRounding.AwayFromZero);
+
+        return price with
+        {
+            MinPrice = price.MinPrice is { } min ? Scale(min) : null,
+            MaxPrice = price.MaxPrice is { } max ? Scale(max) : null,
+            ModalPrice = Scale(price.ModalPrice),
+        };
+    }
+
     // -----------------------------------------------------------------------
     // Mapping
     // -----------------------------------------------------------------------
 
-    private static IngestedPriceRecord? MapRecord(AgmarknetRecord raw, DateOnly fallbackDate, AgmarknetOptions opts)
+    private static IngestedPriceRecord? MapRecord(AgmarknetRecord raw, DateOnly fallbackDate, AgmarknetOptions opts) =>
+        // API rows that cannot be mapped are skipped (the request is already filtered to one date); uploads report them.
+        AgmarknetRowMapper.Map(
+            raw.Commodity, raw.Variety, raw.Market, raw.MinPrice, raw.MaxPrice, raw.ModalPrice, raw.ArrivalQty,
+            raw.ArrivalDate, fallbackDate, opts, out _, raw.State);
+
+    // -----------------------------------------------------------------------
+    // HTTP with timeouts, retries and a circuit breaker
+    // -----------------------------------------------------------------------
+
+    /// <summary>
+    /// One page through the run's resilience pipeline. Layers, outermost first: a total limit for the page, retries with
+    /// jittered backoff, a circuit breaker, and a limit for each single attempt. Anything still failing after the retries
+    /// throws <see cref="HttpRequestException"/> with its status (a 401 is never retried), which the caller turns into a
+    /// failed run; an open breaker throws <see cref="BrokenCircuitException"/>.
+    /// </summary>
+    private static async Task<AgmarknetResponse?> GetPageAsync(
+        HttpClient httpClient,
+        ResiliencePipeline<HttpResponseMessage> pipeline,
+        string url,
+        AgmarknetOptions opts,
+        CancellationToken cancellationToken)
     {
-        // commodity → ProductCode, variety → VariantCode, market → LocationCode
-        var productCode = Remap(ToCode(raw.Commodity), opts.CommodityCodeMap);
-        if (string.IsNullOrEmpty(productCode))
+        HttpResponseMessage message;
+        try
         {
-            return null;
+            message = await pipeline.ExecuteAsync(
+                async ct => await SendAsync(httpClient, url, ct),
+                cancellationToken);
+        }
+        catch (TimeoutRejectedException ex)
+        {
+            throw new HttpRequestException(
+                $"The request timed out (limit {opts.AttemptTimeoutSeconds:0.#}s per attempt, {opts.RequestTimeoutSeconds:0.#}s per page).",
+                ex,
+                HttpStatusCode.RequestTimeout);
         }
 
-        var variantCode = ToCodeOrNull(raw.Variety);
-        var locationCode = Remap(ToCode(raw.Market), opts.MarketCodeMap);
-        if (string.IsNullOrEmpty(locationCode))
+        using (message)
         {
-            return null;
+            message.EnsureSuccessStatusCode();
+            return await message.Content.ReadFromJsonAsync<AgmarknetResponse>(cancellationToken);
+        }
+    }
+
+    /// <summary>One attempt. The answer is read in full here, so the attempt limit also covers a slow body.</summary>
+    private static async Task<HttpResponseMessage> SendAsync(HttpClient httpClient, string url, CancellationToken cancellationToken)
+    {
+        var response = await httpClient.GetAsync(url, cancellationToken);
+
+        // A gateway error page that arrives as "200 OK" HTML is a server problem, not data: treat it as a 503 so it is retried.
+        if (response.IsSuccessStatusCode
+            && response.Content.Headers.ContentType?.MediaType?.Contains("html", StringComparison.OrdinalIgnoreCase) == true)
+        {
+            response.Dispose();
+            return new HttpResponseMessage(HttpStatusCode.ServiceUnavailable);
         }
 
-        // Parse prices — all are string decimals from the API ("1000.00").
-        if (!TryParseDecimal(raw.ModalPrice, out var modal))
+        return response;
+    }
+
+    private ResiliencePipeline<HttpResponseMessage> BuildPipeline(AgmarknetOptions opts, string sourceCode)
+    {
+        var builder = new ResiliencePipelineBuilder<HttpResponseMessage>()
+            .AddTimeout(TimeSpan.FromSeconds(opts.RequestTimeoutSeconds));
+
+        if (opts.MaxRetries > 0)
         {
-            return null; // modal_price is mandatory.
+            var retry = new HttpRetryStrategyOptions
+            {
+                MaxRetryAttempts = opts.MaxRetries,
+                BackoffType = DelayBackoffType.Exponential,
+                UseJitter = true,
+                Delay = TimeSpan.FromSeconds(opts.RetryBaseDelaySeconds),
+                ShouldRetryAfterHeader = true,
+                ShouldHandle = args => ValueTask.FromResult(ShouldRetry(args.Outcome, args.AttemptNumber, opts)),
+                OnRetry = args =>
+                {
+                    if (args.Outcome.Result is { } failed)
+                    {
+                        LogRetrying(logger, sourceCode, (int)failed.StatusCode, args.AttemptNumber + 1, opts.MaxRetries, args.RetryDelay.TotalSeconds);
+                    }
+                    else
+                    {
+                        var timedOut = args.Outcome.Exception is TimeoutRejectedException;
+                        LogRetryingAfterFailure(logger, sourceCode, timedOut ? "timed out" : "connection failed", args.AttemptNumber + 1, opts.MaxRetries, args.RetryDelay.TotalSeconds);
+                    }
+
+                    args.Outcome.Result?.Dispose();
+                    return default;
+                },
+            };
+
+            if (opts.MaxRetryDelaySeconds > 0)
+            {
+                retry.MaxDelay = TimeSpan.FromSeconds(opts.MaxRetryDelaySeconds);
+            }
+
+            builder.AddRetry(retry);
         }
 
-        var min = ParsePositiveOrNull(raw.MinPrice);
-        var max = ParsePositiveOrNull(raw.MaxPrice);
-        var qty = ParsePositiveOrNull(raw.ArrivalQty);
-
-        var recordDate = ParseArrivalDate(raw.ArrivalDate) ?? fallbackDate;
-
-        return new IngestedPriceRecord(
-            ProductCode: productCode,
-            VariantCode: variantCode,
-            LocationKind: LocationKind.Mandi, // Agmarknet is always mandis.
-            LocationCode: locationCode,
-            MinPrice: min,
-            MaxPrice: max,
-            ModalPrice: modal,
-            ArrivalQuantity: qty,
-            RecordDate: recordDate);
+        return builder
+            .AddCircuitBreaker(new HttpCircuitBreakerStrategyOptions
+            {
+                SamplingDuration = TimeSpan.FromSeconds(opts.BreakerSamplingSeconds),
+                MinimumThroughput = opts.BreakerMinimumThroughput,
+                FailureRatio = opts.BreakerFailureRatio,
+                BreakDuration = TimeSpan.FromSeconds(opts.BreakerBreakSeconds),
+            })
+            .AddTimeout(TimeSpan.FromSeconds(opts.AttemptTimeoutSeconds))
+            .Build();
     }
 
     /// <summary>
-    /// Converts a free-text Agmarknet field to a lowercase slug matching our CatalogCode/MarketCode format
-    /// (e.g. "Onion" → "onion", "Red Onion (Large)" → "red-onion-large", "Azadpur Mandi" → "azadpur-mandi").
-    /// Admins must use the same convention when creating products/mandis so codes resolve correctly.
+    /// What is worth another try: a throttled or briefly unavailable server (408, 429, 502, 503, 504), a stalled or dropped
+    /// request, and a 500 once (often it is a real error, sometimes overload). Not a rejected key, and not a
+    /// <c>Retry-After</c> longer than <see cref="AgmarknetOptions.MaxRetryAfterSeconds"/>: that is left to the next scheduled run.
     /// </summary>
-    private static string ToCode(string? value)
+    private static bool ShouldRetry(Outcome<HttpResponseMessage> outcome, int attemptNumber, AgmarknetOptions opts)
     {
-        if (string.IsNullOrWhiteSpace(value))
+        if (outcome.Exception is HttpRequestException or TimeoutRejectedException)
         {
-            return string.Empty;
+            return true;
         }
 
-        // Lowercase → collapse non-alphanumeric runs to a single hyphen → strip leading/trailing hyphens.
-        var slug = SlugNonAlpha().Replace(value.Trim().ToLowerInvariant(), "-").Trim('-');
-        return slug;
-    }
-
-    /// <summary>Applies an admin-configured override (slugged Agmarknet name → our code); unmapped values pass through unchanged.</summary>
-    private static string Remap(string code, Dictionary<string, string> map) =>
-        code.Length > 0 && map.TryGetValue(code, out var mapped) && !string.IsNullOrWhiteSpace(mapped) ? mapped.Trim() : code;
-
-    private static string? ToCodeOrNull(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
+        if (outcome.Exception is not null || outcome.Result is not { } response)
         {
-            return null;
+            return false;
         }
 
-        // Agmarknet sometimes sends these generic variety labels — treat as no-variant.
-        var trimmed = value.Trim();
-        if (trimmed.Equals("faq", StringComparison.OrdinalIgnoreCase)
-            || trimmed.Equals("unclassified", StringComparison.OrdinalIgnoreCase)
-            || trimmed.Equals("other", StringComparison.OrdinalIgnoreCase)
-            || trimmed.Equals("-", StringComparison.OrdinalIgnoreCase))
+        var retryable = response.StatusCode is HttpStatusCode.RequestTimeout or HttpStatusCode.TooManyRequests
+            or HttpStatusCode.BadGateway or HttpStatusCode.ServiceUnavailable or HttpStatusCode.GatewayTimeout
+            || (response.StatusCode == HttpStatusCode.InternalServerError && attemptNumber == 0);
+        if (!retryable)
         {
-            return null;
+            return false;
         }
 
-        return ToCode(trimmed);
-    }
-
-    private static bool TryParseDecimal(string? value, out decimal result)
-    {
-        result = 0;
-        return !string.IsNullOrWhiteSpace(value)
-               && decimal.TryParse(value.Trim(), NumberStyles.Number, CultureInfo.InvariantCulture, out result);
-    }
-
-    private static decimal? ParsePositiveOrNull(string? value) =>
-        TryParseDecimal(value, out var parsed) && parsed > 0 ? parsed : null;
-
-    private static DateOnly? ParseArrivalDate(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return null;
-        }
-
-        // Agmarknet returns "DD/MM/YYYY"; some responses use "DD-MM-YYYY".
-        Span<string> formats = ["dd/MM/yyyy", "d/M/yyyy", "dd-MM-yyyy", "d-M-yyyy"];
-        foreach (var fmt in formats)
-        {
-            if (DateOnly.TryParseExact(value.Trim(), fmt, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
-            {
-                return date;
-            }
-        }
-
-        return null;
+        var retryAfter = response.Headers.RetryAfter;
+        var requested = retryAfter?.Delta
+            ?? (retryAfter?.Date is { } date ? date - DateTimeOffset.UtcNow : (TimeSpan?)null);
+        return requested is not { } wait || wait <= TimeSpan.FromSeconds(opts.MaxRetryAfterSeconds);
     }
 
     // -----------------------------------------------------------------------
     // URL building
     // -----------------------------------------------------------------------
 
-    private static string BuildUrl(string apiKey, string dateFilter, int limit, int offset)
+    /// <summary>An empty filter list means "all": one pass with no constraint (<c>null</c>).</summary>
+    private static IEnumerable<string?> OrAll(IReadOnlyList<string> names) => names.Count == 0 ? [null] : names;
+
+    private static string BuildUrl(string apiKey, string dateFilter, string? state, string? commodity, string? market, int limit, int offset)
     {
         // date filter value contains "/" which must be encoded.
         var encodedDate = Uri.EscapeDataString(dateFilter);
-        return $"/resource/{ResourceId}?api-key={Uri.EscapeDataString(apiKey)}&format=json&limit={limit}&offset={offset}&filters%5Barrival_date%5D={encodedDate}";
+        var url = $"/resource/{ResourceId}?api-key={Uri.EscapeDataString(apiKey)}&format=json&limit={limit}&offset={offset}&filters%5Barrival_date%5D={encodedDate}";
+        if (state is not null)
+        {
+            url += $"&filters%5Bstate.keyword%5D={Uri.EscapeDataString(state)}";
+        }
+
+        if (commodity is not null)
+        {
+            url += $"&filters%5Bcommodity%5D={Uri.EscapeDataString(commodity)}";
+        }
+
+        if (market is not null)
+        {
+            url += $"&filters%5Bmarket%5D={Uri.EscapeDataString(market)}";
+        }
+
+        return url;
     }
 
     // -----------------------------------------------------------------------
     // Compiled regex
     // -----------------------------------------------------------------------
 
-    [GeneratedRegex(@"[^a-z0-9]+")]
-    private static partial Regex SlugNonAlpha();
 
     // -----------------------------------------------------------------------
     // Structured logging
@@ -313,6 +443,12 @@ internal sealed partial class AgmarknetIngestionSourceAdapter(
     [LoggerMessage(Level = LogLevel.Warning, Message = "[Agmarknet] Unauthorised response for source {SourceCode} — check ApiKey")]
     private static partial void LogUnauthorized(ILogger logger, string sourceCode);
 
+    [LoggerMessage(Level = LogLevel.Warning, Message = "[Agmarknet] Source {SourceCode} answered HTTP {Status}; retry {Attempt}/{MaxRetries} in {DelaySeconds:F0}s")]
+    private static partial void LogRetrying(ILogger logger, string sourceCode, int status, int attempt, int maxRetries, double delaySeconds);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "[Agmarknet] Source {SourceCode} request {Problem}; retry {Attempt}/{MaxRetries} in {DelaySeconds:F0}s")]
+    private static partial void LogRetryingAfterFailure(ILogger logger, string sourceCode, string problem, int attempt, int maxRetries, double delaySeconds);
+
     [LoggerMessage(Level = LogLevel.Error, Message = "[Agmarknet] HTTP error for source {SourceCode}")]
     private static partial void LogHttpError(ILogger logger, string sourceCode, Exception exception);
 
@@ -324,6 +460,15 @@ internal sealed partial class AgmarknetIngestionSourceAdapter(
 
     [LoggerMessage(Level = LogLevel.Debug, Message = "[Agmarknet] Page fetched for {SourceCode}: offset={Offset}, count={Count}, total={Total}")]
     private static partial void LogPageFetched(ILogger logger, string sourceCode, int offset, int count, int total);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "[Agmarknet] Circuit breaker open for source {SourceCode}: the server keeps failing, stopping the run early")]
+    private static partial void LogCircuitOpen(ILogger logger, string sourceCode);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "[Agmarknet] Run budget of {BudgetSeconds:F0}s elapsed for source {SourceCode}, stopping the run")]
+    private static partial void LogRunBudgetElapsedCore(ILogger logger, double budgetSeconds, string sourceCode);
+
+    private static void LogRunBudgetElapsed(ILogger logger, string sourceCode, double budgetSeconds) =>
+        LogRunBudgetElapsedCore(logger, budgetSeconds, sourceCode);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "[Agmarknet] Fetch cancelled for source {SourceCode}")]
     private static partial void LogCancelled(ILogger logger, string sourceCode);
@@ -343,16 +488,21 @@ internal sealed partial class AgmarknetIngestionSourceAdapter(
         [JsonPropertyName("message")]
         public string? Message { get; set; }
 
+        // The live API sends total/count as numbers but limit/offset as strings ("500"); accept both.
         [JsonPropertyName("total")]
+        [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
         public int Total { get; set; }
 
         [JsonPropertyName("count")]
+        [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
         public int Count { get; set; }
 
         [JsonPropertyName("offset")]
+        [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
         public int Offset { get; set; }
 
         [JsonPropertyName("limit")]
+        [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
         public int Limit { get; set; }
 
         [JsonPropertyName("records")]
@@ -382,16 +532,37 @@ internal sealed partial class AgmarknetIngestionSourceAdapter(
         [JsonPropertyName("arrival_date")]
         public string ArrivalDate { get; set; } = string.Empty;
 
+        // Prices arrive as JSON numbers in the live API and as strings in older exports/fixtures.
         [JsonPropertyName("min_price")]
+        [JsonConverter(typeof(StringOrNumberConverter))]
         public string? MinPrice { get; set; }
 
         [JsonPropertyName("max_price")]
+        [JsonConverter(typeof(StringOrNumberConverter))]
         public string? MaxPrice { get; set; }
 
         [JsonPropertyName("modal_price")]
+        [JsonConverter(typeof(StringOrNumberConverter))]
         public string? ModalPrice { get; set; }
 
         [JsonPropertyName("arrival_qty")]
+        [JsonConverter(typeof(StringOrNumberConverter))]
         public string? ArrivalQty { get; set; }
+    }
+
+    /// <summary>Reads a JSON string or number as its text (so <c>5000</c> and <c>"5000"</c> both give "5000").</summary>
+    internal sealed class StringOrNumberConverter : JsonConverter<string?>
+    {
+        public override string? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) => reader.TokenType switch
+        {
+            JsonTokenType.String => reader.GetString(),
+            JsonTokenType.Number => reader.TryGetDecimal(out var number)
+                ? number.ToString(CultureInfo.InvariantCulture)
+                : reader.GetDouble().ToString(CultureInfo.InvariantCulture),
+            JsonTokenType.Null => null,
+            _ => throw new JsonException($"Expected a string or number but found {reader.TokenType}."),
+        };
+
+        public override void Write(Utf8JsonWriter writer, string? value, JsonSerializerOptions options) => writer.WriteStringValue(value);
     }
 }

@@ -24,7 +24,9 @@ public sealed record CouponValidationDto(
     long FinalAmountPaise,
     string Message);
 
-public sealed record PlanResponse(Guid Id, string Code, string Name, decimal Price, string Currency, BillingPeriod BillingPeriod);
+public sealed record PlanResponse(
+    Guid Id, string Code, string Name, decimal Price, string Currency, BillingPeriod BillingPeriod,
+    string? GooglePlayProductId = null, string? GooglePlayBasePlanId = null);
 
 public sealed record AdminPlanResponse(Guid Id, string Code, string Name, decimal Price, string Currency, BillingPeriod BillingPeriod, bool IsActive);
 
@@ -49,7 +51,9 @@ public sealed record AdminSubscriptionResponse(
     DateTimeOffset StartedAtUtc,
     DateTimeOffset ExpiresAtUtc,
     bool IsAutoRenew,
-    DateTimeOffset? CancelledAtUtc);
+    DateTimeOffset? CancelledAtUtc,
+    string? UserPhoneNumberMasked = null,
+    string? UserName = null);
 
 public sealed record AdminCouponResponse(
     Guid Id,

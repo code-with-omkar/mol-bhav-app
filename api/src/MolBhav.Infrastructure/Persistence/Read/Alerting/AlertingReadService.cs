@@ -9,6 +9,7 @@ using MolBhav.Domain.Pricing;
 using MolBhav.Infrastructure.Persistence.Configurations.Alerting;
 using MolBhav.Infrastructure.Persistence.Configurations.Catalog;
 using MolBhav.Infrastructure.Persistence.Configurations.Market;
+using MolBhav.Infrastructure.Persistence.Configurations.Pricing;
 
 namespace MolBhav.Infrastructure.Persistence.Read.Alerting;
 
@@ -17,6 +18,7 @@ internal sealed class AlertingReadService(IDbConnectionFactory connectionFactory
 {
     private const string AlertRules = Schemas.Alerting + "." + AlertRuleConfiguration.TableName;
     private const string Alerts = Schemas.Alerting + "." + AlertConfiguration.TableName;
+    private const string PriceRecords = Schemas.Pricing + "." + PriceRecordConfiguration.TableName;
     private const string Products = Schemas.Catalog + "." + ProductConfiguration.TableName;
     private const string ProductTranslations = Schemas.Catalog + "." + ProductConfiguration.TranslationsTableName;
     private const string Variants = Schemas.Catalog + "." + ProductVariantConfiguration.TableName;
@@ -45,7 +47,7 @@ internal sealed class AlertingReadService(IDbConnectionFactory connectionFactory
                p.sub_category_id, sn.name AS sub_category_name,
                u.id AS unit_id, u.code AS unit_code, u.symbol AS unit_symbol, un.name AS unit_name,
                p.image_key, vn.name AS variant_name,
-               COALESCE(m.name, sup.name) AS location_name
+               COALESCE(m.local_names->>@Lang, m.name, sup.name) AS location_name
         FROM {AlertRules} x
         JOIN {Products} p ON p.id = x.product_id
         JOIN {SubCategories} s ON s.id = p.sub_category_id
@@ -71,12 +73,14 @@ internal sealed class AlertingReadService(IDbConnectionFactory connectionFactory
                p.sub_category_id, sn.name AS sub_category_name,
                u.id AS unit_id, u.code AS unit_code, u.symbol AS unit_symbol, un.name AS unit_name,
                p.image_key, vn.name AS variant_name,
-               COALESCE(m.name, sup.name) AS location_name
+               COALESCE(m.local_names->>@Lang, m.name, sup.name) AS location_name,
+               pr.record_date AS price_date
         FROM {Alerts} x
         JOIN {Products} p ON p.id = x.product_id
         JOIN {SubCategories} s ON s.id = p.sub_category_id
         JOIN {Units} u ON u.id = p.default_unit_id
         LEFT JOIN {Variants} v ON v.id = x.variant_id
+        LEFT JOIN {PriceRecords} pr ON pr.id = x.price_record_id
         {LocationJoins}
         {ProductName}
         {SubCategoryName}
@@ -163,7 +167,8 @@ internal sealed class AlertingReadService(IDbConnectionFactory connectionFactory
         r.PercentChange,
         Enum.Parse<AlertThresholdType>(r.ThresholdType),
         r.TriggeredAtUtc,
-        r.IsRead);
+        r.IsRead,
+        r.PriceDate);
 
     /// <summary>Best available name for one row: requested language, else the configured default, else English.</summary>
     private static string NameLateral(string translationTable, string ownerColumn, string ownerAlias, string alias) => $"""
@@ -231,7 +236,7 @@ internal sealed class AlertingReadService(IDbConnectionFactory connectionFactory
     {
         public Guid Id { get; init; }
 
-        public Guid AlertRuleId { get; init; }
+        public Guid? AlertRuleId { get; init; }
 
         public Guid? VariantId { get; init; }
 
@@ -276,6 +281,8 @@ internal sealed class AlertingReadService(IDbConnectionFactory connectionFactory
         public string? VariantName { get; init; }
 
         public string? LocationName { get; init; }
+
+        public DateOnly? PriceDate { get; init; }
     }
 #pragma warning restore CA1812
 }

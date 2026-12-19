@@ -9,7 +9,7 @@ class HomeDashboard extends Equatable {
     required this.stateName,
     required this.hasUnreadAlerts,
     required this.categories,
-    required this.topOpportunity,
+    required this.topOpportunities,
     required this.watchlist,
   });
 
@@ -22,7 +22,10 @@ class HomeDashboard extends Equatable {
 
   /// The user's selected procurement categories.
   final List<HomeCategory> categories;
-  final TopOpportunity? topOpportunity;
+
+  /// Best current opportunities for watched products, biggest saving first
+  /// (at most five).
+  final List<TopOpportunity> topOpportunities;
 
   /// First few watchlist items.
   final List<WatchlistPreview> watchlist;
@@ -35,7 +38,7 @@ class HomeDashboard extends Equatable {
     stateName,
     hasUnreadAlerts,
     categories,
-    topOpportunity,
+    topOpportunities,
     watchlist,
   ];
 }
@@ -60,6 +63,7 @@ class TopOpportunity extends Equatable {
     required this.commodityId,
     required this.product,
     required this.categoryCode,
+    this.productCode = '',
     required this.priceSource,
     required this.updatedAt,
     required this.price,
@@ -68,11 +72,15 @@ class TopOpportunity extends Equatable {
     required this.percent,
     required this.trend,
     required this.bestMarketName,
+    this.opportunityId,
+    this.referenceMarketName,
+    this.savingsPercent,
   });
 
   final String commodityId;
   final String product;
   final String categoryCode;
+  final String productCode;
 
   /// Where the headline price comes from, e.g. "Mandi Price (Pune)".
   final String priceSource;
@@ -84,11 +92,21 @@ class TopOpportunity extends Equatable {
   final List<num> trend;
   final String? bestMarketName;
 
+  /// Set for a market opportunity: opens its detail screen.
+  final String? opportunityId;
+
+  /// The home-district market the saving is measured against.
+  final String? referenceMarketName;
+
+  /// Saving after costs, in percent of the reference price.
+  final num? savingsPercent;
+
   @override
   List<Object?> get props => [
     commodityId,
     product,
     categoryCode,
+    productCode,
     priceSource,
     updatedAt,
     price,
@@ -97,6 +115,9 @@ class TopOpportunity extends Equatable {
     percent,
     trend,
     bestMarketName,
+    opportunityId,
+    referenceMarketName,
+    savingsPercent,
   ];
 }
 
@@ -106,6 +127,7 @@ class WatchlistPreview extends Equatable {
     required this.marketId,
     required this.name,
     required this.categoryCode,
+    this.productCode = '',
     required this.price,
     required this.unit,
     required this.percent,
@@ -115,6 +137,7 @@ class WatchlistPreview extends Equatable {
   final String marketId;
   final String name;
   final String categoryCode;
+  final String productCode;
   final num price;
   final String unit;
   final double? percent;
@@ -125,6 +148,7 @@ class WatchlistPreview extends Equatable {
     marketId,
     name,
     categoryCode,
+    productCode,
     price,
     unit,
     percent,

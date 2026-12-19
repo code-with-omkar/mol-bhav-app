@@ -294,71 +294,161 @@
     <div class="logo-circle">M</div>
     <div>
       <div class="project-name">MolBhav</div>
-      <div class="project-sub">Market Intelligence Platform · API + Flutter App</div>
+      <div class="project-sub">Market Intelligence Platform · API + Flutter App + Admin app</div>
     </div>
   </div>
-  <div class="header-date">Updated: 3 Oct 2026</div>
+  <div class="header-date">Updated: 30 Nov 2026</div>
 </div>
 
 <div class="section"><div class="section-title">Overall Progress</div></div>
 <div class="overview">
   <div class="ov-card">
-    <div class="ov-label">API Progress</div>
-    <div class="ov-value c-api">96%</div>
-    <div class="ov-sub">14 / 14 modules built</div>
-    <div class="ov-bar"><div class="ov-bar-fill f-api" style="width:96%"></div></div>
+    <div class="ov-label">API</div>
+    <div class="ov-value c-api">487</div>
+    <div class="ov-sub">unit tests passing · 38 migrations · live Agmarknet pulls working</div>
+    <div class="ov-bar"><div class="ov-bar-fill f-api" style="width:100%"></div></div>
   </div>
   <div class="ov-card">
-    <div class="ov-label">App Progress</div>
-    <div class="ov-value c-app">88%</div>
-    <div class="ov-sub">Phases 0–3 + Phase 5 done</div>
-    <div class="ov-bar"><div class="ov-bar-fill f-app" style="width:88%"></div></div>
+    <div class="ov-label">Flutter app</div>
+    <div class="ov-value c-app">657</div>
+    <div class="ov-sub">tests passing (30 Nov full run) · analyze clean</div>
+    <div class="ov-bar"><div class="ov-bar-fill f-app" style="width:100%"></div></div>
   </div>
   <div class="ov-card">
-    <div class="ov-label">Phases Complete</div>
-    <div class="ov-value c-done">5.5 / 6</div>
-    <div class="ov-sub">Code complete · E2E verify pending</div>
-    <div class="ov-bar"><div class="ov-bar-fill f-done" style="width:92%"></div></div>
+    <div class="ov-label">Admin app</div>
+    <div class="ov-value c-done">4 / 4</div>
+    <div class="ov-sub">tabs built (Dashboard, Ads, Users, App) · phone check pending</div>
+    <div class="ov-bar"><div class="ov-bar-fill f-done" style="width:90%"></div></div>
   </div>
   <div class="ov-card">
-    <div class="ov-label">Blockers</div>
-    <div class="ov-value" style="color:var(--partial)">1</div>
-    <div class="ov-sub">Local build/run verification</div>
-    <div class="ov-bar"><div class="ov-bar-fill" style="width:33%;background:var(--pending)"></div></div>
+    <div class="ov-label">Needs you</div>
+    <div class="ov-value" style="color:var(--partial)">4</div>
+    <div class="ov-sub">items waiting on your action (below)</div>
+    <div class="ov-bar"><div class="ov-bar-fill" style="width:50%;background:var(--partial)"></div></div>
   </div>
 </div>
 
-<div class="section"><div class="section-title">Current Blockers (3 Oct 2026)</div></div>
+<div class="section"><div class="section-title">Needs your action (30 Nov 2026)</div></div>
 <div class="blockers">
   <div class="blocker-card">
     <div class="blocker-head">
       <span class="blocker-icon">🚨</span>
-      <span class="blocker-title">Action Items</span>
+      <span class="blocker-title">Waiting on you</span>
     </div>
     <div class="blocker-list">
-      <div class="blocker-item"><div class="blocker-dot dot-warn"></div><div><strong>Run migration + build</strong> — <code style="font-family:monospace;font-size:11px">dotnet ef migrations add AddSubscriptionExpiryIndex</code>, then build/test API and app (3 Oct code is unbuilt).</div></div>
-      <div class="blocker-item"><div class="blocker-dot dot-warn"></div><div><strong>E2E run</strong> — API <code style="font-family:monospace;font-size:11px">--launch-profile lan</code> + <code style="font-family:monospace;font-size:11px">flutter run -d web-server</code>; login via Msg91 SMS.</div></div>
-      <div class="blocker-item"><div class="blocker-dot dot-warn"></div><div><strong>Msg91 TemplateId</strong> — DLT template with ##OTP##; rotate the key shared in chat.</div></div>
-      <div class="blocker-item"><div class="blocker-dot dot-ok"></div><div><strong>No open decisions</strong> — D1 app.jagtech.in · D4 client-side · D5 closed.</div></div>
+      <div class="blocker-item"><div class="blocker-dot dot-warn"></div><div><strong>Check the newest build on the phone</strong> — admin catalog and market screens, Add every market, change and reset password, landed cost, More → Suppliers, banners as the normal user (now on the Free plan), prices for states beyond Maharashtra and Madhya Pradesh.</div></div>
+      <div class="blocker-item"><div class="blocker-dot dot-ok"></div><div><strong>Google sign-in on Android (30 Nov)</strong> — working on the phone: the debug key's Android client was moved into the MolBhav project. Before release: add clients for the release and Play signing keys, complete Branding and publish the app (only test users can sign in now).</div></div>
+      <div class="blocker-item"><div class="blocker-dot dot-warn"></div><div><strong>Hosting decisions</strong> — API address is molbhav-api.jagtech.in (set in the hosting files). Still to arrange: the VPS, Cloudflare DNS and certificate, production keys, and whether the Angular admin stays. See docs/hosting-prerequisites.md.</div></div>
+      <div class="blocker-item"><div class="blocker-dot dot-warn"></div><div><strong>Review Hindi + Marathi</strong> — all new admin and notice strings were written by Claude and need a native check.</div></div>
+      <div class="blocker-item"><div class="blocker-dot dot-ok"></div><div><strong>Full pull done (24 Nov)</strong> — 12,323 prices saved for 24 Nov across many states after adding 220 commodities (1,310 mandis were already added). 81 rows failed on bad source data (invalid prices, duplicates). Pull time is about 5 minutes; the gov server answers in about 1 second a page, so the time is our processing.</div></div>
+      <div class="blocker-item"><div class="blocker-dot dot-ok"></div><div><strong>One year of price history loaded (26 Nov)</strong> — 63.8 lakh prices, every day from 25 Nov 2025 to 25 Nov 2026, no duplicates; 2,501 missing markets added (3,811 in all) and duplicate states and districts merged, so skipped feed rows fell from about 40% to under 1%. Database about 1.8 GB.</div></div>
+      <div class="blocker-item"><div class="blocker-dot dot-ok"></div><div><strong>Lists and prices (28 Nov)</strong> — search, sort and filter on market and item lists; the watchlist shows the middle price in the user's state; opportunities need a current, believable price.</div></div>
+      <div class="blocker-item"><div class="blocker-dot dot-ok"></div><div><strong>OTP login with the MSG91 widget (30 Nov)</strong> — working on the phone. Before release: add the server's fixed IP to the auth key, review the widget token's request limit, top up the wallet; captcha is off.</div></div>
+      <div class="blocker-item"><div class="blocker-dot dot-ok"></div><div><strong>Wrong feed prices (28 Nov)</strong> — 22,184 stored prices more than ten times off marked void (ids saved); new ones are no longer stored. Phone check of the latest build is pending.</div></div>
+      <div class="blocker-item"><div class="blocker-dot dot-ok"></div><div><strong>Watchlist speed (27 Nov)</strong> — the latest-price query took minutes on a year of prices; now 0.1 s, and the star fills as soon as it is tapped. Open: the watchlist price comes from one arbitrary market.</div></div>
+      <div class="blocker-item"><div class="blocker-dot dot-ok"></div><div><strong>Hindi and Marathi (27 Nov)</strong> — screen text fixes applied and names added for 218 products (all 230 visible products translated). The names are drafts awaiting a native check: docs/translations/product-names-review.csv.</div></div>
+      <div class="blocker-item"><div class="blocker-dot dot-ok"></div><div><strong>Units by group (26 Nov)</strong> — vegetables, fruits, flowers, spices, dry fruits, oils and fish are priced per kg; grains, pulses, oilseeds and other produce per quintal. New feed prices are converted automatically. Cock and goat are hidden until their unit is confirmed. Construction is removed for now (saved copy kept).</div></div>
+      <div class="blocker-item"><div class="blocker-dot dot-ok"></div><div><strong>Forgot password by SMS (30 Nov)</strong> — working on the phone: the code comes by SMS through the MSG91 widget. The SMS shows MSG91's demo text until DLT registration (sender ID and OTP template).</div></div>
+      <div class="blocker-item"><div class="blocker-dot dot-warn"></div><div><strong>WhatsApp alerts through MSG91 (30 Nov)</strong> — sender built and switched off. Add a new spare number in MSG91 (display name MolBhav), then get the English template molbhav_alert approved. Meta's test number stays in use meanwhile.</div></div>
+      <div class="blocker-item"><div class="blocker-dot dot-ok"></div><div><strong>Ready for hosting (30 Nov)</strong> — account deletion (More → Delete account and a web page), a privacy policy draft to review, paid plans switched off, and only a support email required. SMS text still needs DLT registration. Requirements: docs/release-requirements.md.</div></div>
+      <div class="blocker-item"><div class="blocker-dot dot-ok"></div><div><strong>Tests (30 Nov)</strong> — API 487 passing; app 657 passing.</div></div>
+      <div class="blocker-item"><div class="blocker-dot dot-ok"></div><div><strong>Push notifications (30 Nov)</strong> — Firebase set up and a test push received on the phone. Open: the Price update switch sends nothing; a real price alert is still to be tested.</div></div>
+      <div class="blocker-item"><div class="blocker-dot dot-ok"></div><div><strong>Last push</strong> — pushed to payment-integration on 30 Nov (0d343ab): push notifications. Credential files in docs/ (Google client secrets, WhatsApp Token.txt) are git-ignored and stay local only.</div></div>
     </div>
   </div>
   <div class="blocker-card">
     <div class="blocker-head">
       <span class="blocker-icon">✅</span>
-      <span class="blocker-title">Built Today (3 Oct)</span>
+      <span class="blocker-title">Built since 3 Oct</span>
     </div>
     <div class="blocker-list">
-      <div class="blocker-item"><div class="blocker-dot dot-ok"></div><div>API: expiry sweep worker + command + partial index + 4 tests</div></div>
-      <div class="blocker-item"><div class="blocker-dot dot-ok"></div><div>App: SubscriptionTierSync on resume (refresh profile, renew token) + 6 tests</div></div>
-      <div class="blocker-item"><div class="blocker-dot dot-ok"></div><div>D4 closed (options already client-side) · D5 "Not downloaded yet" copy</div></div>
-      <div class="blocker-item"><div class="blocker-dot dot-ok"></div><div>Release signing via key.properties + docs/release-signing.md</div></div>
-      <div class="blocker-item"><div class="blocker-dot dot-ok"></div><div>Msg91 configured via user-secrets; CategoryModel test fixed (78/78)</div></div>
-      <div class="blocker-item"><div class="blocker-dot dot-ok"></div><div>Hindi + Marathi: 127 keys each → 352/352 (placeholders machine-checked)</div></div>
+      <div class="blocker-item"><div class="blocker-dot dot-ok"></div><div>Live Agmarknet ingestion: paging, retries (429/503/timeouts), out-of-catalog skip, variety fallback</div></div>
+      <div class="blocker-item"><div class="blocker-dot dot-ok"></div><div>Drop-folder CSV importer; schedules; filtered manual runs with dropdowns</div></div>
+      <div class="blocker-item"><div class="blocker-dot dot-ok"></div><div>Price-delay banner (prices may be delayed) + 10-minute refresh</div></div>
+      <div class="blocker-item"><div class="blocker-dot dot-ok"></div><div>Admin app: Dashboard, Ads (campaign detail, previous-period comparison, placements), Users (suspend / reinstate), App (pull history, schedules)</div></div>
+      <div class="blocker-item"><div class="blocker-dot dot-ok"></div><div>App message: note, warning or full-screen maintenance page, edited from the admin app</div></div>
+      <div class="blocker-item"><div class="blocker-dot dot-ok"></div><div>Feature switches: Ads, Reports, Cost estimator on or off for everyone</div></div>
+      <div class="blocker-item"><div class="blocker-dot dot-ok"></div><div>Dev tooling: <code style="font-family:monospace;font-size:11px">start-dev.ps1</code> + debug-only Server address setting; admin role check fixed (case)</div></div>
     </div>
   </div>
 </div>
 
-<div class="section"><div class="section-title">Phase 4: Razorpay — Development Update</div></div>
+<div class="section"><div class="section-title">Admin app — Development Update</div></div>
+<div class="timeline">
+  <div class="tl-row">
+    <div class="tl-phase">
+      <div class="tl-dot partial">A</div>
+      <div class="tl-phase-lbl">Admin</div>
+    </div>
+    <div class="tl-cell">
+      <div class="cell-header">
+        <span class="cell-badge badge-api">API</span>
+        <span class="cell-title">Admin endpoints</span>
+      </div>
+      <ul class="task-list">
+        <li class="task-item done"><span class="task-icon">✓</span>Dashboard overview, ads stats, users list + suspend / reinstate</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Ingestion: schedules, filtered runs, feed options</li>
+        <li class="task-item done"><span class="task-icon">✓</span>App notice (public GET, admin PUT) + migration</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Feature switches (public GET, admin PUT) + migration</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Ads switch enforced on the server (no sponsored cards or event counting while off)</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Minimum app version (public GET, admin PUT) + migration</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Add markets from the feed list to the catalog (state, district, mandi)</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Add commodities from the feed list to the catalog (products under a sub-category and unit)</li>
+        <li class="task-item done"><span class="task-icon">✓</span>First-launch permissions step (notifications + location) right after install, before Login; skippable; once only; tests written, not yet run</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Hosting prerequisites in the repo: production compose, env template, Nginx site, CI workflow, checklist (docs/hosting-prerequisites.md); server, domain and secrets still to arrange</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Add markets: "Add every market from the feed" (creates missing states, adds all markets and districts in one go; safe to rerun); API + app; tests pass (22 market-import tests)</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Gov-feed pulls: layered limits (8 s connect, 40 s per attempt, 100 s per page, 4 min per run), jittered retries, one retry for a 500, long Retry-After not waited out, HTML error pages retried, circuit breaker ends a failing run early; 33 Agmarknet tests pass</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Video ads off (rewarded + full-screen); image banners, native and sponsored cards stay; API address molbhav-api.jagtech.in set in hosting files</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Changing or admin-resetting a password ends all of that user's sessions (refresh tokens revoked); the app signs out and asks for the new password; tests written, not yet run</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Password management: POST /auth/password/change (user) and POST /admin/users/{id}/password/reset (admin; not for admins or self)</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Admin audit log: admin actions recorded in the same transaction, GET /admin/audit (incl. support replies and status changes)</li>
+      </ul>
+      <div class="cell-mini-bar">
+        <div class="mini-bar"><div class="mini-bar-fill" style="width:100%;background:var(--done)"></div></div>
+        <div class="mini-pct">9 of 9 tracked items done</div>
+      </div>
+    </div>
+    <div class="tl-cell">
+      <div class="cell-header">
+        <span class="cell-badge badge-app">App</span>
+        <span class="cell-title">Admin app screens</span>
+      </div>
+      <ul class="task-list">
+        <li class="task-item done"><span class="task-icon">✓</span>Dashboard, Ads, Users, App tabs; switch to user view and back</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Ads analytics: campaign detail, comparison, placement breakdown</li>
+        <li class="task-item done"><span class="task-icon">✓</span>App message editor + banner + maintenance page for users</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Feature switches editor; Ads / Reports / Estimator hidden when off</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Change password (More) and admin Reset password (Admin → Users → user; temporary password shown once, audited); API + app, tests written, not yet run</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Supplier directory for users (More → Suppliers): search, paging, Call button; tests written, not yet run</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Cost estimator: landed cost (freight per unit + handling) shown on the phone; tests written, not yet run</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Forgot password (code, then new password; all sessions signed out) and phone password manager support on Login, Change password and Reset; API tests (434) and app auth/account tests (70) pass</li>
+        <li class="task-item warn"><span class="task-icon">!</span>Forgot password over WhatsApp: waits for an approved Authentication template (development prints the code in the API window)</li>
+        <li class="task-item warn"><span class="task-icon">!</span>Verify all of the above on the phone</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Minimum version editor + "Please update" page (admins never blocked)</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Add markets screen (state, markets, Select all, result summary)</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Add commodities screen (sub-category, unit, commodities, result summary)</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Suppliers and hubs screen (search, paging, add, edit, phone, show/hide)</li>
+        <li class="task-item done"><span class="task-icon">✓</span>States and districts screen (add, rename, show/hide)</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Mandis screen (search, paging, add, rename, move district, show/hide)</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Product variants (list, add, rename, show/hide, inside the product editor)</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Units screen (add units of measure, rename, show/hide)</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Categories screen (add and rename categories and sub-categories, show/hide)</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Products screen (search, paging, add a product, edit English/Hindi/Marathi names, show/hide)</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Activity log screen (App tab): who changed what, newest first</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Support tickets screen: queue, thread, reply, status (closing asks first)</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Campaign management: list, create, edit, activate / pause / end, add advertisers</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Plans and coupons: list, add, edit (rupees typed, paise sent), use limits, on/off</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Subscriptions screen: who has a plan, filter by state, end an active one early (confirmed)</li>
+      </ul>
+      <div class="cell-mini-bar">
+        <div class="mini-bar"><div class="mini-bar-fill" style="width:95%;background:var(--partial)"></div></div>
+        <div class="mini-pct">21 of 22 tracked items done · phone check pending</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section"><div class="section-title">Phase 4: Razorpay — status carried over from 3 Oct (not re-checked)</div></div>
 <div class="timeline">
   <div class="tl-row">
     <div class="tl-phase">
@@ -371,17 +461,10 @@
         <span class="cell-title">Razorpay + Subscriptions</span>
       </div>
       <ul class="task-list">
-        <li class="task-item done"><span class="task-icon">✓</span>RazorpayPaymentGateway (HMAC-SHA256)</li>
-        <li class="task-item done"><span class="task-icon">✓</span>Dev-mode webhook bypass (IWebHostEnvironment check)</li>
-        <li class="task-item done"><span class="task-icon">✓</span>API startup verified (no WebhookSecret required in dev)</li>
-        <li class="task-item done"><span class="task-icon">✓</span>RazorpayOptions: WebhookSecret optional</li>
-        <li class="task-item pending"><span class="task-icon">○</span>Payment initialization endpoint testing</li>
-        <li class="task-item pending"><span class="task-icon">○</span>Client-side confirmation flow</li>
+        <li class="task-item done"><span class="task-icon">✓</span>RazorpayPaymentGateway (HMAC-SHA256), dev-mode webhook bypass</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Payment initialisation endpoint (POST subscribe) — built; live-key check pending</li>
+        <li class="task-item done"><span class="task-icon">✓</span>Client-side confirmation flow (verify + 3 retries + webhook fallback) — built; live-key check pending</li>
       </ul>
-      <div class="cell-mini-bar">
-        <div class="mini-bar"><div class="mini-bar-fill" style="width:30%;background:var(--partial)"></div></div>
-        <div class="mini-pct">30% · ⏳ Testing in progress (blocked on mobile connectivity)</div>
-      </div>
     </div>
     <div class="tl-cell">
       <div class="cell-header">
@@ -389,16 +472,9 @@
         <span class="cell-title">Subscription + Billing UI</span>
       </div>
       <ul class="task-list">
-        <li class="task-item pending"><span class="task-icon">○</span>razorpay_flutter ^1.3.7 integration</li>
-        <li class="task-item pending"><span class="task-icon">○</span>PlansPage, CheckoutPage, SuccessPage</li>
-        <li class="task-item pending"><span class="task-icon">○</span>ProBanner + SubscriptionGuard</li>
-        <li class="task-item pending"><span class="task-icon">○</span>API connectivity testing (debug: 10.0.2.2 vs PC IP)</li>
-        <li class="task-item pending"><span class="task-icon">○</span>OTP delivery verification on mobile</li>
+        <li class="task-item pending"><span class="task-icon">○</span>Re-verify plans, checkout and success screens on the phone</li>
+        <li class="task-item pending"><span class="task-icon">○</span>Msg91 DLT TemplateId; rotate the key shared in chat</li>
       </ul>
-      <div class="cell-mini-bar">
-        <div class="mini-bar"><div class="mini-bar-fill" style="width:10%;background:var(--pending)"></div></div>
-        <div class="mini-pct">10% · ⏳ Blocked on mobile diagnostics</div>
-      </div>
     </div>
   </div>
 </div>
@@ -406,38 +482,39 @@
 <div class="section"><div class="section-title">What's Next</div></div>
 <div class="next-steps">
   <div class="ns-card">
-    <div class="ns-num">PRIORITY 1</div>
-    <div class="ns-title">Fix Mobile → API Connectivity</div>
-    <div class="ns-detail">
-      <strong>On PC:</strong> Run <code style="font-family:monospace;font-size:11px">dotnet run</code> in api folder. Verify http://localhost:5189/health works. Check Windows Firewall allows port 5189.<br>
-      <strong>On Mobile/Emulator:</strong> Test http://<PC-IPv4-Address>:5189/health (not 10.0.2.2 for real device).
-    </div>
-    <div class="ns-tag">blocker</div>
+    <div class="ns-num">SUGGESTED 1</div>
+    <div class="ns-title">Commit and push after each feature</div>
+    <div class="ns-detail">Last push: 26 Nov on branch <code style="font-family:monospace;font-size:11px">payment-integration</code>. Claude commits and pushes only when asked, and checks for credential files first.</div>
+    <div class="ns-tag">safety</div>
   </div>
   <div class="ns-card">
-    <div class="ns-num">PRIORITY 2</div>
-    <div class="ns-title">Verify OTP Delivery Config</div>
-    <div class="ns-detail">
-      Check if <code style="font-family:monospace;font-size:11px">OtpDelivery:Msg91:AuthKey</code> is set in appsettings.json or environment variables. If not configured, LoggingOtpSender fallback will be used (dev mode). Once configured, re-test OTP on mobile.
-    </div>
-    <div class="ns-tag">blocker</div>
+    <div class="ns-num">SUGGESTED 2</div>
+    <div class="ns-title">Check units and markets on the phone</div>
+    <div class="ns-detail">Check per kg and per quintal prices, the state selector on price comparison, Create alert (state, then market), the cost estimator, and that Suppliers is hidden. Have the new Hindi and Marathi group names reviewed.</div>
+    <div class="ns-tag">data</div>
   </div>
   <div class="ns-card">
-    <div class="ns-num">NEXT →</div>
-    <div class="ns-title">Test Payment Initialization</div>
-    <div class="ns-detail">Once mobile connects: call <code style="font-family:monospace;font-size:11px">POST /api/v1/billing/orders/initialize</code> from app. Verify order creation in Razorpay. Webhook testing bypassed in dev mode.</div>
-    <div class="ns-tag">phase4-partial</div>
+    <div class="ns-num">SUGGESTED 3</div>
+    <div class="ns-title">Install the newest build; verify on the phone</div>
+    <div class="ns-detail">The 26 Nov APK is installed. Check forgot password (the code shows in the API window), password saving, price trends over a year, every admin screen, landed cost and More → Suppliers.</div>
+    <div class="ns-tag app">app + api</div>
   </div>
   <div class="ns-card">
-    <div class="ns-num">THEN →</div>
-    <div class="ns-title">Phase 5E — Device Verification</div>
-    <div class="ns-detail">NDK 28.2 ready. Run token refresh scenarios. Resolve D1 (domain) first. Complete deep-link testing on real device.</div>
-    <div class="ns-tag app">Phase 5E</div>
+    <div class="ns-num">THEN</div>
+    <div class="ns-title">Release prep</div>
+    <div class="ns-detail">Signed release build (key.properties), production API URL and hosting (D1 app.jagtech.in), Server setting kept debug-only, Msg91 TemplateId, Razorpay re-check.</div>
+    <div class="ns-tag">release</div>
+  </div>
+  <div class="ns-card">
+    <div class="ns-num">DECIDE</div>
+    <div class="ns-title">Angular admin vs Flutter admin</div>
+    <div class="ns-detail">The Flutter admin app now also covers catalog and market editing, so the Angular admin may no longer be needed. Decide whether to keep it.</div>
+    <div class="ns-tag">decision</div>
   </div>
 </div>
 
 <footer>
-  MolBhav · JagTech · Last updated 3 Oct 2026 · API + App · Phase 4 Testing Underway
+  MolBhav · JagTech · Last updated 26 Nov 2026 · API + App + Admin app · phone verification pending
 </footer>
 
 <script>

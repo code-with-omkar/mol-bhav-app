@@ -3,7 +3,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../../core/error/result.dart';
 
-enum TicketCategory { account, payment, data, other }
+enum TicketCategory { account, payment, data, other, suggestion }
 
 enum TicketStatus { open, inProgress, resolved, closed }
 

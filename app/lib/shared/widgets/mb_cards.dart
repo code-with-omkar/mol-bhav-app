@@ -21,6 +21,7 @@ class MbOpportunityCard extends StatelessWidget {
     this.trend,
     this.insight,
     this.thumb = MbIcons.agriculture,
+    this.thumbImage,
     this.tone = MbTone.green,
     this.actionLabel,
     this.onAction,
@@ -36,6 +37,7 @@ class MbOpportunityCard extends StatelessWidget {
   final List<num>? trend;
   final String? insight;
   final MbIcons thumb;
+  final String? thumbImage;
   final MbTone tone;
   final String? actionLabel;
   final VoidCallback? onAction;
@@ -58,7 +60,7 @@ class MbOpportunityCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              MbThumb(icon: thumb, tone: tone),
+              MbThumb(icon: thumb, tone: tone, image: thumbImage),
               const SizedBox(width: MbSpacing.s3),
               Expanded(
                 child: Column(
@@ -104,18 +106,25 @@ class MbOpportunityCard extends StatelessWidget {
           const SizedBox(height: MbSpacing.s3),
           Row(
             children: [
-              if (insight != null)
-                Flexible(
-                  child: MbBadge(label: insight!, icon: MbIcons.market),
-                ),
-              const Spacer(),
-              if (actionLabel != null)
+              // The insight takes the room the button leaves and shortens
+              // with an ellipsis; the button never wraps or gets squeezed.
+              Expanded(
+                child: insight == null
+                    ? const SizedBox.shrink()
+                    : Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: MbBadge(label: insight!, icon: MbIcons.market),
+                      ),
+              ),
+              if (actionLabel != null) ...[
+                const SizedBox(width: MbSpacing.s2),
                 MbButton(
                   label: actionLabel!,
                   variant: MbButtonVariant.secondary,
                   size: MbButtonSize.sm,
                   onPressed: onAction,
                 ),
+              ],
             ],
           ),
         ],
@@ -139,7 +148,11 @@ class MbAlertCard extends StatelessWidget {
     this.unread = false,
     this.actionLabel,
     this.onAction,
+    this.image,
   });
+
+  /// Product picture, shown instead of the variant icon.
+  final String? image;
 
   final MbAlertVariant variant;
   final String kind;
@@ -175,13 +188,16 @@ class MbAlertCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 32,
-            height: 32,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
-            child: MbIcon(icon, size: 16, strokeWidth: 2.25, color: fg),
-          ),
+          if (image != null)
+            MbThumb(icon: icon, image: image)
+          else
+            Container(
+              width: 32,
+              height: 32,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
+              child: MbIcon(icon, size: 16, strokeWidth: 2.25, color: fg),
+            ),
           const SizedBox(width: MbSpacing.s3),
           Expanded(
             child: Column(

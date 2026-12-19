@@ -14,13 +14,14 @@ internal sealed class VerifyOtpCommandHandler(
     IRefreshTokenRepository refreshTokens,
     IOtpCodeGenerator otpCodeGenerator,
     IJwtTokenService jwtTokenService,
+    IOtpWidget otpWidget,
     TimeProvider timeProvider)
     : ICommandHandler<VerifyOtpCommand, VerifyOtpResponse>
 {
     public async Task<Result<VerifyOtpResponse>> Handle(VerifyOtpCommand request, CancellationToken cancellationToken)
     {
         // OTP costs money per SMS; deployments without a DLT-registered sender switch it off (Authentication:LoginMethods:Otp).
-        if (!loginMethods.OtpEnabled)
+        if (!loginMethods.OtpEnabled || otpWidget.IsSelected)
         {
             return IdentityErrors.LoginMethodDisabled;
         }
@@ -53,36 +54,7 @@ internal sealed class VerifyOtpCommandHandler(
             return new VerifyOtpResponse(outcome, null, null, null, null, null, IsNewUser: false, IsOnboarded: false);
         }
 
-        var user = await users.GetByPhoneNumberAsync(phone, cancellationToken);
-        var isNewUser = user is null;
-
-        if (user is null)
-        {
-            user = User.Register(phone);
-            users.Add(user);
-        }
-        else if (user.Status != UserStatus.Active)
-        {
-            // Rolling back the consumed challenge here is harmless: the code was correct, the account simply may not log in.
-            return Error.Forbidden("User.Suspended", "This account has been suspended. Contact support.");
-        }
-
-        user.RecordLogin(now);
-
-        var accessToken = jwtTokenService.CreateAccessToken(TokenSubjects.For(user));
-
-        var refreshToken = jwtTokenService.CreateRefreshToken();
-        var grant = RefreshTokenGrant.IssueInitial(user.Id, refreshToken.TokenHash, refreshToken.ExpiresAtUtc);
-        refreshTokens.Add(grant);
-
-        return new VerifyOtpResponse(
-            OtpVerificationOutcome.Verified,
-            user.Id,
-            accessToken.Token,
-            accessToken.ExpiresAtUtc,
-            refreshToken.Token,
-            refreshToken.ExpiresAtUtc,
-            isNewUser,
-            user.IsOnboarded);
+        // Rolling back the consumed challenge for a suspended account is harmless: the code was correct.
+        return await OtpSignIn.SignInAsync(phone, users, refreshTokens, jwtTokenService, now, cancellationToken);
     }
 }

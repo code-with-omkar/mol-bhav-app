@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../shared/widgets/mb_filterable_list.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_theme.dart';
@@ -59,12 +60,40 @@ class _RulesList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
+    final l10n = context.l10n;
+    return ListView(
       // Extra bottom space keeps the last rule clear of "Create alert".
       padding: MbSpacing.screenPadding.add(const EdgeInsets.only(bottom: 72)),
-      itemCount: rules.length,
-      separatorBuilder: (_, _) => const SizedBox(height: MbSpacing.s3),
-      itemBuilder: (context, i) => _RuleTile(rule: rules[i], cubit: cubit),
+      children: [
+        MbFilterableList<AlertRule>(
+          items: rules,
+          searchText: (r) => '${r.productName} ${r.locationName ?? ''}',
+          searchHint: l10n.searchProductsHint,
+          sorts: [
+            MbSort(
+              l10n.sortNewest,
+              (a, b) => b.createdAtUtc.compareTo(a.createdAtUtc),
+            ),
+            MbSort(
+              l10n.sortName,
+              (a, b) => a.productName.compareTo(b.productName),
+            ),
+          ],
+          filters: [
+            MbFilter(l10n.alertRuleActiveLabel, (r) => r.isActive),
+            MbFilter(l10n.alertRuleInactiveLabel, (r) => !r.isActive),
+          ],
+          builder: (_, visible) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final rule in visible) ...[
+                _RuleTile(rule: rule, cubit: cubit),
+                const SizedBox(height: MbSpacing.s3),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -92,36 +121,21 @@ class _RuleTile extends StatelessWidget {
         ),
         child: Icon(Icons.delete_outline, color: c.priceDown),
       ),
+      // Removed only once the server has deleted it: a failed delete leaves
+      // the rule in place and says so (it used to vanish and come back).
       confirmDismiss: (_) async {
-        // Optimistically remove; undo within 3 s re-adds via reload.
-        return true;
-      },
-      onDismissed: (_) {
         final messenger = ScaffoldMessenger.of(context);
-        cubit.deleteRule(rule.id);
+        final deleted = await cubit.deleteRule(rule.id);
         messenger
           ..hideCurrentSnackBar()
           ..showSnackBar(
             SnackBar(
-              content: Text(l10n.alertRuleDeleted),
-              duration: const Duration(seconds: 3),
-              action: SnackBarAction(
-                label: l10n.undo,
-                onPressed: () {
-                  // Re-add by restoring via update with same values.
-                  cubit.updateRule(
-                    rule.id,
-                    UpdateAlertRuleRequest(
-                      thresholdType: rule.thresholdType,
-                      thresholdPercent: rule.thresholdPercent,
-                      thresholdPrice: rule.thresholdPrice,
-                      isActive: rule.isActive,
-                    ),
-                  );
-                },
+              content: Text(
+                deleted ? l10n.alertRuleDeleted : l10n.alertRuleDeleteFailed,
               ),
             ),
           );
+        return deleted;
       },
       child: GestureDetector(
         onTap: () => _showEditSheet(context, rule, cubit),
@@ -211,6 +225,9 @@ String _conditionSummary(BuildContext context, AlertRule rule) {
     AlertThresholdType.priceSpike => l10n.alertRuleConditionSpike(
       formatPercent(rule.thresholdPercent ?? 0),
     ),
+    AlertThresholdType.priceChange => l10n.alertRuleConditionChange(
+      formatPercent(rule.thresholdPercent ?? 0),
+    ),
   };
 }
 
@@ -247,7 +264,8 @@ class _EditSheetState extends State<_EditSheet> {
 
   bool get _isPercent =>
       widget.rule.thresholdType == AlertThresholdType.priceDrop ||
-      widget.rule.thresholdType == AlertThresholdType.priceSpike;
+      widget.rule.thresholdType == AlertThresholdType.priceSpike ||
+      widget.rule.thresholdType == AlertThresholdType.priceChange;
 
   @override
   void initState() {

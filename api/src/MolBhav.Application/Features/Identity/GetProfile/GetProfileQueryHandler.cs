@@ -43,6 +43,10 @@ internal sealed class GetProfileQueryHandler(
             profile.PushEnabled,
             profile.WhatsAppEnabled,
             profile.LastLoginAtUtc,
-            profile.CreatedAtUtc);
+            profile.CreatedAtUtc,
+            currentUser.IsInRole(Roles.Admin),
+            profile.HasPassword,
+            profile.HasGoogleLogin,
+            profile.GoogleEmail);
     }
 }

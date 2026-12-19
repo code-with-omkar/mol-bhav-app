@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,6 +10,7 @@ import '../../../core/utils/data_state.dart';
 import '../../../core/utils/statuses.dart';
 import '../../account/presentation/profile_cubit.dart';
 import '../../catalog/domain/catalog.dart';
+import '../domain/mandi_prices.dart';
 import '../domain/markets_entities.dart';
 import '../domain/markets_repository.dart';
 
@@ -22,7 +25,14 @@ class MarketComparisonState extends Equatable {
     this.comparison,
     this.refreshing = false,
     this.highlightMarketId,
+    this.states = const [],
+    this.stateId,
   });
+
+  final List<LocationOption> states;
+
+  /// The state being compared; `null` is the cheapest across all states.
+  final String? stateId;
 
   final LoadStatus status;
   final Failure? failure;
@@ -64,6 +74,9 @@ class MarketComparisonState extends Equatable {
     MarketComparison? comparison,
     bool? refreshing,
     String? highlightMarketId,
+    List<LocationOption>? states,
+    ValueGetter<String?>? stateId,
+    bool clearComparison = false,
   }) => MarketComparisonState(
     status: status ?? this.status,
     failure: failure,
@@ -71,7 +84,9 @@ class MarketComparisonState extends Equatable {
     categories: categories ?? this.categories,
     categoryCode: categoryCode != null ? categoryCode() : this.categoryCode,
     commodityId: commodityId ?? this.commodityId,
-    comparison: comparison ?? this.comparison,
+    comparison: clearComparison ? null : comparison ?? this.comparison,
+    states: states ?? this.states,
+    stateId: stateId != null ? stateId() : this.stateId,
     refreshing: refreshing ?? false,
     highlightMarketId: highlightMarketId ?? this.highlightMarketId,
   );
@@ -87,6 +102,8 @@ class MarketComparisonState extends Equatable {
     comparison,
     refreshing,
     highlightMarketId,
+    states,
+    stateId,
   ];
 }
 
@@ -97,12 +114,43 @@ class MarketComparisonCubit extends Cubit<MarketComparisonState> {
     this._getComparison,
     this._catalog,
     this._profile,
-  ) : super(const MarketComparisonState());
+    this._locations,
+  ) : super(const MarketComparisonState()) {
+    // The Markets tab stays alive between visits: follow profile category
+    // changes instead of showing the categories it was first opened with.
+    _profileSub = _profile.stream.listen((_) => _onProfile());
+  }
 
   final GetCommodities _getCommodities;
   final GetMarketComparison _getComparison;
   final CatalogRepository _catalog;
   final ProfileCubit _profile;
+  final GetMandiPrices _locations;
+  late final StreamSubscription<Object?> _profileSub;
+
+  /// The profile's categories the chips were last built from.
+  List<String>? _loadedCodes;
+
+  void _onProfile() {
+    final codes = _profile.state.data?.categoryCodes;
+    final loaded = _loadedCodes;
+    if (codes == null || loaded == null || listEquals(codes, loaded)) return;
+    // Keep the open product only while its category is still the user's.
+    final current = state.commodity;
+    unawaited(
+      load(
+        commodityId: current != null && codes.contains(current.categoryCode)
+            ? current.id
+            : null,
+      ),
+    );
+  }
+
+  @override
+  Future<void> close() {
+    _profileSub.cancel();
+    return super.close();
+  }
 
   /// Opens on [commodityId], else the first commodity of [categoryCode],
   /// else the first commodity of the user's own first category.
@@ -138,6 +186,7 @@ class MarketComparisonCubit extends Cubit<MarketComparisonState> {
       (_) => const <CatalogCategory>[],
       (list) => list,
     );
+    _loadedCodes = _profile.state.data?.categoryCodes;
     final requested = commodities.where((c) => c.id == commodityId).firstOrNull;
     // Only the user's own categories — plus whatever a deep link or Home tile
     // explicitly opened, so a shared price still lands on that price. Without
@@ -157,18 +206,13 @@ class MarketComparisonCubit extends Cubit<MarketComparisonState> {
             for (final c in commodities)
               if (allowed.contains(c.categoryCode)) c,
           ];
-    final categories = _orderCategories(
-      [
-        for (final c in catalog)
-          if (allowed.contains(c.code)) c,
-      ],
-      scoped,
-    );
+    final categories = _orderCategories([
+      for (final c in catalog)
+        if (allowed.contains(c.code)) c,
+    ], scoped);
     // The route's category wins, then the opened commodity's, then the user's own.
     var selected =
-        categoryCode ??
-        requested?.categoryCode ??
-        categories.firstOrNull?.code;
+        categoryCode ?? requested?.categoryCode ?? categories.firstOrNull?.code;
     final initial =
         requested ??
         scoped.where((c) => c.categoryCode == selected).firstOrNull ??
@@ -194,7 +238,52 @@ class MarketComparisonCubit extends Cubit<MarketComparisonState> {
         commodityId: initial.id,
       ),
     );
+    await _chooseState(initial.id, highlightMarketId);
+    if (isClosed) return;
     await _compare(initial.id, null);
+  }
+
+  /// Opens on the state of a linked market, else keeps the state already
+  /// chosen, else the user's own state.
+  Future<void> _chooseState(String commodityId, String? marketId) async {
+    var states = state.states;
+    final first = states.isEmpty;
+    if (first) {
+      final result = await _locations.states();
+      if (isClosed) return;
+      states = result.fold((_) => const <LocationOption>[], (list) => list);
+    }
+    String? linked;
+    if (marketId != null) {
+      final result = await _getComparison.stateOf(commodityId, marketId);
+      if (isClosed) return;
+      linked = result.fold((_) => null, (name) => name);
+    }
+    final profile = _profile.state.data;
+    final chosen =
+        states.where((s) => s.name == linked).firstOrNull?.id ??
+        (first
+            ? states.where((s) => s.id == profile?.stateId).firstOrNull?.id ??
+                  states
+                      .where((s) => s.name == profile?.stateName)
+                      .firstOrNull
+                      ?.id
+            : state.stateId);
+    emit(state.copyWith(states: states, stateId: () => chosen));
+  }
+
+  /// `null` compares the cheapest markets of all states.
+  Future<void> selectState(String? stateId) async {
+    final id = state.commodityId;
+    if (id == null || stateId == state.stateId) return;
+    emit(
+      state.copyWith(
+        status: LoadStatus.loading,
+        stateId: () => stateId,
+        clearComparison: true,
+      ),
+    );
+    await _compare(id, null);
   }
 
   /// `null` selects every category. Moves to that category's first product
@@ -244,10 +333,16 @@ class MarketComparisonCubit extends Cubit<MarketComparisonState> {
   /// Shows the cached comparison at once and keeps [MarketComparisonState.refreshing]
   /// on until the live one arrives.
   Future<void> _compare(String commodityId, List<String>? marketIds) async {
+    final stateId = state.stateId;
     await for (final next in revalidate(
-      _getComparison(commodityId, marketIds: marketIds),
+      _getComparison(commodityId, stateId: stateId, marketIds: marketIds),
     )) {
-      if (isClosed || state.commodityId != commodityId) return;
+      // A newer choice of product or state wins over a slow earlier one.
+      if (isClosed ||
+          state.commodityId != commodityId ||
+          state.stateId != stateId) {
+        return;
+      }
       final comparison = next.data;
       if (next.status == LoadStatus.failure && comparison == null) {
         emit(state.copyWith(status: LoadStatus.failure, failure: next.failure));
@@ -285,9 +380,26 @@ class PriceTrendsCubit extends Cubit<PriceTrendsState> {
   String? _commodityId;
   String? _marketId;
 
+  String? get commodityId => _commodityId;
+  String? get marketId => _marketId;
+
   Future<void> load(String commodityId, String marketId) {
     _commodityId = commodityId;
     _marketId = marketId;
+    return _fetch();
+  }
+
+  /// Another product and/or market, keeping the range. The old chart stays
+  /// until the new one arrives.
+  Future<void> select({String? commodityId, String? marketId}) {
+    if ((commodityId ?? _commodityId) == _commodityId &&
+        (marketId ?? _marketId) == _marketId) {
+      return Future.value();
+    }
+    // Related markets belong to one product: a new product starts from its
+    // own data, not from the old product's market list.
+    _commodityId = commodityId ?? _commodityId;
+    _marketId = marketId ?? _marketId;
     return _fetch();
   }
 
@@ -310,7 +422,13 @@ class PriceTrendsCubit extends Cubit<PriceTrendsState> {
       ),
     );
     final result = await _getTrend(commodityId, marketId, range);
-    if (isClosed || state.range != range) return;
+    // Stale when the range, product or market changed meanwhile.
+    if (isClosed ||
+        state.range != range ||
+        _commodityId != commodityId ||
+        _marketId != marketId) {
+      return;
+    }
     emit(PriceTrendsState(range: range, data: DataState.fromResult(result)));
   }
 }
@@ -330,5 +448,12 @@ class BuyingOpportunityCubit extends Cubit<DataState<BuyingOpportunity>> {
 
   Future<void> retry() async {
     if (_id != null) await load(_id!);
+  }
+
+  /// Recalculates the saving for another order size (on this screen only).
+  void setQuantity(num quantity) {
+    final current = state.data;
+    if (current == null || quantity <= 0) return;
+    emit(DataState.ready(current.withQuantity(quantity)));
   }
 }

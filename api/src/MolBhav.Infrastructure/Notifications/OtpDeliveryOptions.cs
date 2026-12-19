@@ -16,4 +16,7 @@ public static class OtpDeliveryProviders
 {
     public const string Log = "Log";
     public const string Msg91 = "Msg91";
+
+    /// <summary>MSG91's OTP widget: the app sends and checks the code, the server confirms the widget's token.</summary>
+    public const string Msg91Widget = "Msg91Widget";
 }

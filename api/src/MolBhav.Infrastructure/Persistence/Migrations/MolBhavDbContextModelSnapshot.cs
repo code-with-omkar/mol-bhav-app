@@ -30,7 +30,7 @@ namespace MolBhav.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<Guid>("AlertRuleId")
+                    b.Property<Guid?>("AlertRuleId")
                         .HasColumnType("uuid")
                         .HasColumnName("alert_rule_id");
 
@@ -240,8 +240,311 @@ namespace MolBhav.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_alert_rules_location", "(location_kind IS NULL AND mandi_id IS NULL AND supplier_id IS NULL) OR (location_kind = 'Mandi' AND mandi_id IS NOT NULL AND supplier_id IS NULL) OR (location_kind = 'Supplier' AND supplier_id IS NOT NULL AND mandi_id IS NULL)");
 
-                            t.HasCheckConstraint("ck_alert_rules_threshold", "(threshold_type IN ('PriceDrop', 'PriceSpike') AND threshold_percent IS NOT NULL AND threshold_price IS NULL) OR (threshold_type IN ('PriceBelow', 'PriceAbove') AND threshold_price IS NOT NULL AND threshold_percent IS NULL)");
+                            t.HasCheckConstraint("ck_alert_rules_threshold", "(threshold_type IN ('PriceDrop', 'PriceSpike', 'PriceChange') AND threshold_percent IS NOT NULL AND threshold_price IS NULL) OR (threshold_type IN ('PriceBelow', 'PriceAbove') AND threshold_price IS NOT NULL AND threshold_percent IS NULL)");
                         });
+                });
+
+            modelBuilder.Entity("MolBhav.Domain.Alerting.MarketOpportunity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("BestLocationKind")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("best_location_kind");
+
+                    b.Property<Guid?>("BestMandiId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("best_mandi_id");
+
+                    b.Property<decimal>("BestPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("best_price");
+
+                    b.Property<Guid?>("BestSupplierId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("best_supplier_id");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset>("DetectedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("detected_at_utc");
+
+                    b.Property<DateOnly>("DetectedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("detected_on");
+
+                    b.Property<string>("HomeLocationKind")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("home_location_kind");
+
+                    b.Property<Guid?>("HomeMandiId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("home_mandi_id");
+
+                    b.Property<decimal>("HomePrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("home_price");
+
+                    b.Property<Guid?>("HomeSupplierId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("home_supplier_id");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_read");
+
+                    b.Property<decimal>("LandedPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("landed_price");
+
+                    b.Property<DateOnly>("PriceDate")
+                        .HasColumnType("date")
+                        .HasColumnName("price_date");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("product_id");
+
+                    b.Property<decimal>("SavingsPercent")
+                        .HasPrecision(9, 4)
+                        .HasColumnType("numeric(9,4)")
+                        .HasColumnName("savings_percent");
+
+                    b.Property<DateTimeOffset?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid?>("VariantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("variant_id");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_market_opportunities");
+
+                    b.HasIndex("BestMandiId")
+                        .HasDatabaseName("ix_market_opportunities_best_mandi_id");
+
+                    b.HasIndex("BestSupplierId")
+                        .HasDatabaseName("ix_market_opportunities_best_supplier_id");
+
+                    b.HasIndex("HomeMandiId")
+                        .HasDatabaseName("ix_market_opportunities_home_mandi_id");
+
+                    b.HasIndex("HomeSupplierId")
+                        .HasDatabaseName("ix_market_opportunities_home_supplier_id");
+
+                    b.HasIndex("ProductId")
+                        .HasDatabaseName("ix_market_opportunities_product_id");
+
+                    b.HasIndex("VariantId")
+                        .HasDatabaseName("ix_market_opportunities_variant_id");
+
+                    b.HasIndex("UserId", "DetectedAtUtc")
+                        .HasDatabaseName("ix_market_opportunities_user_id_detected_at_utc");
+
+                    b.HasIndex("DetectedOn", "UserId", "ProductId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_market_opportunities_detected_on_user_id_product_id");
+
+                    b.ToTable("market_opportunities", "alerting", t =>
+                        {
+                            t.HasCheckConstraint("ck_market_opportunities_best_location", "(best_location_kind = 'Mandi' AND best_mandi_id IS NOT NULL AND best_supplier_id IS NULL) OR (best_location_kind = 'Supplier' AND best_supplier_id IS NOT NULL AND best_mandi_id IS NULL)");
+
+                            t.HasCheckConstraint("ck_market_opportunities_home_location", "(home_location_kind = 'Mandi' AND home_mandi_id IS NOT NULL AND home_supplier_id IS NULL) OR (home_location_kind = 'Supplier' AND home_supplier_id IS NOT NULL AND home_mandi_id IS NULL)");
+
+                            t.HasCheckConstraint("ck_market_opportunities_prices", "home_price > 0 AND best_price > 0 AND landed_price >= best_price AND landed_price < home_price");
+                        });
+                });
+
+            modelBuilder.Entity("MolBhav.Domain.AppNotices.AppNotice", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(280)
+                        .HasColumnType("character varying(280)")
+                        .HasColumnName("message");
+
+                    b.Property<string>("Severity")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("severity");
+
+                    b.Property<DateTimeOffset?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_app_notices");
+
+                    b.ToTable("app_notices", "platform");
+                });
+
+            modelBuilder.Entity("MolBhav.Domain.AppVersions.AppVersionPolicy", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("MinimumVersion")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("minimum_version");
+
+                    b.Property<string>("UpdateUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("update_url");
+
+                    b.Property<DateTimeOffset?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_app_version_policies");
+
+                    b.ToTable("app_version_policies", "platform");
+                });
+
+            modelBuilder.Entity("MolBhav.Domain.Audit.AuditEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("action");
+
+                    b.Property<Guid>("ActorUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_user_id");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset>("OccurredAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at_utc");
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("summary");
+
+                    b.Property<string>("Target")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("target");
+
+                    b.Property<DateTimeOffset?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_audit_entries");
+
+                    b.HasIndex("OccurredAtUtc")
+                        .IsDescending()
+                        .HasDatabaseName("ix_audit_entries_occurred_at_utc");
+
+                    b.HasIndex("Action", "OccurredAtUtc")
+                        .IsDescending(false, true)
+                        .HasDatabaseName("ix_audit_entries_action_occurred_at_utc");
+
+                    b.ToTable("audit_entries", "platform");
                 });
 
             modelBuilder.Entity("MolBhav.Domain.Billing.Coupon", b =>
@@ -460,6 +763,11 @@ namespace MolBhav.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("expires_at_utc");
 
+                    b.Property<string>("GooglePlayPurchaseToken")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("google_play_purchase_token");
+
                     b.Property<bool>("IsAutoRenew")
                         .HasColumnType("boolean")
                         .HasColumnName("is_auto_renew");
@@ -517,6 +825,11 @@ namespace MolBhav.Infrastructure.Persistence.Migrations
                     b.HasIndex("ExpiresAtUtc")
                         .HasDatabaseName("ix_subscriptions_active_expires_at_utc")
                         .HasFilter("status = 'Active'");
+
+                    b.HasIndex("GooglePlayPurchaseToken")
+                        .IsUnique()
+                        .HasDatabaseName("ix_subscriptions_google_play_purchase_token")
+                        .HasFilter("google_play_purchase_token IS NOT NULL");
 
                     b.HasIndex("PlanId")
                         .HasDatabaseName("ix_subscriptions_plan_id");
@@ -844,6 +1157,129 @@ namespace MolBhav.Infrastructure.Persistence.Migrations
                     b.ToTable("units_of_measure", "catalog");
                 });
 
+            modelBuilder.Entity("MolBhav.Domain.FeatureSwitches.FeatureSwitch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Feature")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("feature");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_enabled");
+
+                    b.Property<DateTimeOffset?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_feature_switches");
+
+                    b.HasIndex("Feature")
+                        .IsUnique()
+                        .HasDatabaseName("ix_feature_switches_feature");
+
+                    b.ToTable("feature_switches", "platform");
+                });
+
+            modelBuilder.Entity("MolBhav.Domain.HomeBanners.HomeBanner", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AspectRatio")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("aspect_ratio");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("content_type");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<byte[]>("Image")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("image");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("LinkUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("link_url");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("title");
+
+                    b.Property<DateTimeOffset?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_home_banners");
+
+                    b.ToTable("home_banners", "platform");
+                });
+
             modelBuilder.Entity("MolBhav.Domain.Identity.OtpChallenge", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1148,6 +1584,10 @@ namespace MolBhav.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<DateOnly?>("AsOfDate")
+                        .HasColumnType("date")
+                        .HasColumnName("as_of_date");
+
                     b.Property<DateTimeOffset?>("CompletedAtUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("completed_at_utc");
@@ -1180,6 +1620,12 @@ namespace MolBhav.Infrastructure.Persistence.Migrations
                     b.Property<int>("RecordsPersisted")
                         .HasColumnType("integer")
                         .HasColumnName("records_persisted");
+
+                    b.Property<int>("RecordsUnchanged")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("records_unchanged");
 
                     b.Property<DateTimeOffset>("StartedAtUtc")
                         .HasColumnType("timestamp with time zone")
@@ -1228,6 +1674,146 @@ namespace MolBhav.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_ingestion_jobs_price_source_id_started_at_utc");
 
                     b.ToTable("ingestion_jobs", "ingestion");
+                });
+
+            modelBuilder.Entity("MolBhav.Domain.Ingestion.IngestionSchedule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("DayOfWeek")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("day_of_week");
+
+                    b.Property<string>("Frequency")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("frequency");
+
+                    b.Property<int?>("IntervalHours")
+                        .HasColumnType("integer")
+                        .HasColumnName("interval_hours");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_enabled");
+
+                    b.Property<DateTimeOffset?>("LastRunAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_run_at_utc");
+
+                    b.Property<DateTimeOffset?>("NextRunAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_run_at_utc");
+
+                    b.Property<Guid>("PriceSourceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("price_source_id");
+
+                    b.Property<TimeOnly>("TimeOfDay")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("time_of_day");
+
+                    b.Property<DateTimeOffset?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ingestion_schedules");
+
+                    b.HasIndex("NextRunAtUtc")
+                        .HasDatabaseName("ix_ingestion_schedules_next_run_at_utc")
+                        .HasFilter("is_enabled");
+
+                    b.HasIndex("PriceSourceId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_ingestion_schedules_price_source_id");
+
+                    b.ToTable("ingestion_schedules", "ingestion", t =>
+                        {
+                            t.HasCheckConstraint("ck_ingestion_schedules_day_of_week", "(frequency = 'Weekly' AND day_of_week IS NOT NULL) OR (frequency <> 'Weekly' AND day_of_week IS NULL)");
+
+                            t.HasCheckConstraint("ck_ingestion_schedules_interval_hours", "(frequency = 'EveryNHours' AND interval_hours IN (1, 2, 3, 4, 6, 8, 12)) OR (frequency <> 'EveryNHours' AND interval_hours IS NULL)");
+
+                            t.HasCheckConstraint("ck_ingestion_schedules_next_run", "(is_enabled AND next_run_at_utc IS NOT NULL) OR (NOT is_enabled AND next_run_at_utc IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("MolBhav.Domain.Ingestion.SourceFeedOptions", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Commodities")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("commodities");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Markets")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("markets");
+
+                    b.Property<Guid>("PriceSourceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("price_source_id");
+
+                    b.Property<DateTimeOffset>("RefreshedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("refreshed_at_utc");
+
+                    b.Property<DateTimeOffset?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_source_feed_options");
+
+                    b.HasIndex("PriceSourceId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_source_feed_options_price_source_id");
+
+                    b.ToTable("source_feed_options", "ingestion");
                 });
 
             modelBuilder.Entity("MolBhav.Domain.Localization.LocalizedTextEntry", b =>
@@ -1515,6 +2101,212 @@ namespace MolBhav.Infrastructure.Persistence.Migrations
                     b.ToTable("suppliers", "market");
                 });
 
+            modelBuilder.Entity("MolBhav.Domain.Monetization.AdUnlockSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("AdsRequired")
+                        .HasColumnType("integer")
+                        .HasColumnName("ads_required");
+
+                    b.Property<int>("AdsVerified")
+                        .HasColumnType("integer")
+                        .HasColumnName("ads_verified");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at_utc");
+
+                    b.Property<string>("Feature")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("feature");
+
+                    b.Property<DateTimeOffset?>("GrantedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("granted_at_utc");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ad_unlock_sessions");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_ad_unlock_sessions_user_id");
+
+                    b.ToTable("ad_unlock_sessions", "monetization", t =>
+                        {
+                            t.HasCheckConstraint("ck_ad_unlock_sessions_ads", "ads_required >= 1 AND ads_verified >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("MolBhav.Domain.Monetization.FeatureGrant", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("ConsumedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("consumed_at_utc");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at_utc");
+
+                    b.Property<string>("Feature")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("feature");
+
+                    b.Property<DateTimeOffset>("GrantedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("granted_at_utc");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer")
+                        .HasColumnName("quantity");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("source");
+
+                    b.Property<DateTimeOffset?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_feature_grants");
+
+                    b.HasIndex("UserId", "Feature")
+                        .HasDatabaseName("ix_feature_grants_unconsumed")
+                        .HasFilter("consumed_at_utc IS NULL");
+
+                    b.HasIndex("UserId", "Feature", "GrantedAtUtc")
+                        .HasDatabaseName("ix_feature_grants_user_id_feature_granted_at_utc");
+
+                    b.ToTable("feature_grants", "monetization", t =>
+                        {
+                            t.HasCheckConstraint("ck_feature_grants_quantity", "quantity >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("MolBhav.Domain.Monetization.RewardedAdView", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AdNetwork")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("ad_network");
+
+                    b.Property<string>("AdUnit")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("ad_unit");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("session_id");
+
+                    b.Property<string>("TransactionId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("transaction_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateTimeOffset>("VerifiedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("verified_at_utc");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_rewarded_ad_views");
+
+                    b.HasIndex("SessionId")
+                        .HasDatabaseName("ix_rewarded_ad_views_session_id");
+
+                    b.HasIndex("TransactionId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_rewarded_ad_views_transaction_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_rewarded_ad_views_user_id");
+
+                    b.ToTable("rewarded_ad_views", "monetization");
+                });
+
             modelBuilder.Entity("MolBhav.Domain.Notification.DeviceToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1598,10 +2390,19 @@ namespace MolBhav.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("created_by");
 
+                    b.Property<DateTimeOffset?>("DeliveredAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("delivered_at_utc");
+
                     b.Property<string>("FailureReason")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)")
                         .HasColumnName("failure_reason");
+
+                    b.Property<string>("ProviderMessageId")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("provider_message_id");
 
                     b.Property<DateTimeOffset?>("SentAtUtc")
                         .HasColumnType("timestamp with time zone")
@@ -1639,6 +2440,10 @@ namespace MolBhav.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_notifications");
+
+                    b.HasIndex("ProviderMessageId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_notifications_provider_message_id");
 
                     b.HasIndex("Status")
                         .HasDatabaseName("ix_notifications_status");
@@ -1811,6 +2616,11 @@ namespace MolBhav.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_price_records_supplier_id_record_date")
                         .HasFilter("supplier_id IS NOT NULL AND NOT is_voided");
 
+                    b.HasIndex("MandiId", "ProductId", "RecordDate")
+                        .IsDescending(false, false, true)
+                        .HasDatabaseName("ix_price_records_mandi_id_product_id_record_date")
+                        .HasFilter("mandi_id IS NOT NULL AND NOT is_voided");
+
                     b.HasIndex("ProductId", "LocationKind", "RecordDate")
                         .HasDatabaseName("ix_price_records_product_id_location_kind_record_date");
 
@@ -1828,6 +2638,10 @@ namespace MolBhav.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("category_id");
 
                     b.Property<string>("Code")
                         .IsRequired()
@@ -1869,6 +2683,9 @@ namespace MolBhav.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_price_sources");
+
+                    b.HasIndex("CategoryId")
+                        .HasDatabaseName("ix_price_sources_category_id");
 
                     b.HasIndex("Code")
                         .IsUnique()
@@ -2104,6 +2921,272 @@ namespace MolBhav.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_procurement_requirements_variant_id");
 
                     b.ToTable("procurement_requirements", "procurement");
+                });
+
+            modelBuilder.Entity("MolBhav.Domain.Promotions.Advertiser", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ContactName")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("contact_name");
+
+                    b.Property<string>("ContactPhone")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("contact_phone");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Gstin")
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)")
+                        .HasColumnName("gstin");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTimeOffset?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_advertisers");
+
+                    b.HasIndex("Name")
+                        .HasDatabaseName("ix_advertisers_name");
+
+                    b.ToTable("advertisers", "promotions");
+                });
+
+            modelBuilder.Entity("MolBhav.Domain.Promotions.Campaign", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AdvertiserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("advertiser_id");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(140)
+                        .HasColumnType("character varying(140)")
+                        .HasColumnName("body");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("CtaLabel")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)")
+                        .HasColumnName("cta_label");
+
+                    b.Property<string>("CtaUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("cta_url");
+
+                    b.Property<int?>("DailyImpressionCap")
+                        .HasColumnType("integer")
+                        .HasColumnName("daily_impression_cap");
+
+                    b.Property<DateTimeOffset>("EndsAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ends_at_utc");
+
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("image_url");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Placement")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("placement");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("integer")
+                        .HasColumnName("priority");
+
+                    b.Property<DateTimeOffset>("StartsAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("starts_at_utc");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("title");
+
+                    b.Property<DateTimeOffset?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_campaigns");
+
+                    b.HasIndex("AdvertiserId")
+                        .HasDatabaseName("ix_campaigns_advertiser_id");
+
+                    b.HasIndex("Placement", "EndsAtUtc")
+                        .HasDatabaseName("ix_campaigns_active_placement_ends_at_utc")
+                        .HasFilter("status = 'Active'");
+
+                    b.ToTable("campaigns", "promotions", t =>
+                        {
+                            t.HasCheckConstraint("ck_campaigns_daily_cap", "daily_impression_cap IS NULL OR daily_impression_cap >= 1");
+
+                            t.HasCheckConstraint("ck_campaigns_priority", "priority BETWEEN 0 AND 100");
+
+                            t.HasCheckConstraint("ck_campaigns_schedule", "ends_at_utc > starts_at_utc");
+                        });
+                });
+
+            modelBuilder.Entity("MolBhav.Domain.Promotions.CampaignDailyStat", b =>
+                {
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date")
+                        .HasColumnName("day");
+
+                    b.Property<int>("Clicks")
+                        .HasColumnType("integer")
+                        .HasColumnName("clicks");
+
+                    b.Property<int>("Impressions")
+                        .HasColumnType("integer")
+                        .HasColumnName("impressions");
+
+                    b.HasKey("CampaignId", "Day")
+                        .HasName("pk_campaign_daily_stats");
+
+                    b.ToTable("campaign_daily_stats", "promotions", t =>
+                        {
+                            t.HasCheckConstraint("ck_campaign_daily_stats_counts", "impressions >= 0 AND clicks >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("MolBhav.Domain.Promotions.CampaignTarget", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<string>("CategoryCode")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("category_code");
+
+                    b.Property<Guid?>("StateId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("state_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_campaign_targets");
+
+                    b.HasIndex("StateId")
+                        .HasDatabaseName("ix_campaign_targets_state_id");
+
+                    b.HasIndex("CampaignId", "CategoryCode")
+                        .HasDatabaseName("ix_campaign_targets_campaign_id_category_code");
+
+                    b.ToTable("campaign_targets", "promotions");
+                });
+
+            modelBuilder.Entity("MolBhav.Domain.Promotions.CampaignUserDailyCount", b =>
+                {
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date")
+                        .HasColumnName("day");
+
+                    b.Property<int>("Clicks")
+                        .HasColumnType("integer")
+                        .HasColumnName("clicks");
+
+                    b.Property<int>("Impressions")
+                        .HasColumnType("integer")
+                        .HasColumnName("impressions");
+
+                    b.HasKey("CampaignId", "UserId", "Day")
+                        .HasName("pk_campaign_user_daily_counts");
+
+                    b.HasIndex("Day")
+                        .HasDatabaseName("ix_campaign_user_daily_counts_day");
+
+                    b.ToTable("campaign_user_daily_counts", "promotions", t =>
+                        {
+                            t.HasCheckConstraint("ck_campaign_user_daily_counts_counts", "impressions BETWEEN 0 AND 20 AND clicks BETWEEN 0 AND 5");
+                        });
                 });
 
             modelBuilder.Entity("MolBhav.Domain.Reporting.Report", b =>
@@ -2357,6 +3440,67 @@ namespace MolBhav.Infrastructure.Persistence.Migrations
                     b.ToTable("watchlist_items", "watchlist");
                 });
 
+            modelBuilder.Entity("MolBhav.Domain.Weather.WeatherForecast", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Days")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("days");
+
+                    b.Property<DateTimeOffset>("FetchedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fetched_at_utc");
+
+                    b.Property<DateOnly>("ForecastDate")
+                        .HasColumnType("date")
+                        .HasColumnName("forecast_date");
+
+                    b.Property<string>("StationCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("station_code");
+
+                    b.Property<DateTimeOffset?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_imd_forecasts");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_imd_forecasts_user_id");
+
+                    b.ToTable("imd_forecasts", "weather");
+                });
+
             modelBuilder.Entity("MolBhav.Infrastructure.Messaging.Outbox.OutboxMessage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2447,8 +3591,7 @@ namespace MolBhav.Infrastructure.Persistence.Migrations
                     b.HasOne("MolBhav.Domain.Alerting.AlertRule", null)
                         .WithMany()
                         .HasForeignKey("AlertRuleId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
+                        .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_alerts_alert_rules_alert_rule_id");
 
                     b.HasOne("MolBhav.Domain.Market.Mandi", null)
@@ -2524,6 +3667,53 @@ namespace MolBhav.Infrastructure.Persistence.Migrations
                         .HasForeignKey("VariantId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_alert_rules_product_variants_variant_id");
+                });
+
+            modelBuilder.Entity("MolBhav.Domain.Alerting.MarketOpportunity", b =>
+                {
+                    b.HasOne("MolBhav.Domain.Market.Mandi", null)
+                        .WithMany()
+                        .HasForeignKey("BestMandiId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_market_opportunities_mandis_best_mandi_id");
+
+                    b.HasOne("MolBhav.Domain.Market.Supplier", null)
+                        .WithMany()
+                        .HasForeignKey("BestSupplierId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_market_opportunities_suppliers_best_supplier_id");
+
+                    b.HasOne("MolBhav.Domain.Market.Mandi", null)
+                        .WithMany()
+                        .HasForeignKey("HomeMandiId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_market_opportunities_mandis_home_mandi_id");
+
+                    b.HasOne("MolBhav.Domain.Market.Supplier", null)
+                        .WithMany()
+                        .HasForeignKey("HomeSupplierId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_market_opportunities_suppliers_home_supplier_id");
+
+                    b.HasOne("MolBhav.Domain.Catalog.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_market_opportunities_products_product_id");
+
+                    b.HasOne("MolBhav.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_market_opportunities_users_user_id");
+
+                    b.HasOne("MolBhav.Domain.Catalog.ProductVariant", null)
+                        .WithMany()
+                        .HasForeignKey("VariantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_market_opportunities_product_variants_variant_id");
                 });
 
             modelBuilder.Entity("MolBhav.Domain.Billing.Subscription", b =>
@@ -2785,6 +3975,44 @@ namespace MolBhav.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("MolBhav.Domain.Identity.User", b =>
                 {
+                    b.OwnsMany("MolBhav.Domain.Identity.UserExternalLogin", "ExternalLogins", b1 =>
+                        {
+                            b1.Property<string>("Provider")
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)")
+                                .HasColumnName("provider");
+
+                            b1.Property<string>("Subject")
+                                .HasMaxLength(255)
+                                .HasColumnType("character varying(255)")
+                                .HasColumnName("subject");
+
+                            b1.Property<string>("Email")
+                                .HasMaxLength(320)
+                                .HasColumnType("character varying(320)")
+                                .HasColumnName("email");
+
+                            b1.Property<DateTimeOffset>("LinkedAtUtc")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("linked_at_utc");
+
+                            b1.Property<Guid>("UserId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("user_id");
+
+                            b1.HasKey("Provider", "Subject")
+                                .HasName("pk_user_external_logins");
+
+                            b1.HasIndex("UserId")
+                                .HasDatabaseName("ix_user_external_logins_user_id");
+
+                            b1.ToTable("user_external_logins", "identity");
+
+                            b1.WithOwner()
+                                .HasForeignKey("UserId")
+                                .HasConstraintName("fk_user_external_logins_users_user_id");
+                        });
+
                     b.OwnsOne("MolBhav.Domain.Identity.UserProfile", "Profile", b1 =>
                         {
                             b1.Property<Guid>("UserId")
@@ -2850,6 +4078,8 @@ namespace MolBhav.Infrastructure.Persistence.Migrations
 
                     b.Navigation("Categories");
 
+                    b.Navigation("ExternalLogins");
+
                     b.Navigation("Profile")
                         .IsRequired();
                 });
@@ -2878,6 +4108,26 @@ namespace MolBhav.Infrastructure.Persistence.Migrations
                         .HasForeignKey("TriggeredByUserId")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_ingestion_jobs_users_triggered_by_user_id");
+                });
+
+            modelBuilder.Entity("MolBhav.Domain.Ingestion.IngestionSchedule", b =>
+                {
+                    b.HasOne("MolBhav.Domain.Pricing.PriceSource", null)
+                        .WithMany()
+                        .HasForeignKey("PriceSourceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ingestion_schedules_price_sources_price_source_id");
+                });
+
+            modelBuilder.Entity("MolBhav.Domain.Ingestion.SourceFeedOptions", b =>
+                {
+                    b.HasOne("MolBhav.Domain.Pricing.PriceSource", null)
+                        .WithMany()
+                        .HasForeignKey("PriceSourceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_source_feed_options_price_sources_price_source_id");
                 });
 
             modelBuilder.Entity("MolBhav.Domain.Localization.LocalizedTextEntry", b =>
@@ -2941,6 +4191,43 @@ namespace MolBhav.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_suppliers_districts_district_id");
+                });
+
+            modelBuilder.Entity("MolBhav.Domain.Monetization.AdUnlockSession", b =>
+                {
+                    b.HasOne("MolBhav.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_ad_unlock_sessions_users_user_id");
+                });
+
+            modelBuilder.Entity("MolBhav.Domain.Monetization.FeatureGrant", b =>
+                {
+                    b.HasOne("MolBhav.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_feature_grants_users_user_id");
+                });
+
+            modelBuilder.Entity("MolBhav.Domain.Monetization.RewardedAdView", b =>
+                {
+                    b.HasOne("MolBhav.Domain.Monetization.AdUnlockSession", null)
+                        .WithMany()
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_rewarded_ad_views_ad_unlock_sessions_session_id");
+
+                    b.HasOne("MolBhav.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_rewarded_ad_views_users_user_id");
                 });
 
             modelBuilder.Entity("MolBhav.Domain.Notification.DeviceToken", b =>
@@ -3015,6 +4302,16 @@ namespace MolBhav.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_price_records_product_variants_variant_id");
                 });
 
+            modelBuilder.Entity("MolBhav.Domain.Pricing.PriceSource", b =>
+                {
+                    b.HasOne("MolBhav.Domain.Catalog.ProcurementCategory", null)
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_price_sources_procurement_categories_category_id");
+                });
+
             modelBuilder.Entity("MolBhav.Domain.Procurement.ProcurementOpportunity", b =>
                 {
                     b.HasOne("MolBhav.Domain.Procurement.ProcurementRequirement", null)
@@ -3059,6 +4356,52 @@ namespace MolBhav.Infrastructure.Persistence.Migrations
                         .HasForeignKey("VariantId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_procurement_requirements_product_variants_variant_id");
+                });
+
+            modelBuilder.Entity("MolBhav.Domain.Promotions.Campaign", b =>
+                {
+                    b.HasOne("MolBhav.Domain.Promotions.Advertiser", null)
+                        .WithMany()
+                        .HasForeignKey("AdvertiserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaigns_advertisers_advertiser_id");
+                });
+
+            modelBuilder.Entity("MolBhav.Domain.Promotions.CampaignDailyStat", b =>
+                {
+                    b.HasOne("MolBhav.Domain.Promotions.Campaign", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_daily_stats_campaigns_campaign_id");
+                });
+
+            modelBuilder.Entity("MolBhav.Domain.Promotions.CampaignTarget", b =>
+                {
+                    b.HasOne("MolBhav.Domain.Promotions.Campaign", null)
+                        .WithMany("Targets")
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_targets_campaigns_campaign_id");
+
+                    b.HasOne("MolBhav.Domain.Market.State", null)
+                        .WithMany()
+                        .HasForeignKey("StateId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_campaign_targets_states_state_id");
+                });
+
+            modelBuilder.Entity("MolBhav.Domain.Promotions.CampaignUserDailyCount", b =>
+                {
+                    b.HasOne("MolBhav.Domain.Promotions.Campaign", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_user_daily_counts_campaigns_campaign_id");
                 });
 
             modelBuilder.Entity("MolBhav.Domain.Reporting.Report", b =>
@@ -3115,6 +4458,16 @@ namespace MolBhav.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_watchlist_items_users_user_id");
                 });
 
+            modelBuilder.Entity("MolBhav.Domain.Weather.WeatherForecast", b =>
+                {
+                    b.HasOne("MolBhav.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_imd_forecasts_users_user_id");
+                });
+
             modelBuilder.Entity("MolBhav.Infrastructure.Reporting.ReportFile", b =>
                 {
                     b.HasOne("MolBhav.Domain.Reporting.Report", null)
@@ -3138,6 +4491,11 @@ namespace MolBhav.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("MolBhav.Domain.Market.State", b =>
                 {
                     b.Navigation("Districts");
+                });
+
+            modelBuilder.Entity("MolBhav.Domain.Promotions.Campaign", b =>
+                {
+                    b.Navigation("Targets");
                 });
 
             modelBuilder.Entity("MolBhav.Domain.Support.SupportTicket", b =>

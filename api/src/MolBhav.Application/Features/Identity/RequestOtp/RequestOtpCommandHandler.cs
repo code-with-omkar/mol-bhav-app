@@ -13,13 +13,15 @@ internal sealed class RequestOtpCommandHandler(
     IOtpChallengeRepository otpChallenges,
     IOtpCodeGenerator otpCodeGenerator,
     IOtpSender otpSender,
+    IOtpWidget otpWidget,
     TimeProvider timeProvider)
     : ICommandHandler<RequestOtpCommand, RequestOtpResponse>
 {
     public async Task<Result<RequestOtpResponse>> Handle(RequestOtpCommand request, CancellationToken cancellationToken)
     {
         // OTP costs money per SMS; deployments without a DLT-registered sender switch it off (Authentication:LoginMethods:Otp).
-        if (!loginMethods.OtpEnabled)
+        // With the provider's widget the app sends the code itself.
+        if (!loginMethods.OtpEnabled || otpWidget.IsSelected)
         {
             return IdentityErrors.LoginMethodDisabled;
         }

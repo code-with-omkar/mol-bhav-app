@@ -31,23 +31,28 @@ internal sealed class UserProfileReadService(IDbConnectionFactory connectionFact
                u.district,
                s.id                                                         AS state_id,
                s.code                                                       AS state_code,
-               s.name                                                       AS state_name,
+               coalesce(s.local_names->>@Lang, s.name)                      AS state_name,
                d.id                                                         AS district_id,
-               d.name                                                       AS district_name,
+               coalesce(d.local_names->>@Lang, d.name)                      AS district_name,
                false                                                        AS push_enabled,
                false                                                        AS whats_app_enabled,
                u.last_login_at_utc,
-               u.created_at_utc
+               u.created_at_utc,
+               u.password_hash IS NOT NULL                                  AS has_password,
+               g.user_id IS NOT NULL                                        AS has_google_login,
+               g.email                                                      AS google_email
         FROM {UserConfiguration.QualifiedTableName} u
+        LEFT JOIN {UserConfiguration.QualifiedExternalLoginsTableName} g
+               ON g.user_id = u.id AND g.provider = 'Google'
         LEFT JOIN LATERAL (
-            SELECT st.id, st.code, st.name
+            SELECT st.id, st.code, st.name, st.local_names
             FROM {States} st
             WHERE upper(st.code) = upper(u.state) OR lower(st.name) = lower(u.state)
             ORDER BY (upper(st.code) = upper(u.state)) DESC
             LIMIT 1
         ) s ON TRUE
         LEFT JOIN LATERAL (
-            SELECT dt.id, dt.name
+            SELECT dt.id, dt.name, dt.local_names
             FROM {Districts} dt
             WHERE dt.state_id = s.id AND lower(dt.name) = lower(u.district)
             LIMIT 1
@@ -110,7 +115,10 @@ internal sealed class UserProfileReadService(IDbConnectionFactory connectionFact
             row.PushEnabled,
             row.WhatsAppEnabled,
             row.LastLoginAtUtc is { } lastLogin ? AsUtc(lastLogin) : null,
-            AsUtc(row.CreatedAtUtc));
+            AsUtc(row.CreatedAtUtc),
+            row.HasPassword,
+            row.HasGoogleLogin,
+            row.GoogleEmail);
     }
 
     /// <summary>Npgsql hands <c>timestamptz</c> to Dapper as a UTC <see cref="DateTime"/>; Dapper cannot convert that to <see cref="DateTimeOffset"/> itself.</summary>
@@ -152,6 +160,12 @@ internal sealed class UserProfileReadService(IDbConnectionFactory connectionFact
         public DateTime? LastLoginAtUtc { get; init; }
 
         public DateTime CreatedAtUtc { get; init; }
+
+        public bool HasPassword { get; init; }
+
+        public bool HasGoogleLogin { get; init; }
+
+        public string? GoogleEmail { get; init; }
     }
 
     private sealed class CategoryRow

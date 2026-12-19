@@ -31,6 +31,7 @@ internal sealed partial class FcmPushSender(
                 Title = notification.Title,
                 Body = notification.Body,
             },
+            Data = FcmPushData.For(notification.Target),
         };
 
         var result = await firebaseMessaging.SendEachForMulticastAsync(message, cancellationToken);

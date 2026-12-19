@@ -1,10 +1,14 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../core/cache/cached_api_call.dart';
+import '../../../core/cache/response_cache.dart';
 import '../../../core/error/result.dart';
 import '../../../core/network/api_call.dart';
 import '../../../core/network/json.dart';
 import '../../catalog/domain/catalog.dart';
+import '../../opportunities/data/opportunities_data.dart';
 import '../domain/alerts.dart';
 
 /// Alert endpoints:
@@ -16,13 +20,18 @@ import '../domain/alerts.dart';
 ///
 /// The Create Alert form's reference data comes from elsewhere:
 /// - products from the cached `CatalogRepository`, for the user's categories
-/// - markets from `GET /market/mandis`
+/// - states from `GET /market/states` and one state's markets from
+///   `GET /market/mandis?stateId=`
 abstract interface class AlertsRemoteDataSource {
   Future<List<dynamic>> getAlerts(int page, int pageSize);
 
-  Future<List<dynamic>> getMandis();
+  Future<List<dynamic>> getStates();
 
-  Future<List<dynamic>> getLatestPrices(String productId);
+  /// Every market of one state.
+  Future<List<dynamic>> getMandis(String stateId);
+
+  /// The latest price of a product at one mandi (an empty list when none).
+  Future<List<dynamic>> getLatestPrices(String productId, String mandiId);
 
   Future<void> create(Map<String, dynamic> body);
 
@@ -39,9 +48,9 @@ class DioAlertsRemoteDataSource implements AlertsRemoteDataSource {
 
   final Dio _dio;
 
-  /// The API caps a page at 100, so the mandi master is walked page by page.
+  /// The API caps a page at 100, so a state's markets are walked page by page.
   static const _pageSize = 100;
-  static const _maxMandiPages = 10;
+  static const _maxMandiPages = 15;
 
   @override
   Future<List<dynamic>> getAlerts(int page, int pageSize) async =>
@@ -52,13 +61,21 @@ class DioAlertsRemoteDataSource implements AlertsRemoteDataSource {
       [];
 
   @override
-  Future<List<dynamic>> getMandis() async {
+  Future<List<dynamic>> getStates() async =>
+      (await _dio.get<List<dynamic>>('/market/states')).data ?? [];
+
+  @override
+  Future<List<dynamic>> getMandis(String stateId) async {
     final mandis = <dynamic>[];
     for (var page = 1; page <= _maxMandiPages; page++) {
       final rows =
           (await _dio.get<List<dynamic>>(
             '/market/mandis',
-            queryParameters: {'page': page, 'pageSize': _pageSize},
+            queryParameters: {
+              'stateId': stateId,
+              'page': page,
+              'pageSize': _pageSize,
+            },
           )).data ??
           const [];
       mandis.addAll(rows);
@@ -68,10 +85,13 @@ class DioAlertsRemoteDataSource implements AlertsRemoteDataSource {
   }
 
   @override
-  Future<List<dynamic>> getLatestPrices(String productId) async =>
+  Future<List<dynamic>> getLatestPrices(
+    String productId,
+    String mandiId,
+  ) async =>
       (await _dio.get<List<dynamic>>(
         '/pricing/latest',
-        queryParameters: {'productId': productId, 'pageSize': _pageSize},
+        queryParameters: {'productId': productId, 'locationId': mandiId},
       )).data ??
       [];
 
@@ -94,31 +114,62 @@ class DioAlertsRemoteDataSource implements AlertsRemoteDataSource {
 
 @LazySingleton(as: AlertsRepository)
 class AlertsRepositoryImpl implements AlertsRepository {
-  AlertsRepositoryImpl(this._remote, this._catalog);
+  AlertsRepositoryImpl(
+    this._remote,
+    this._catalog,
+    this._cache,
+    this._opportunities,
+  );
 
   final AlertsRemoteDataSource _remote;
   final CatalogRepository _catalog;
+  final ResponseCache _cache;
+  final OpportunitiesRemoteDataSource _opportunities;
 
+  /// `{alerts: [...], opportunities: [...]}` — v2 added opportunities.
+  static const alertsKey = 'alerts.list.v2';
+  static const rulesKey = 'alerts.rules';
+  static const statesKey = 'alerts.states.v1';
+  static String mandisKey(String stateId) => 'alerts.mandis.v2.$stateId';
+
+  /// One cached page for every filter: the filters are applied on the device.
   @override
-  Future<Result<List<AlertItem>>> getAlerts(AlertFilter filter) =>
-      runApiCall(() async {
-        final items = parseList(await _remote.getAlerts(1, 50), _alertItem);
-        return switch (filter) {
-          AlertFilter.all => items,
-          AlertFilter.signals => [
-            for (final a in items)
-              if (a.kind != AlertKind.opportunity) a,
-          ],
-          AlertFilter.opportunities => [
-            for (final a in items)
-              if (a.kind == AlertKind.opportunity) a,
-          ],
-        };
-      });
+  Stream<Result<List<AlertItem>>> watchAlerts(AlertFilter filter) =>
+      watchCachedApiCall(
+        cache: _cache,
+        key: alertsKey,
+        fetch: () async {
+          // Both in flight at once; an alerts failure surfaces as itself.
+          final opportunities = _opportunitiesOrNone();
+          final alerts = await _remote.getAlerts(1, 50);
+          return {'alerts': alerts, 'opportunities': await opportunities};
+        },
+        parse: (json) {
+          final body = json as Map<String, dynamic>;
+          final items = [
+            ...parseList(body['alerts'] as List<dynamic>, _alertItem),
+            ...parseList(
+              body['opportunities'] as List<dynamic>? ?? const [],
+              _opportunityItem,
+            ),
+          ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+          return switch (filter) {
+            AlertFilter.all => items,
+            AlertFilter.signals => [
+              for (final a in items)
+                if (a.kind != AlertKind.opportunity) a,
+            ],
+            AlertFilter.opportunities => [
+              for (final a in items)
+                if (a.kind == AlertKind.opportunity) a,
+            ],
+          };
+        },
+      );
 
   /// Every catalog product tagged with the category it was fetched under, plus
-  /// the mandi master. `CreateAlertCubit` narrows the products to the user's
-  /// own categories; the catalog reads are cached reference data.
+  /// the states. `CreateAlertCubit` narrows the products to the user's own
+  /// categories and loads the markets of one state at a time.
   @override
   Future<Result<AlertOptions>> getOptions() async {
     final categories = await _catalog.getCategories();
@@ -128,16 +179,31 @@ class AlertsRepositoryImpl implements AlertsRepository {
     };
   }
 
-  Future<Result<AlertOptions>> _options(List<CatalogCategory> categories) =>
-      runApiCall(() async {
-        final (products, mandis) = await (
-          Future.wait([
-            for (final category in categories)
-              _catalog.getProducts(category.code),
-          ]),
-          _remote.getMandis(),
-        ).wait;
-        return AlertOptions(
+  Future<Result<AlertOptions>> _options(
+    List<CatalogCategory> categories,
+  ) async {
+    final (products, states) = await (
+      Future.wait([
+        for (final category in categories) _catalog.getProducts(category.code),
+      ]),
+      runCachedApiCall<List<AlertState>>(
+        cache: _cache,
+        key: statesKey,
+        ttl: referenceDataTtl,
+        fetch: _remote.getStates,
+        parse: (json) => [
+          for (final s in json as List<dynamic>)
+            AlertState(
+              id: (s as Map<String, dynamic>).str('id'),
+              name: s.str('name'),
+            ),
+        ],
+      ),
+    ).wait;
+    return switch (states) {
+      Err(:final failure) => Err(failure),
+      Ok(value: final list) => Ok(
+        AlertOptions(
           products: [
             for (final (i, page) in products.indexed)
               for (final product in page.fold(
@@ -151,16 +217,29 @@ class AlertsRepositoryImpl implements AlertsRepository {
                   unit: product.defaultUnit.symbol,
                 ),
           ],
-          markets: [
-            for (final m in mandis)
-              AlertMarket(
-                id: (m as Map<String, dynamic>).str('id'),
-                name: m.str('name'),
-                stateName: m.strOrNull('stateName') ?? '',
-              ),
-          ],
-        );
-      });
+          states: list,
+        ),
+      ),
+    };
+  }
+
+  /// A state's markets change rarely: a day-old copy opens the form at once.
+  @override
+  Future<Result<List<AlertMarket>>> getMarkets(String stateId) =>
+      runCachedApiCall<List<AlertMarket>>(
+        cache: _cache,
+        key: mandisKey(stateId),
+        ttl: referenceDataTtl,
+        fetch: () => _remote.getMandis(stateId),
+        parse: (json) => [
+          for (final m in json as List<dynamic>)
+            AlertMarket(
+              id: (m as Map<String, dynamic>).str('id'),
+              name: m.str('name'),
+              stateName: m.strOrNull('stateName') ?? '',
+            ),
+        ],
+      );
 
   @override
   Future<Result<CurrentPrice>> getCurrentPrice(
@@ -168,11 +247,11 @@ class AlertsRepositoryImpl implements AlertsRepository {
     String marketId,
   ) => runApiCall(() async {
     final rows = [
-      for (final r in await _remote.getLatestPrices(commodityId))
+      for (final r in await _remote.getLatestPrices(commodityId, marketId))
         r as Map<String, dynamic>,
     ];
-    // `/pricing/latest` returns one row per location; the hint is about the
-    // mandi the rule will watch, so anything else would mislead.
+    // The hint is about the mandi the rule will watch, so anything else would
+    // mislead.
     final row = rows
         .where((r) => r.strOrNull('locationId') == marketId)
         .firstOrNull;
@@ -183,20 +262,21 @@ class AlertsRepositoryImpl implements AlertsRepository {
       marketName: row.str('locationName'),
       price: row.number('modalPrice'),
       unit: row.str('unitSymbol'),
+      stateName: row.strOrNull('stateName'),
     );
   });
-
   @override
-  Future<Result<void>> create(NewAlert alert) => runApiCall(
+  Future<Result<void>> create(NewAlert alert) => _thenDropRules(
     () => _remote.create({
       'productId': alert.commodityId,
       'locationKind': 'Mandi',
       'mandiId': alert.marketId,
-      // Rupee conditions are price-level rules; only "changes by %" is a percent one.
+      // Rupee conditions are price-level rules; "changes by %" fires on a move
+      // either way (it used to be sent as PriceDrop, so rises never alerted).
       'thresholdType': switch (alert.condition) {
         PriceCondition.below => 'PriceBelow',
         PriceCondition.above => 'PriceAbove',
-        PriceCondition.percent => 'PriceDrop',
+        PriceCondition.percent => 'PriceChange',
       },
       if (alert.condition == PriceCondition.percent)
         'thresholdPercent': alert.value
@@ -206,13 +286,16 @@ class AlertsRepositoryImpl implements AlertsRepository {
   );
 
   @override
-  Future<Result<List<AlertRule>>> getAlertRules() => runApiCall(
-    () async => parseList(await _remote.getAlertRules(), _alertRule),
+  Stream<Result<List<AlertRule>>> watchAlertRules() => watchCachedApiCall(
+    cache: _cache,
+    key: rulesKey,
+    fetch: _remote.getAlertRules,
+    parse: (json) => parseList(json as List<dynamic>, _alertRule),
   );
 
   @override
   Future<Result<void>> updateAlertRule(String id, UpdateAlertRuleRequest req) =>
-      runApiCall(
+      _thenDropRules(
         () => _remote.updateAlertRule(id, {
           'thresholdType': _thresholdTypeName(req.thresholdType),
           if (req.thresholdPercent != null)
@@ -224,19 +307,28 @@ class AlertsRepositoryImpl implements AlertsRepository {
 
   @override
   Future<Result<void>> deleteAlertRule(String id) =>
-      runApiCall(() => _remote.deleteAlertRule(id));
+      _thenDropRules(() => _remote.deleteAlertRule(id));
+
+  /// Runs a rule change, then drops the saved rules so screens reload live.
+  Future<Result<void>> _thenDropRules(Future<void> Function() change) async {
+    final result = await runApiCall(change);
+    if (result is Ok<void>) await _cache.invalidate(const [rulesKey]);
+    return result;
+  }
 
   static String _thresholdTypeName(AlertThresholdType type) => switch (type) {
     AlertThresholdType.priceDrop => 'PriceDrop',
     AlertThresholdType.priceSpike => 'PriceSpike',
     AlertThresholdType.priceBelow => 'PriceBelow',
     AlertThresholdType.priceAbove => 'PriceAbove',
+    AlertThresholdType.priceChange => 'PriceChange',
   };
 
   static AlertThresholdType _thresholdTypeFrom(String s) => switch (s) {
     'PriceSpike' => AlertThresholdType.priceSpike,
     'PriceBelow' => AlertThresholdType.priceBelow,
     'PriceAbove' => AlertThresholdType.priceAbove,
+    'PriceChange' => AlertThresholdType.priceChange,
     _ => AlertThresholdType.priceDrop,
   };
 
@@ -257,24 +349,69 @@ class AlertsRepositoryImpl implements AlertsRepository {
     );
   }
 
+  /// Opportunities are extra: the inbox still loads without them.
+  Future<List<dynamic>> _opportunitiesOrNone() async {
+    try {
+      return await _opportunities.getOpportunities(1, 20);
+    } on Object catch (e) {
+      // Logged, not swallowed silently: an empty Opportunities tab otherwise
+      // looks the same whether there are none or the call failed.
+      debugPrint('Opportunities failed to load: $e');
+      return const [];
+    }
+  }
+
+  /// An opportunity in the inbox: home price → landed price at the cheaper
+  /// market, shown as a negative move.
+  static AlertItem _opportunityItem(Map<String, dynamic> json) {
+    final o = OpportunitiesRepositoryImpl.parseOpportunity(json);
+    return AlertItem(
+      id: o.id,
+      kind: AlertKind.opportunity,
+      isUnread: !o.isRead,
+      productName: o.displayName,
+      productCode: o.productCode,
+      percentChange: -o.savingsPercent,
+      previousPrice: o.homePrice,
+      newPrice: o.landedPrice,
+      locationName: o.bestName,
+      homeLocationName: o.homeName,
+      createdAt: o.detectedAt,
+      channel: null,
+      opportunityId: o.id,
+      priceDate: o.priceDate,
+      lastPrice: o.bestPrice,
+    );
+  }
+
   static AlertItem _alertItem(Map<String, dynamic> a) {
     final product = a.obj('product');
     final thresholdType = a.strOrNull('thresholdType') ?? '';
     final location = a.strOrNull('locationName');
+    final percentChange = a.numberOrNull('percentChange') ?? 0;
     return AlertItem(
       id: a.str('id'),
-      kind: thresholdType == 'PriceSpike' || thresholdType == 'PriceAbove'
+      // An either-way rule takes its kind from the move itself.
+      kind:
+          thresholdType == 'PriceSpike' ||
+              thresholdType == 'PriceAbove' ||
+              (thresholdType == 'PriceChange' && percentChange > 0)
           ? AlertKind.spike
           : AlertKind.signal,
       isUnread: !(a.flag('isRead')),
       productName: product.str('name'),
-      percentChange: a.numberOrNull('percentChange') ?? 0,
+      productCode: product.strOrNull('code') ?? '',
+      percentChange: percentChange,
       previousPrice: a.numberOrNull('previousPrice') ?? 0,
       newPrice: a.numberOrNull('newPrice') ?? 0,
       locationName: location != null && location.isNotEmpty ? location : null,
       createdAt: a.date('triggeredAtUtc'),
       channel: null,
       opportunityId: null,
+      priceDate: a.strOrNull('priceDate') == null
+          ? null
+          : DateTime.tryParse(a.str('priceDate')),
+      lastPrice: a.numberOrNull('newPrice'),
     );
   }
 }
