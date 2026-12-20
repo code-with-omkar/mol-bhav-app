@@ -59,7 +59,10 @@ const LANGS = ['en', 'hi', 'mr'];
 
 function page(shot, lang, n) {
   const [title, sub] = shot[lang];
-  const src = 'file:///' + path.join(raw, shot.file).replace(/\\/g, '/');
+  // Prefer a per-language capture (raw-new/<name>-<lang>.png) over the shared one.
+  const perLang = path.join(__dirname, 'raw-new', shot.file.replace(/\.png$/, '') + '-' + lang + '.png');
+  const rawFile = fs.existsSync(perLang) ? perLang : path.join(raw, shot.file);
+  const src = 'file:///' + rawFile.replace(/\\/g, '/');
   const callouts = (shot.callouts || [])
     .map(
       (c, i) =>
@@ -85,7 +88,7 @@ function page(shot, lang, n) {
   .co b{box-shadow:0 6px 16px rgba(0,0,0,.4);border:4px solid #f6a132;display:inline-flex;width:46px;height:46px;border-radius:50%;background:#1b1b1b;color:#fff;align-items:center;justify-content:center;font-size:28px}
   </style></head><body>
   <div class="head"><h1>${title}</h1><p>${sub}</p></div>
-  <div class="phone"><div class="screen"><div style="position:relative;margin-top:-30px"><img src="${src}" style="margin:0">${(shot.masks || []).map(([a,b]) => `<div style="position:absolute;left:0;right:0;top:${a/20}%;height:${(b-a)/20}%;background:#f7f7f5"></div>`).join("")}</div>${callouts}</div></div>
+  <div class="phone"><div class="screen"><div style="position:relative;margin-top:-30px"><img src="${src}" style="margin:0 0 0 -4px;width:calc(100% + 8px)">${(shot.masks || []).map(([a,b]) => `<div style="position:absolute;left:0;right:0;top:${a/20}%;height:${(b-a)/20}%;background:#f7f7f5"></div>`).join("")}</div>${callouts}</div></div>
   </body></html>`;
 }
 
