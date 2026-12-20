@@ -56,7 +56,12 @@ void main() {
     act: (cubit) => cubit.load(),
     expect: () => const [
       SelectCategoryState(status: LoadStatus.loading),
-      SelectCategoryState(status: LoadStatus.ready, categories: _categories),
+      // The only available category starts selected.
+      SelectCategoryState(
+        status: LoadStatus.ready,
+        categories: _categories,
+        selected: {'1'},
+      ),
     ],
   );
 

@@ -165,7 +165,10 @@ class _FormState extends State<_Form> {
             _ResultCard(result: result),
           ],
           const SizedBox(height: MbSpacing.s6),
-          Text(l10n.adminMarketsAddAllHint, style: t.caption.copyWith(color: c.inkMuted)),
+          Text(
+            l10n.adminMarketsAddAllHint,
+            style: t.caption.copyWith(color: c.inkMuted),
+          ),
           const SizedBox(height: MbSpacing.s2),
           MbButton(
             label: l10n.adminMarketsAddAll,
@@ -223,7 +226,10 @@ class _AllResultCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            l10n.adminMarketsAllDone(result.marketsCreated, result.statesCreated),
+            l10n.adminMarketsAllDone(
+              result.marketsCreated,
+              result.statesCreated,
+            ),
             style: t.title.copyWith(color: c.ink),
           ),
           const SizedBox(height: MbSpacing.s1),

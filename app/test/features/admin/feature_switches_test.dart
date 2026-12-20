@@ -195,7 +195,8 @@ void main() {
           .map((s) => s.value)
           .toList();
       expect(find.text('Paid plans'), findsOneWidget);
-      expect(switches, [true, false, true, false]);
+      // The four set above, then the banner-position switches (on by default).
+      expect(switches, [true, false, true, false, true, true, true]);
     });
 
     testWidgets('flipping a switch saves it', (tester) async {

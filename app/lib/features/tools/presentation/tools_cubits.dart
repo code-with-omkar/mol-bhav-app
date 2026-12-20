@@ -698,6 +698,8 @@ class ReportsCubit extends Cubit<ReportsState> {
         emit(
           state.copyWith(submitStatus: SubmitStatus.failure, failure: failure),
         );
+        // A timed-out request may still have reached the server, so look again.
+        if (failure is NetworkFailure) await _refreshList();
       case Ok(value: final id):
         await _refreshList();
         _startPolling(id);

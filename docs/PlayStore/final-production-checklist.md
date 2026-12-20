@@ -111,7 +111,8 @@ Open bugs: OTP says the code is wrong; password-reset code is not confirmed.
 - [ ] Release build uses real IDs; no "Test Ad" label anywhere
 - [ ] Banner, native and (if enabled) interstitial/rewarded show for Free, never for Pro
 - [ ] Ads never cover buttons or appear on login, checkout or reports screens
-- [ ] AdMob app linked to the Play listing (needed to lift limited serving)
+- [ ] AdMob app linked to the Play listing (needed to lift limited serving). Order: upload `.aab` to Internal testing → publish on Play → AdMob **Add store** → wait for review. See `upload-checklist.md` §6.
+- [ ] Do not tap your own real ads while testing (risk of an AdMob account limit); check layout with test ads
 
 ## 11. Support and legal
 - [ ] Help & Support opens; raise a ticket, ticket thread replies appear

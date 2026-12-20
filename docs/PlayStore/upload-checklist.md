@@ -38,7 +38,11 @@ Package: `com.molbhav.mol_bhav` · Version: `1.0.0+1` · Bundle: `app/build/app/
 - [ ] Install from the Play test link; check: sign-in, Home, Compare, Trends, Estimator, Reports, Suggestion Box, ads show, subscription purchase flow.
 
 ## 6. AdMob (apps.admob.com)
-- [ ] App "Mol Bhav" is "Requires review" with limited serving — click **Add store** and link the Play listing once the app is published.
+- [ ] **Real ads need this order:** upload the `.aab` to Internal testing → publish the app on Play → in AdMob open the app and click **Add store** to link the Play listing → wait for AdMob's review. Until then ads serve in a limited way (or not at all).
+- [ ] App "Mol Bhav" is "Requires review" with limited serving — once the listing is linked and reviewed, the status clears.
+- [ ] Tablet/test APKs built without the real AdMob IDs show Google test ads ("Test Ad"). Only the release `.aab` carries the real IDs.
+- [ ] Never tap your own real ads or load them repeatedly while testing — it can get the AdMob account limited. Use test ads for layout checks.
+- [ ] New ad units can take up to an hour to start serving; a new app may see low ad fill for the first few days.
 - [ ] Ad units: banner `…/1184997184`, native `…/6795530406` (new, can take up to 1 hour), interstitial `…/8963414853`, rewarded `…/5235922835` (video ads off by default).
 - [ ] Add `app-ads.txt` on your developer website if Play asks.
 

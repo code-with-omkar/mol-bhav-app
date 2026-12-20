@@ -107,7 +107,10 @@ class _Content extends StatelessWidget {
             MbListItem(
               icon: categoryIcon(data.categoryCode),
               leading: switch (productImageAsset(data.productCode)) {
-                final image? => MbThumb(icon: MbIcons.opportunity, image: image),
+                final image? => MbThumb(
+                  icon: MbIcons.opportunity,
+                  image: image,
+                ),
                 null => null,
               },
               iconTone: categoryTint(data.categoryCode),

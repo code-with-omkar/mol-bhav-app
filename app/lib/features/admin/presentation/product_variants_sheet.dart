@@ -1,4 +1,5 @@
 import '../../../core/branding/branding.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/error/failure.dart';

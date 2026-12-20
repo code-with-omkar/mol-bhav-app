@@ -1,4 +1,5 @@
 import '../../../core/branding/branding.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -180,11 +181,7 @@ class _SupplierCard extends StatelessWidget {
                 children: [
                   Text(supplier.name, style: t.title.copyWith(color: c.ink)),
                   Text(
-                    [
-                      supplier.code,
-                      supplier.districtName,
-                      ?phone,
-                    ].join(' · '),
+                    [supplier.code, supplier.districtName, ?phone].join(' · '),
                     style: t.caption.copyWith(color: c.inkMuted),
                   ),
                 ],

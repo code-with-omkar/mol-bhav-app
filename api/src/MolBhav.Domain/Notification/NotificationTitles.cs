@@ -7,4 +7,7 @@ public static class NotificationTitles
     public const string PriceAlert = "Price alert triggered";
 
     public const string BuyingOpportunity = "Buying opportunity";
+
+    /// <summary>Sent at once when a requested report is ready; never part of the daily digest.</summary>
+    public const string ReportReady = "Your report is ready";
 }

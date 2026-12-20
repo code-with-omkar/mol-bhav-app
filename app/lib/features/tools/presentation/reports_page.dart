@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/di/injection.dart';
 import '../../../core/error/failure.dart';
@@ -38,6 +39,41 @@ class _ReportsPageState extends State<ReportsPage> {
   late final StreamSubscription<DownloadedFile> _downloads;
   final _interstitials = getIt<InterstitialAds>();
   bool _downloaded = false;
+  String? _downloadingReportId;
+
+  /// Report id → where its file was saved on this phone.
+  static String _fileKey(String id) => 'reports.file.$id';
+
+  /// Opens the copy already on the phone; the file is fetched again only when it is gone.
+  Future<void> _download(ReportsCubit cubit, GeneratedReport report) async {
+    final prefs = getIt<SharedPreferences>();
+    final path = prefs.getString(_fileKey(report.id));
+    if (path != null) {
+      if (await savedFileExists(path)) {
+        final opened = await openSavedFile(
+          path,
+          report.kind == ReportKind.priceHistoryCsv
+              ? 'text/csv'
+              : 'application/pdf',
+        );
+        if (!opened && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                context.l10n.fileSavedNoViewer(
+                  path.split(RegExp(r'[\\/]')).last,
+                ),
+              ),
+            ),
+          );
+        }
+        return;
+      }
+      await prefs.remove(_fileKey(report.id));
+    }
+    _downloadingReportId = report.id;
+    await cubit.download(report);
+  }
 
   @override
   void initState() {
@@ -59,6 +95,12 @@ class _ReportsPageState extends State<ReportsPage> {
       mimeType: file.mimeType,
       bytes: file.bytes,
       noticeTitle: context.l10n.reportDownloadedNotice,
+      onSaved: (path) {
+        final id = _downloadingReportId;
+        if (id != null) {
+          unawaited(getIt<SharedPreferences>().setString(_fileKey(id), path));
+        }
+      },
     );
     if (!opened && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -185,7 +227,7 @@ class _ReportsPageState extends State<ReportsPage> {
                 ),
               },
               onTap: r.status == ReportStatus.ready
-                  ? () => cubit.download(r)
+                  ? () => _download(cubit, r)
                   : null,
             ),
         ],

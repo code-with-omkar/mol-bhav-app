@@ -124,7 +124,9 @@ void main() {
       return tester.pumpApp(
         BlocProvider<SelectCategoryCubit>.value(
           value: cubit,
-          child: const SelectCategoryPage(),
+          // Editing: with a single available category the onboarding flow skips
+          // this page, so the list is only shown when editing.
+          child: const SelectCategoryPage(editing: true),
         ),
       );
     }

@@ -8,6 +8,7 @@ Future<bool> saveAndOpen({
   required String mimeType,
   required Uint8List bytes,
   String? noticeTitle,
+  void Function(String path)? onSaved,
 }) async {
   final blob = web.Blob([bytes.toJS].toJS, web.BlobPropertyBag(type: mimeType));
   final url = web.URL.createObjectURL(blob);
@@ -25,3 +26,8 @@ Future<bool> saveAndOpen({
   );
   return true;
 }
+
+/// A browser download leaves no file the app can find again.
+Future<bool> savedFileExists(String path) async => false;
+
+Future<bool> openSavedFile(String path, String mimeType) async => false;

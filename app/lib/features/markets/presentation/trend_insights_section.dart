@@ -111,10 +111,7 @@ class _Summary extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
-                    label,
-                    style: t.body.copyWith(color: c.inkMuted),
-                  ),
+                  child: Text(label, style: t.body.copyWith(color: c.inkMuted)),
                 ),
                 Text(
                   _signed(value),
@@ -233,9 +230,9 @@ class _DailyTable extends StatelessWidget {
     final c = context.mbColors;
     final t = context.mbText;
     final locale = Localizations.localeOf(context).languageCode;
-    final rows = ([...trend.points]..sort((a, b) => b.date.compareTo(a.date)))
-        .take(14)
-        .toList();
+    final rows = ([
+      ...trend.points,
+    ]..sort((a, b) => b.date.compareTo(a.date))).take(14).toList();
     final head = t.caption.copyWith(color: c.inkMuted);
     Widget cell(String text, {TextStyle? style, TextAlign? align}) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -393,7 +390,9 @@ class _EstimateCard extends StatelessWidget {
           MbTextField(
             label: '${l10n.quantityLabel} (${trend.unit})',
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+            ],
             onChanged: (text) => onQuantity(num.tryParse(text) ?? 0),
           ),
           if (quantity > 0) ...[

@@ -53,11 +53,28 @@ class PriceTrendsPage extends StatefulWidget {
 
 class _PriceTrendsPageState extends State<PriceTrendsPage> {
   List<CatalogProduct> _products = const [];
+  final _scroll = ScrollController();
 
   @override
   void initState() {
     super.initState();
     _loadProducts();
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// A new product replaces the chart at the top, so bring the user back to it.
+  void _scrollToTop() {
+    if (!_scroll.hasClients) return;
+    _scroll.animateTo(
+      0,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+    );
   }
 
   /// Products of the categories the user registered for: what they can
@@ -77,10 +94,8 @@ class _PriceTrendsPageState extends State<PriceTrendsPage> {
     final found = <CatalogProduct>[];
     for (final c in mine) {
       found.addAll(
-        (await catalog.getProducts(c.code)).fold(
-          (_) => const <CatalogProduct>[],
-          (list) => list,
-        ),
+        (await catalog.getProducts(c.code))
+            .fold((_) => const <CatalogProduct>[], (list) => list),
       );
     }
     if (!mounted) return;
@@ -176,6 +191,7 @@ class _PriceTrendsPageState extends State<PriceTrendsPage> {
           final trend = state.data.data;
           const gap = SizedBox(height: 14);
           return ListView(
+            controller: _scroll,
             padding: MbSpacing.screenPadding,
             children: [
               const BannerAdSlot(position: BannerPosition.top),
@@ -326,7 +342,10 @@ class _PriceTrendsPageState extends State<PriceTrendsPage> {
           commodityId: cubit.commodityId ?? '',
           marketId: cubit.marketId ?? '',
           related: _relatedProducts(cubit.commodityId ?? ''),
-          onSelectProduct: (id) => cubit.select(commodityId: id),
+          onSelectProduct: (id) {
+            _scrollToTop();
+            cubit.select(commodityId: id);
+          },
         ),
       gap,
       const BannerAdSlot(position: BannerPosition.middle),
