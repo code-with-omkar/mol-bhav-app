@@ -11,7 +11,7 @@ namespace MolBhav.Api.Setup;
 /// </summary>
 internal static class LegalPages
 {
-    private const string Updated = "30 November 2026";
+    private const string Updated = "21 December 2026";
 
     public static void MapLegalPages(this IEndpointRouteBuilder endpoints)
     {
@@ -87,7 +87,7 @@ internal static class LegalPages
           <li><strong>Profile:</strong> business type, state, district, language and the product categories you choose.</li>
           <li><strong>What you do in the app:</strong> watchlist, alerts, procurement requirements, reports, support messages and notification settings.</li>
           <li><strong>Device:</strong> a notification token, if you allow notifications, and technical records such as IP address and request logs.</li>
-          <li><strong>Advertising:</strong> the advertising partner may read your device's advertising identifier to show ads.</li>
+          <li><strong>Advertising:</strong> Google AdMob, our advertising partner, receives your device's advertising identifier, your approximate location (worked out from your IP address), your interactions with the app and crash and diagnostic information, to show and measure ads and keep them secure.</li>
         </ul>
 
         <h2>Why we use it</h2>
@@ -96,7 +96,6 @@ internal static class LegalPages
         <h2>Who else handles it</h2>
         <ul>
           <li>MSG91, to send verification codes and messages.</li>
-          <li>Meta (WhatsApp), if you turn on WhatsApp alerts.</li>
           <li>Google, for sign-in, notifications and advertising.</li>
           <li>Our hosting provider.</li>
           <li>A payment provider, once paid plans are offered.</li>
