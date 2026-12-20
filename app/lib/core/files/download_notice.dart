@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart' show Color;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:open_filex/open_filex.dart';
 
@@ -53,6 +54,9 @@ class DownloadNotice {
             channelDescription: 'Reports and files saved to this phone',
             importance: Importance.defaultImportance,
             priority: Priority.defaultPriority,
+            // Coloured logo beside the text, brand green behind the sprout.
+            largeIcon: DrawableResourceAndroidBitmap('ic_notification_large'),
+            color: Color(0xFF1F6F4A),
           ),
         ),
       );

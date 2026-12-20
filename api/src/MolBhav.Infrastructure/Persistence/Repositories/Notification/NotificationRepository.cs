@@ -9,4 +9,12 @@ internal sealed class NotificationRepository(MolBhavDbContext dbContext) : Repos
 {
     public Task<NotificationMessage?> GetByProviderMessageIdAsync(string providerMessageId, CancellationToken cancellationToken = default) =>
         Set.FirstOrDefaultAsync(n => n.ProviderMessageId == providerMessageId, cancellationToken);
+
+    public async Task<IReadOnlyList<NotificationMessage>> GetPendingAlertPushesAsync(CancellationToken cancellationToken = default) =>
+        await Set
+            .Where(n => n.Status == NotificationStatus.Pending
+                && n.Channel == NotificationChannel.Push
+                && (n.Title == NotificationTitles.PriceAlert || n.Title == NotificationTitles.BuyingOpportunity))
+            .OrderBy(n => n.CreatedAtUtc)
+            .ToListAsync(cancellationToken);
 }

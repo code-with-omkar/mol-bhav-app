@@ -14,14 +14,25 @@ public sealed class PasswordResetOptions
     /// <summary>Off by default: switch on once a channel can really deliver codes.</summary>
     public bool Enabled { get; set; }
 
-    /// <summary><c>WhatsApp</c>, or <c>Log</c> (Development only: the code is written to the API log).</summary>
-    public string Channel { get; set; } = "WhatsApp";
+    /// <summary><c>Sms</c> (the same MSG91 SMS sender as OTP login), <c>WhatsApp</c>, or <c>Log</c> (Development only:
+    /// the code is written to the API log).</summary>
+    public string Channel { get; set; } = "Sms";
 
     /// <summary>An approved Meta template of the <b>Authentication</b> category.</summary>
     public string TemplateName { get; set; } = "molbhav_otp";
 
     /// <summary>Language code exactly as approved, e.g. <c>en</c> or <c>en_US</c>.</summary>
     public string TemplateLanguage { get; set; } = "en";
+}
+
+/// <summary>Sends the reset code as an SMS through the OTP sender, so it uses the same DLT-registered sender ID and
+/// template as OTP login.</summary>
+internal sealed class SmsPasswordResetSender(IOtpSender otpSender) : IPasswordResetCodeSender
+{
+    public bool IsEnabled => true;
+
+    public Task SendAsync(PhoneNumber phoneNumber, string code, CancellationToken cancellationToken = default) =>
+        otpSender.SendAsync(phoneNumber, code, cancellationToken);
 }
 
 internal sealed class DisabledPasswordResetSender : IPasswordResetCodeSender

@@ -505,6 +505,13 @@ public static class DependencyInjection
         services.AddSingleton<IOpportunitySettings>(sp => sp.GetRequiredService<IOptions<OpportunityOptions>>().Value);
         services.AddHostedService<OpportunityScanBackgroundService>();
 
+        services.AddOptions<NotificationDigestOptions>()
+            .Bind(configuration.GetSection(NotificationDigestOptions.SectionName))
+            .Validate(o => o.TryGetRunTime(out _), "NotificationDigest:DailyRunTimeIst must be HH:mm.")
+            .Validate(o => o.PollMinutes is >= 1 and <= 1440, "NotificationDigest:PollMinutes must be between 1 and 1440.")
+            .ValidateOnStart();
+        services.AddHostedService<NotificationDigestBackgroundService>();
+
         return services;
     }
 
@@ -632,6 +639,20 @@ public static class DependencyInjection
 
             services.AddSingleton<IPasswordResetCodeSender, LoggingPasswordResetSender>();
         }
+        else if (string.Equals(passwordReset.Channel, "Sms", StringComparison.OrdinalIgnoreCase))
+        {
+            // Needs the real SMS sender below, so OTP login must be on with the MSG91 provider.
+            var smsLoginMethods = configuration.GetSection(LoginMethodsOptions.SectionName).Get<LoginMethodsOptions>() ?? new LoginMethodsOptions();
+            var smsDelivery = configuration.GetSection(OtpDeliveryOptions.SectionName).Get<OtpDeliveryOptions>() ?? new OtpDeliveryOptions();
+            if (!smsLoginMethods.Otp || smsDelivery.Provider != OtpDeliveryProviders.Msg91)
+            {
+                throw new InvalidOperationException(
+                    $"{PasswordResetOptions.SectionName}:Channel 'Sms' needs {LoginMethodsOptions.SectionName}:Otp=true and " +
+                    $"{OtpDeliveryOptions.SectionName}:Provider='{OtpDeliveryProviders.Msg91}'.");
+            }
+
+            services.AddSingleton<IPasswordResetCodeSender, SmsPasswordResetSender>();
+        }
         else if (string.Equals(passwordReset.Channel, "WhatsApp", StringComparison.OrdinalIgnoreCase)
             && configuration.GetSection(WhatsAppOptions.SectionName).Get<WhatsAppOptions>() is { IsConfigured: true })
         {
@@ -640,7 +661,7 @@ public static class DependencyInjection
         else
         {
             throw new InvalidOperationException(
-                $"{PasswordResetOptions.SectionName}:Channel must be 'WhatsApp' (with {WhatsAppOptions.SectionName} configured) or, in Development, 'Log'.");
+                $"{PasswordResetOptions.SectionName}:Channel must be 'Sms', 'WhatsApp' (with {WhatsAppOptions.SectionName} configured) or, in Development, 'Log'.");
         }
 
         var loginMethods = configuration.GetSection(LoginMethodsOptions.SectionName).Get<LoginMethodsOptions>() ?? new LoginMethodsOptions();

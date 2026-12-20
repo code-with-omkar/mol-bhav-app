@@ -237,6 +237,46 @@ class MarketsRepositoryImpl implements MarketsRepository {
   });
 
   @override
+  Future<Result<String?>> findMarketFor(
+    String commodityId, {
+    String? preferredMarketId,
+    String? likeCommodityId,
+  }) => runApiCall(() async {
+    final rows = [
+      for (final r in await _remote.getLatestPrices(commodityId))
+        r as Map<String, dynamic>,
+    ];
+    if (rows.isEmpty) return null;
+    if (preferredMarketId != null &&
+        rows.any((r) => r.strOrNull('locationId') == preferredMarketId)) {
+      return preferredMarketId;
+    }
+    // Stay in the state the person was looking at when the product trades
+    // there; otherwise the cheapest market anywhere.
+    String? state;
+    if (preferredMarketId != null && likeCommodityId != null) {
+      final old = await _remote.getMarketPrice(
+        likeCommodityId,
+        preferredMarketId,
+      );
+      state = (old.firstOrNull as Map<String, dynamic>?)?.strOrNull(
+        'stateName',
+      );
+    }
+    final local = state == null
+        ? const <Map<String, dynamic>>[]
+        : [
+            for (final r in rows)
+              if (r.strOrNull('stateName') == state) r,
+          ];
+    final pool = local.isEmpty ? rows : local;
+    final best = pool.reduce(
+      (a, b) => (a['modalPrice'] as num) <= (b['modalPrice'] as num) ? a : b,
+    );
+    return best.strOrNull('locationId');
+  });
+
+  @override
   Future<Result<PriceTrend>> getTrend(
     String commodityId,
     String marketId,

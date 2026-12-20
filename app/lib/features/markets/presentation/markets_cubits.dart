@@ -379,6 +379,7 @@ class PriceTrendsCubit extends Cubit<PriceTrendsState> {
   final GetPriceTrend _getTrend;
   String? _commodityId;
   String? _marketId;
+  int _selectToken = 0;
 
   String? get commodityId => _commodityId;
   String? get marketId => _marketId;
@@ -391,15 +392,29 @@ class PriceTrendsCubit extends Cubit<PriceTrendsState> {
 
   /// Another product and/or market, keeping the range. The old chart stays
   /// until the new one arrives.
-  Future<void> select({String? commodityId, String? marketId}) {
-    if ((commodityId ?? _commodityId) == _commodityId &&
-        (marketId ?? _marketId) == _marketId) {
-      return Future.value();
+  Future<void> select({String? commodityId, String? marketId}) async {
+    final newCommodity = commodityId ?? _commodityId;
+    var newMarket = marketId ?? _marketId;
+    if (newCommodity == _commodityId && newMarket == _marketId) return;
+    final token = ++_selectToken;
+    // A new product may not trade in the market on screen, which left an
+    // empty chart. Move to a market that has a price for it.
+    if (marketId == null &&
+        newCommodity != null &&
+        newCommodity != _commodityId) {
+      final found = await _getTrend.marketFor(
+        newCommodity,
+        preferredMarketId: _marketId,
+        likeCommodityId: _commodityId,
+      );
+      // Superseded by a later tap, or the screen is gone.
+      if (isClosed || token != _selectToken) return;
+      newMarket = found.fold((_) => newMarket, (id) => id ?? newMarket);
     }
     // Related markets belong to one product: a new product starts from its
     // own data, not from the old product's market list.
-    _commodityId = commodityId ?? _commodityId;
-    _marketId = marketId ?? _marketId;
+    _commodityId = newCommodity;
+    _marketId = newMarket;
     return _fetch();
   }
 

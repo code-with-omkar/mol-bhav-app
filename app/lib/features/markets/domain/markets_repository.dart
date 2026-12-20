@@ -27,6 +27,16 @@ abstract interface class MarketsRepository {
     TrendRange range,
   );
 
+  /// A market that has a price for [commodityId]: [preferredMarketId] when it
+  /// does, else the cheapest one in the same state as that market on
+  /// [likeCommodityId], else the cheapest anywhere. `null` when no market
+  /// has a price for the product.
+  Future<Result<String?>> findMarketFor(
+    String commodityId, {
+    String? preferredMarketId,
+    String? likeCommodityId,
+  });
+
   Future<Result<BuyingOpportunity>> getOpportunity(String id);
 }
 
@@ -70,6 +80,16 @@ class GetPriceTrend {
     String marketId,
     TrendRange range,
   ) => _repository.getTrend(commodityId, marketId, range);
+
+  Future<Result<String?>> marketFor(
+    String commodityId, {
+    String? preferredMarketId,
+    String? likeCommodityId,
+  }) => _repository.findMarketFor(
+    commodityId,
+    preferredMarketId: preferredMarketId,
+    likeCommodityId: likeCommodityId,
+  );
 }
 
 @injectable

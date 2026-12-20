@@ -10,22 +10,19 @@ using MolBhav.Domain.Notification;
 
 namespace MolBhav.Application.Features.Notification.SendAlertNotification;
 
-/// <summary>Reacts to a triggered price-move alert (BRD §15) by notifying the user on each channel they chose for
-/// alerts: push (on unless switched off) and WhatsApp (opt-in). Each channel gets its own notification row so a
-/// failure on one never hides delivery on the other. Runs outside <c>UnitOfWorkBehavior</c> (dispatched from the
-/// outbox, not through MediatR), so it commits its own unit of work.</summary>
+/// <summary>Reacts to a triggered price-move alert (BRD §15) by saving it to the user's inbox as an unsent push (unless
+/// they switched alert push off). Nothing is sent here: the daily digest folds the day's alerts and opportunities into
+/// one push. Runs outside <c>UnitOfWorkBehavior</c> (dispatched from the outbox, not through MediatR), so it commits
+/// its own unit of work.</summary>
 internal sealed class AlertNotificationHandler(
     IProductRepository products,
     IMandiRepository mandis,
     ISupplierRepository suppliers,
     INotificationRepository notifications,
     INotificationPreferencesRepository preferences,
-    INotificationSender sender,
-    INotificationChannels availableChannels,
-    IUnitOfWork unitOfWork,
-    TimeProvider timeProvider) : IDomainEventHandler<AlertTriggeredDomainEvent>
+    IUnitOfWork unitOfWork) : IDomainEventHandler<AlertTriggeredDomainEvent>
 {
-    public const string Title = "Price alert triggered";
+    public const string Title = NotificationTitles.PriceAlert;
 
     // Notifications go out in English, like buying opportunities.
     private const string Language = "en";
@@ -33,7 +30,7 @@ internal sealed class AlertNotificationHandler(
     public async Task HandleAsync(AlertTriggeredDomainEvent domainEvent, CancellationToken cancellationToken)
     {
         var prefs = await preferences.GetByUserIdAsync(domainEvent.UserId, cancellationToken);
-        var channels = AlertChannels.For(prefs, availableChannels.WhatsAppAvailable);
+        var channels = AlertChannels.For(prefs);
         if (channels.Count == 0)
         {
             return;
@@ -51,7 +48,6 @@ internal sealed class AlertNotificationHandler(
             }
 
             notification.Value.PointTo(target);
-            await DispatchAsync.SendAndMarkAsync(notification.Value, sender, timeProvider, cancellationToken);
             notifications.Add(notification.Value);
         }
 

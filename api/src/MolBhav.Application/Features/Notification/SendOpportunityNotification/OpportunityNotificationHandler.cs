@@ -9,18 +9,16 @@ using MolBhav.Domain.Notification;
 
 namespace MolBhav.Application.Features.Notification.SendOpportunityNotification;
 
-/// <summary>Tells the user about a cheaper market (push and/or WhatsApp, per their alert switches). Runs from the
-/// outbox like <c>AlertNotificationHandler</c>, so it commits its own unit of work.</summary>
+/// <summary>Saves a cheaper-market opportunity to the user's inbox as an unsent push (unless they switched alert push
+/// off); the daily digest sends it. Runs from the outbox like <c>AlertNotificationHandler</c>, so it commits its own
+/// unit of work.</summary>
 internal sealed class OpportunityNotificationHandler(
     IMarketOpportunityReadService opportunities,
     INotificationRepository notifications,
     INotificationPreferencesRepository preferences,
-    INotificationSender sender,
-    INotificationChannels availableChannels,
-    IUnitOfWork unitOfWork,
-    TimeProvider timeProvider) : IDomainEventHandler<MarketOpportunityFoundDomainEvent>
+    IUnitOfWork unitOfWork) : IDomainEventHandler<MarketOpportunityFoundDomainEvent>
 {
-    public const string Title = "Buying opportunity";
+    public const string Title = NotificationTitles.BuyingOpportunity;
 
     // Notifications go out in English, like price alerts.
     private static readonly LanguagePreference English = new("en", "en");
@@ -28,7 +26,7 @@ internal sealed class OpportunityNotificationHandler(
     public async Task HandleAsync(MarketOpportunityFoundDomainEvent domainEvent, CancellationToken cancellationToken)
     {
         var prefs = await preferences.GetByUserIdAsync(domainEvent.UserId, cancellationToken);
-        var channels = AlertChannels.For(prefs, availableChannels.WhatsAppAvailable);
+        var channels = AlertChannels.For(prefs);
         if (channels.Count == 0)
         {
             return;
@@ -59,7 +57,6 @@ internal sealed class OpportunityNotificationHandler(
                 continue;
             }
 
-            await DispatchAsync.SendAndMarkAsync(notification.Value, sender, timeProvider, cancellationToken);
             notifications.Add(notification.Value);
         }
 
