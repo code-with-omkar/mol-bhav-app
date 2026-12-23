@@ -24,12 +24,16 @@ namespace MolBhav.Infrastructure.Ingestion;
 internal sealed partial class AgmarknetIngestionSourceAdapter(
     IHttpClientFactory httpClientFactory,
     IOptions<AgmarknetOptions> options,
-    ILogger<AgmarknetIngestionSourceAdapter> logger) : IIngestionSourceAdapter
+    ILogger<AgmarknetIngestionSourceAdapter> logger,
+    TimeProvider? timeProvider = null) : IIngestionSourceAdapter
 {
     public const string SourceCode = "agmarknet";
     public const string HttpClientName = "agmarknet";
     public const string BaseAddress = "https://api.data.gov.in";
+    // The "current" dataset only ever holds the latest day and ignores the date filter; past days come from the
+    // history dataset, whose filter and field names are capitalised.
     private const string ResourceId = "9ef84268-d588-465a-a308-a864a43d0070";
+    private const string HistoryResourceId = "35985678-0d79-46b4-9ed6-6f13308a1d24";
 
     public async Task<IngestionFetchResult> FetchAsync(IngestionFetchRequest request, CancellationToken cancellationToken = default)
     {
@@ -78,14 +82,40 @@ internal sealed partial class AgmarknetIngestionSourceAdapter(
         var commoditiesSeen = filter.IsEmpty ? new HashSet<string>(StringComparer.OrdinalIgnoreCase) : null;
         var marketsSeen = filter.IsEmpty ? new HashSet<FeedMarket>() : null;
 
+        // Today's and yesterday's pulls try the current dataset first (it is published sooner) and go to history only
+        // when it no longer holds that day. Older days are only in history.
+        var today = IngestionDates.TodayIst((timeProvider ?? TimeProvider.System).GetUtcNow());
+        var isRecent = request.AsOfDate >= today.AddDays(-1);
+
+        IEnumerable<(bool History, string? State, string? Commodity, string? Market)> Requests()
+        {
+            if (isRecent)
+            {
+                foreach (var (state, commodity, market) in passes)
+                {
+                    yield return (false, state, commodity, market);
+                }
+
+                if (allRecords.Exists(r => r.RecordDate == request.AsOfDate))
+                {
+                    yield break;
+                }
+            }
+
+            foreach (var (state, commodity, market) in passes)
+            {
+                yield return (true, state, commodity, market);
+            }
+        }
+
         try
         {
-            foreach (var (state, commodity, market) in passes)
+            foreach (var (history, state, commodity, market) in Requests())
             {
                 var offset = 0;
                 while (true)
                 {
-                    var url = BuildUrl(opts.ApiKey, dateFilter, state, commodity, market, opts.PageSize, offset);
+                    var url = BuildUrl(opts.ApiKey, history, dateFilter, state, commodity, market, opts.PageSize, offset);
                     AgmarknetResponse? response;
 
                     try
@@ -399,24 +429,27 @@ internal sealed partial class AgmarknetIngestionSourceAdapter(
     /// <summary>An empty filter list means "all": one pass with no constraint (<c>null</c>).</summary>
     private static IEnumerable<string?> OrAll(IReadOnlyList<string> names) => names.Count == 0 ? [null] : names;
 
-    private static string BuildUrl(string apiKey, string dateFilter, string? state, string? commodity, string? market, int limit, int offset)
+    private static string BuildUrl(string apiKey, bool history, string dateFilter, string? state, string? commodity, string? market, int limit, int offset)
     {
         // date filter value contains "/" which must be encoded.
         var encodedDate = Uri.EscapeDataString(dateFilter);
-        var url = $"/resource/{ResourceId}?api-key={Uri.EscapeDataString(apiKey)}&format=json&limit={limit}&offset={offset}&filters%5Barrival_date%5D={encodedDate}";
+        var (resource, dateField, stateField, commodityField, marketField) = history
+            ? (HistoryResourceId, "Arrival_Date", "State", "Commodity", "Market")
+            : (ResourceId, "arrival_date", "state.keyword", "commodity", "market");
+        var url = $"/resource/{resource}?api-key={Uri.EscapeDataString(apiKey)}&format=json&limit={limit}&offset={offset}&filters%5B{dateField}%5D={encodedDate}";
         if (state is not null)
         {
-            url += $"&filters%5Bstate.keyword%5D={Uri.EscapeDataString(state)}";
+            url += $"&filters%5B{stateField}%5D={Uri.EscapeDataString(state)}";
         }
 
         if (commodity is not null)
         {
-            url += $"&filters%5Bcommodity%5D={Uri.EscapeDataString(commodity)}";
+            url += $"&filters%5B{commodityField}%5D={Uri.EscapeDataString(commodity)}";
         }
 
         if (market is not null)
         {
-            url += $"&filters%5Bmarket%5D={Uri.EscapeDataString(market)}";
+            url += $"&filters%5B{marketField}%5D={Uri.EscapeDataString(market)}";
         }
 
         return url;

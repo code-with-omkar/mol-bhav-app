@@ -65,7 +65,8 @@ public sealed class AgmarknetRetryTests
         double maxDelaySeconds = 0,
         double attemptTimeoutSeconds = 40,
         double runBudgetSeconds = 240,
-        int breakerMinimumThroughput = 4) => new(
+        int breakerMinimumThroughput = 4,
+        string today = "2026-10-15") => new(
         new StubFactory(handler),
         Options.Create(new AgmarknetOptions
         {
@@ -79,7 +80,38 @@ public sealed class AgmarknetRetryTests
             RunBudgetSeconds = runBudgetSeconds,
             BreakerMinimumThroughput = breakerMinimumThroughput,
         }),
-        NullLogger<AgmarknetIngestionSourceAdapter>.Instance);
+        NullLogger<AgmarknetIngestionSourceAdapter>.Instance,
+        new FixedClock(DateTimeOffset.Parse($"{today}T06:00:00Z", System.Globalization.CultureInfo.InvariantCulture)));
+
+    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
+
+    [Fact]
+    public async Task An_older_date_is_read_from_the_history_dataset_with_its_own_filter_names()
+    {
+        var handler = new ScriptedHandler(() => Ok(Page(1)));
+
+        await RunFiltered(CreateAdapter(handler, today: "2026-10-30"), states: ["Maharashtra"]);
+
+        Assert.Single(handler.Urls);
+        Assert.StartsWith("/resource/35985678-", handler.Urls[0], StringComparison.Ordinal);
+        Assert.Contains("filters%5BArrival_Date%5D=15%2F10%2F2026", handler.Urls[0], StringComparison.Ordinal);
+        Assert.Contains("filters%5BState%5D=Maharashtra", handler.Urls[0], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_recent_date_the_current_dataset_no_longer_holds_falls_back_to_history()
+    {
+        var handler = new ScriptedHandler(() => Ok(Page(1)));
+
+        var result = await Run(CreateAdapter(handler, today: "2026-10-16"));
+
+        Assert.True(result.IsSuccess, result.FailureReason);
+        Assert.InRange(handler.Urls.Count, 1, 2);
+        Assert.StartsWith("/resource/9ef84268-", handler.Urls[0], StringComparison.Ordinal);
+    }
 
     private static Task<MolBhav.Application.Abstractions.Ingestion.IngestionFetchResult> RunFiltered(
         AgmarknetIngestionSourceAdapter adapter, string[]? states = null, string[]? commodities = null, string[]? markets = null) =>
