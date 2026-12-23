@@ -33,18 +33,19 @@ internal static class LegalPages
               <meta charset="utf-8">
               <meta name="viewport" content="width=device-width, initial-scale=1">
               <title>{{title}}</title>
+              <link rel="icon" type="image/png" href="{{LegalLogo.IconUri}}">
               <style>
-                :root { --green: #168447; --green-dark: #126e3b; --amber: #f39a35; --navy: #172b2a; --ink: #1b2420; --muted: #5c6660; --line: #e3e7e3; --soft: #e7f4e9; --bg: #f7f8f5; }
+                :root { --green: #1F6F4A; --green-dark: #14583A; --amber: #F2A62B; --navy: #14261F; --ink: #14261F; --muted: #5c6660; --line: #e3e7e3; --soft: #EEF6E2; --bg: #FBF8F1; }
                 * { box-sizing: border-box; }
                 body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.65; color: var(--ink); background: var(--bg); }
                 header { background: var(--bg); border-bottom: 1px solid var(--line); }
                 .bar { max-width: 46rem; margin: 0 auto; padding: .75rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-                .brand img { display: block; height: 44px; width: auto; }
+                .brand img { display: block; height: 46px; width: auto; }
                 nav { display: flex; gap: .5rem; }
                 nav a { color: var(--green-dark); text-decoration: none; font-size: .9rem; font-weight: 600; padding: .4rem .85rem; border-radius: 999px; border: 1px solid var(--line); background: #fff; }
                 nav a:hover { background: var(--soft); border-color: var(--green); }
                 main { max-width: 46rem; margin: 1.5rem auto; padding: 0 1rem 2rem; }
-                .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 1.5rem 1.25rem; box-shadow: 0 1px 2px rgba(23,43,42,.06), 0 4px 12px rgba(23,43,42,.06); }
+                .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 1.5rem 1.25rem; box-shadow: 0 1px 2px rgba(20,38,31,.06), 0 4px 12px rgba(20,38,31,.06); }
                 h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 .25rem; color: var(--navy); }
                 .updated { display: inline-block; margin: 0 0 1rem; padding: .15rem .6rem; font-size: .85rem; color: var(--green-dark); background: var(--soft); border-radius: 999px; }
                 h2 { font-size: 1.1rem; margin: 1.75rem 0 .4rem; padding-left: .6rem; border-left: 4px solid var(--green); color: var(--navy); }
@@ -74,7 +75,8 @@ internal static class LegalPages
     private static string Mail(string email)
     {
         var safe = WebUtility.HtmlEncode(email);
-        return $"<a href=\"mailto:{safe}\">{safe}</a>";
+        // The comments stop Cloudflare hiding the address behind a script, which this page's policy would block.
+        return $"<!--email_off--><a href=\"mailto:{safe}\">{safe}</a><!--/email_off-->";
     }
 
     private static string Privacy(string email) => $"""
