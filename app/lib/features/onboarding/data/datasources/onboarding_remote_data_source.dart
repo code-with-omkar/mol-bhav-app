@@ -18,8 +18,6 @@ const _kBusinessTypes = [
   BusinessTypeModel(id: 'Wholesaler', name: 'Wholesaler'),
   BusinessTypeModel(id: 'Farmer', name: 'Farmer'),
   BusinessTypeModel(id: 'Processor', name: 'Processor'),
-  BusinessTypeModel(id: 'Civil Contractor', name: 'Civil Contractor'),
-  BusinessTypeModel(id: 'Builder', name: 'Builder'),
   BusinessTypeModel(id: 'Other', name: 'Other'),
 ];
 

@@ -11,7 +11,7 @@ namespace MolBhav.Api.Setup;
 /// </summary>
 internal static class LegalPages
 {
-    private const string Updated = "21 December 2026";
+    private const string Updated = "23 December 2026";
 
     public static void MapLegalPages(this IEndpointRouteBuilder endpoints)
     {
@@ -79,6 +79,14 @@ internal static class LegalPages
 
     private static string Privacy(string email) => $"""
         <p>MolBhav shows market (mandi) prices and sends price alerts. It is run by JagTech.</p>
+
+        <h2>Official sources and disclaimer</h2>
+        <p>MolBhav is an independent app. It does not represent any government entity, and it is not affiliated with, endorsed by or run by one.</p>
+        <p>Mandi prices shown in MolBhav come from public data published by the Government of India. Official sources:</p>
+        <ul>
+          <li>Agmarknet: <a href="https://agmarknet.gov.in">https://agmarknet.gov.in</a></li>
+          <li>Open Government Data Platform India: <a href="https://www.data.gov.in">https://www.data.gov.in</a></li>
+        </ul>
 
         <h2>What we collect</h2>
         <ul>
