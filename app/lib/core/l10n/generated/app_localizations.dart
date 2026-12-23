@@ -6737,6 +6737,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some product photos are from Wikimedia Commons, cropped and resized. Tap a photo to see its source and licence.'**
   String get photoCreditsNote;
+
+  /// No description provided for @dataSourcesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Data sources & disclaimer'**
+  String get dataSourcesTitle;
+
+  /// No description provided for @governmentDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'MolBhav is a privately operated app. It is not affiliated with, endorsed by, or authorised by any government entity, and does not provide government services.'**
+  String get governmentDisclaimer;
+
+  /// No description provided for @dataSourcesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Government information shown in the app comes from these official sources. Construction material prices come from regional suppliers and hubs.'**
+  String get dataSourcesIntro;
+
+  /// No description provided for @linkOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the link.'**
+  String get linkOpenFailed;
 }
 
 class _AppLocalizationsDelegate

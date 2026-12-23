@@ -26,6 +26,12 @@ Package: `com.molbhav.mol_bhav` · Version: `1.0.0+1` · Bundle: `app/build/app/
 - [ ] App access: login needed — give reviewers a test phone number and how the OTP works (or a test account).
 - [ ] Content rating questionnaire, target audience (18+), news app: No, government app: No, financial features: none.
 
+## 3a. Government information rejection and app links (version 1.0.2+3)
+- [ ] Set `DeepLinks__AndroidSha256Fingerprints` on the API (Play Console → App signing → *App signing key certificate*), restart it, and check `https://molbhav-api.jagtech.in/.well-known/assetlinks.json` returns 200.
+- [ ] Paste the updated full description from `listing-en|hi|mr.md` (it now links the official sources).
+- [ ] App access: tell the reviewer that "Data sources & disclaimer" is on the sign-in screen and under More.
+- [ ] Build with the usual release settings (API address, AdMob IDs), upload, then Publishing overview → Send for review.
+
 ## 4. Subscriptions (optional for v1 — can be added during the 14-day closed test)
 - [ ] Create product ID `molbhav_pro` with a base plan and price.
 - [ ] Link a Play service account to the API for receipt checks (see the payment setup notes).

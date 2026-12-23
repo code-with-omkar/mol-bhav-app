@@ -32,6 +32,7 @@ internal static class WebApplicationExtensions
 
         app.MapControllers();
         app.MapLegalPages();
+        app.MapDeepLinkPages();
 
         app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false })
             .AllowAnonymous()

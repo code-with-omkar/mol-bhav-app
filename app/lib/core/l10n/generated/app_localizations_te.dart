@@ -3819,4 +3819,18 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get photoCreditsNote =>
       'Some product photos are from Wikimedia Commons, cropped and resized. Tap a photo to see its source and licence.';
+
+  @override
+  String get dataSourcesTitle => 'డేటా మూలాలు మరియు నిరాకరణ';
+
+  @override
+  String get governmentDisclaimer =>
+      'MolBhav ప్రైవేట్‌గా నిర్వహించే యాప్. ఇది ఏ ప్రభుత్వ సంస్థతోనూ అనుబంధం, ఆమోదం లేదా అధికారం కలిగి లేదు, ప్రభుత్వ సేవలను అందించదు.';
+
+  @override
+  String get dataSourcesIntro =>
+      'యాప్‌లో చూపే ప్రభుత్వ సమాచారం ఈ అధికారిక మూలాల నుండి వస్తుంది. నిర్మాణ సామగ్రి ధరలు ప్రాంతీయ సరఫరాదారులు మరియు హబ్‌ల నుండి వస్తాయి.';
+
+  @override
+  String get linkOpenFailed => 'లింక్ తెరవలేకపోయాము.';
 }

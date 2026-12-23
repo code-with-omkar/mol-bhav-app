@@ -3821,4 +3821,18 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get photoCreditsNote =>
       'Some product photos are from Wikimedia Commons, cropped and resized. Tap a photo to see its source and licence.';
+
+  @override
+  String get dataSourcesTitle => 'தரவு மூலங்கள் மற்றும் பொறுப்புத் துறப்பு';
+
+  @override
+  String get governmentDisclaimer =>
+      'MolBhav தனியாரால் இயக்கப்படும் செயலி. இது எந்த அரசு அமைப்புடனும் இணைக்கப்பட்டதோ, அங்கீகரிக்கப்பட்டதோ அல்ல; அரசு சேவைகளையும் வழங்குவதில்லை.';
+
+  @override
+  String get dataSourcesIntro =>
+      'செயலியில் காட்டப்படும் அரசுத் தகவல்கள் இந்த அதிகாரப்பூர்வ மூலங்களிலிருந்து பெறப்படுகின்றன. கட்டுமானப் பொருள் விலைகள் பிராந்திய விநியோகஸ்தர்கள் மற்றும் மையங்களிலிருந்து வருகின்றன.';
+
+  @override
+  String get linkOpenFailed => 'இணைப்பைத் திறக்க முடியவில்லை.';
 }

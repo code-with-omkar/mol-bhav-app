@@ -118,7 +118,8 @@ flutter run \
 `{DEEP_LINK_BASE}/p/{productId}?mandi={mandiId}` opens the comparison screen
 for that product with the mandi badged; opened while logged out, the router
 carries `?from=` through Login and returns there afterwards. With
-`DEEP_LINK_BASE` unset (the default) shares carry the Play Store link instead
+`DEEP_LINK_BASE` defined as empty (it defaults to
+`https://molbhav-api.jagtech.in`) shares carry the Play Store link instead
 and the `/p/` route is not registered.
 
 **Both association files must be served from the site root over HTTPS with

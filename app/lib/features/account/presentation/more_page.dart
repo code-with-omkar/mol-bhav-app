@@ -15,6 +15,7 @@ import '../../../core/settings/weather_feature.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/session/admin_mode.dart';
 import '../../../core/share/deep_link_config.dart';
+import '../../support/presentation/data_sources_page.dart';
 import '../../app_features/domain/app_features.dart';
 import '../../app_features/presentation/feature_switches_cubit.dart';
 import '../../../core/theme/app_theme.dart';
@@ -257,6 +258,11 @@ class _Content extends StatelessWidget {
               icon: MbIcons.help,
               title: l10n.helpSupport,
               onTap: () => context.go(AppRoutes.helpSupport),
+            ),
+            MbListItem(
+              icon: MbIcons.shield,
+              title: l10n.dataSourcesTitle,
+              onTap: () => DataSourcesPage.open(context),
             ),
             MbListItem(
               icon: MbIcons.report,

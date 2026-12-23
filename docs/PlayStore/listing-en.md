@@ -21,6 +21,10 @@ What you can do
 Built for farmers, traders and buyers
 Prices come from public mandi price data published by the Government of India (Agmarknet) and are refreshed once a day. MolBhav is an independent app and is not run by or connected to any government body.
 
+Official sources of government information:
+- Agmarknet: https://agmarknet.gov.in
+- Open Government Data Platform India: https://www.data.gov.in
+
 Free to use. The app shows ads. A Pro plan that removes ads may be offered later.
 
 Your data

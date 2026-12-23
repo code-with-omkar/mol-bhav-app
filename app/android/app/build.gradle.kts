@@ -50,10 +50,10 @@ android {
         // Host for the App Links intent-filter. A manifest cannot read a Dart
         // define, so the host is a build property: pass it alongside
         // --dart-define=DEEP_LINK_BASE (e.g. -Pdeep_link_host=app.jagtech.in).
-        // The placeholder default is a host nobody owns, so an unconfigured
-        // build verifies nothing and claims no links.
+        // The default is the API host, matching DeepLinkConfig.base: change
+        // both together.
         manifestPlaceholders["deepLinkHost"] =
-            (project.findProperty("deep_link_host") as String?) ?: "invalid.example"
+            (project.findProperty("deep_link_host") as String?) ?: "molbhav-api.jagtech.in"
 
         // AdMob app id. Defaults to Google's sample id, which only ever serves
         // test ads; release builds pass the real one: -Padmob_app_id=ca-app-pub-…~…

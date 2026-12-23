@@ -3819,4 +3819,18 @@ class AppLocalizationsKn extends AppLocalizations {
   @override
   String get photoCreditsNote =>
       'Some product photos are from Wikimedia Commons, cropped and resized. Tap a photo to see its source and licence.';
+
+  @override
+  String get dataSourcesTitle => 'ಡೇಟಾ ಮೂಲಗಳು ಮತ್ತು ಹಕ್ಕು ನಿರಾಕರಣೆ';
+
+  @override
+  String get governmentDisclaimer =>
+      'MolBhav ಖಾಸಗಿಯಾಗಿ ನಿರ್ವಹಿಸಲ್ಪಡುವ ಆ್ಯಪ್ ಆಗಿದೆ. ಇದು ಯಾವುದೇ ಸರ್ಕಾರಿ ಸಂಸ್ಥೆಯೊಂದಿಗೆ ಸಂಯೋಜಿತವಾಗಿಲ್ಲ, ಅನುಮೋದಿತ ಅಥವಾ ಅಧಿಕೃತವಲ್ಲ, ಮತ್ತು ಸರ್ಕಾರಿ ಸೇವೆಗಳನ್ನು ಒದಗಿಸುವುದಿಲ್ಲ.';
+
+  @override
+  String get dataSourcesIntro =>
+      'ಆ್ಯಪ್‌ನಲ್ಲಿ ತೋರಿಸುವ ಸರ್ಕಾರಿ ಮಾಹಿತಿ ಈ ಅಧಿಕೃತ ಮೂಲಗಳಿಂದ ಬರುತ್ತದೆ. ನಿರ್ಮಾಣ ಸಾಮಗ್ರಿಗಳ ಬೆಲೆಗಳು ಪ್ರಾದೇಶಿಕ ಪೂರೈಕೆದಾರರು ಮತ್ತು ಕೇಂದ್ರಗಳಿಂದ ಬರುತ್ತವೆ.';
+
+  @override
+  String get linkOpenFailed => 'ಲಿಂಕ್ ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.';
 }

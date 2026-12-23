@@ -18,10 +18,13 @@ badged. Opened while logged out, the router sends the user to Login carrying
 | Android | `-Pdeep_link_host=molbhav.in` (Gradle property → `${deepLinkHost}` in the manifest) | the `autoVerify` intent-filter's host |
 | iOS | `applinks:molbhav.in` in `ios/Runner/Runner.entitlements` | Associated Domains |
 
-With `DEEP_LINK_BASE` unset — the default — nothing breaks: shared cards carry
-the Play Store link instead, and the app registers no `/p/` route. The Android
-placeholder defaults to `invalid.example`, so an unconfigured build verifies
-nothing and claims no links.
+Both `DEEP_LINK_BASE` and `deep_link_host` default to `molbhav-api.jagtech.in`.
+The API serves `/.well-known/assetlinks.json` (from
+`DeepLinks__AndroidSha256Fingerprints`) and the `/p/` web page, so no static
+file or Nginx block is needed for Android on that host. Set the variable to the
+Play *App signing key* SHA-256, plus the upload key SHA-256 (comma-separated)
+if locally built release APKs should verify too. The file and Nginx notes below
+apply to iOS, or to a different host.
 
 Example build:
 

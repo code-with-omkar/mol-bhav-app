@@ -3,14 +3,17 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 
 /// Link building for shares and invites, configured at build time:
-/// `flutter run --dart-define=DEEP_LINK_BASE=https://app.jagtech.in`.
+/// `flutter run --dart-define=DEEP_LINK_BASE=https://<host>`.
 ///
-/// When [base] is empty — the default, until the domain and its
-/// `.well-known` files exist — nothing is broken: shares carry the Play Store
+/// Defaults to the API host, which serves the `.well-known` file and the `/p/`
+/// web page. When [base] is defined as empty nothing is broken: shares carry the Play Store
 /// link instead and [isEnabled] is false, so the app registers no deep-link
 /// route it cannot honour.
 abstract final class DeepLinkConfig {
-  static const base = String.fromEnvironment('DEEP_LINK_BASE');
+  static const base = String.fromEnvironment(
+    'DEEP_LINK_BASE',
+    defaultValue: 'https://molbhav-api.jagtech.in',
+  );
 
   /// Where an invite sends someone who does not have the app yet.
   static const playStoreUrl =

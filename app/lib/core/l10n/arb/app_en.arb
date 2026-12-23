@@ -1997,5 +1997,13 @@
   "photoCredits": "Photo credits",
   "@photoCredits": {},
   "photoCreditsNote": "Some product photos are from Wikimedia Commons, cropped and resized. Tap a photo to see its source and licence.",
-  "@photoCreditsNote": {}
+  "@photoCreditsNote": {},
+  "dataSourcesTitle": "Data sources & disclaimer",
+  "@dataSourcesTitle": {},
+  "governmentDisclaimer": "MolBhav is a privately operated app. It is not affiliated with, endorsed by, or authorised by any government entity, and does not provide government services.",
+  "@governmentDisclaimer": {},
+  "dataSourcesIntro": "Government information shown in the app comes from these official sources. Construction material prices come from regional suppliers and hubs.",
+  "@dataSourcesIntro": {},
+  "linkOpenFailed": "Could not open the link.",
+  "@linkOpenFailed": {}
 }
