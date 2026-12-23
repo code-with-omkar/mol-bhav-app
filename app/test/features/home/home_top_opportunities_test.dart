@@ -59,6 +59,19 @@ void main() {
 
     expect(top.map((t) => t.opportunityId), ['good']);
   });
+  test('with nothing fresh, falls back to a price up to two weeks old', () {
+    final top = HomeCubit.topOpportunities(
+      [
+        opportunity('week', 'p1', priceAge: const Duration(days: 7)),
+        opportunity('ancient', 'p2', priceAge: const Duration(days: 20)),
+      ],
+      [watched('p1'), watched('p2')],
+      now: now,
+    );
+
+    expect(top.map((t) => t.opportunityId), ['week']);
+  });
+
   test('keeps at most five, biggest saving first', () {
     final opportunities = [
       for (var i = 1; i <= 7; i++) opportunity('o$i', 'p$i', savings: 10 + i),

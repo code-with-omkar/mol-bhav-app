@@ -3811,4 +3811,18 @@ class AppLocalizationsMr extends AppLocalizations {
   @override
   String get photoCreditsNote =>
       'काही उत्पादनांचे फोटो विकिमीडिया कॉमन्समधील आहेत; ते कापून लहान केले आहेत. स्रोत आणि परवाना पाहण्यासाठी फोटोवर टॅप करा.';
+
+  @override
+  String get dataSourcesTitle => 'माहिती स्रोत आणि अस्वीकरण';
+
+  @override
+  String get dataSourcesDisclaimer =>
+      'MolBhav हे स्वतंत्र अॅप आहे. ते कोणत्याही सरकारी संस्थेचे प्रतिनिधित्व करत नाही, आणि कोणतीही सरकारी संस्था ते चालवत नाही, त्याच्याशी संलग्न नाही किंवा त्याला मान्यता देत नाही.';
+
+  @override
+  String get dataSourcesNote =>
+      'या अॅपमधील मंडई भाव भारत सरकारने (Agmarknet) प्रकाशित केलेल्या सार्वजनिक माहितीतून घेतले जातात. खालील अधिकृत स्रोत पाहा.';
+
+  @override
+  String get dataSourcesOfficial => 'अधिकृत स्रोत';
 }

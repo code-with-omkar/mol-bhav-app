@@ -96,8 +96,8 @@ class _Dashboard extends StatelessWidget {
   String _greeting(BuildContext context) {
     final hour = DateTime.now().hour;
     final l10n = context.l10n;
-    if (hour < 12) return l10n.greetingMorning;
-    if (hour < 17) return l10n.greetingAfternoon;
+    if (hour >= 5 && hour < 12) return l10n.greetingMorning;
+    if (hour >= 12 && hour < 17) return l10n.greetingAfternoon;
     return l10n.greetingEvening;
   }
 

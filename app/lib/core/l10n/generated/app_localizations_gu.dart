@@ -3819,4 +3819,18 @@ class AppLocalizationsGu extends AppLocalizations {
   @override
   String get photoCreditsNote =>
       'Some product photos are from Wikimedia Commons, cropped and resized. Tap a photo to see its source and licence.';
+
+  @override
+  String get dataSourcesTitle => 'Data sources & disclaimer';
+
+  @override
+  String get dataSourcesDisclaimer =>
+      'MolBhav is an independent app. It does not represent any government body, and it is not run by, affiliated with or endorsed by one.';
+
+  @override
+  String get dataSourcesNote =>
+      'Mandi prices shown in this app come from public data published by the Government of India (Agmarknet). Check the official sources below.';
+
+  @override
+  String get dataSourcesOfficial => 'Official sources';
 }

@@ -6737,6 +6737,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some product photos are from Wikimedia Commons, cropped and resized. Tap a photo to see its source and licence.'**
   String get photoCreditsNote;
+
+  /// No description provided for @dataSourcesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Data sources & disclaimer'**
+  String get dataSourcesTitle;
+
+  /// No description provided for @dataSourcesDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'MolBhav is an independent app. It does not represent any government body, and it is not run by, affiliated with or endorsed by one.'**
+  String get dataSourcesDisclaimer;
+
+  /// No description provided for @dataSourcesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Mandi prices shown in this app come from public data published by the Government of India (Agmarknet). Check the official sources below.'**
+  String get dataSourcesNote;
+
+  /// No description provided for @dataSourcesOfficial.
+  ///
+  /// In en, this message translates to:
+  /// **'Official sources'**
+  String get dataSourcesOfficial;
 }
 
 class _AppLocalizationsDelegate

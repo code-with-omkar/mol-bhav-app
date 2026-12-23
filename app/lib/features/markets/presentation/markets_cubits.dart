@@ -241,6 +241,18 @@ class MarketComparisonCubit extends Cubit<MarketComparisonState> {
     await _chooseState(initial.id, highlightMarketId);
     if (isClosed) return;
     await _compare(initial.id, null);
+    if (isClosed) return;
+    // Opened by default (no link, no chosen product) on the user's own state, but
+    // this product has no prices there: show every state, not an empty screen.
+    final shown = state.comparison;
+    if (requested == null &&
+        highlightMarketId == null &&
+        state.stateId != null &&
+        shown != null &&
+        shown.rows.isEmpty &&
+        shown.availableMarkets.isEmpty) {
+      await selectState(null);
+    }
   }
 
   /// Opens on the state of a linked market, else keeps the state already

@@ -47,6 +47,10 @@ class HomeCubit extends Cubit<DataState<HomeDashboard>> {
   /// An opportunity older than this is no longer shown on Home.
   static const _opportunityShelfLife = Duration(days: 3);
 
+  /// With no fresh price at all, Home still shows opportunities priced within this
+  /// long (the price date is on each card) rather than an empty shelf.
+  static const _staleFallback = Duration(days: 14);
+
   final ProfileCubit _profile;
   final WatchlistCubit _watchlist;
   final CatalogRepository _catalog;
@@ -209,17 +213,27 @@ class HomeCubit extends Cubit<DataState<HomeDashboard>> {
     ).subtract(_opportunityShelfLife);
     final newestFirst = [...opportunities]
       ..sort((a, b) => b.detectedAt.compareTo(a.detectedAt));
-    final seen = <String>{};
-    final picked = <(MarketOpportunity, WatchlistItem)>[];
-    for (final o in newestFirst) {
-      if (o.detectedAt.isBefore(cutoff) || !seen.add(o.productId)) continue;
-      // No price, or one too old to buy at: leave it out.
-      if (o.bestPrice <= 0 || o.priceDate.isBefore(oldestPrice)) continue;
-      final watched = watchlist
-          .where((w) => w.commodityId == o.productId)
-          .firstOrNull;
-      if (watched == null) continue;
-      picked.add((o, watched));
+    List<(MarketOpportunity, WatchlistItem)> pick(DateTime oldest) {
+      final seen = <String>{};
+      final found = <(MarketOpportunity, WatchlistItem)>[];
+      for (final o in newestFirst) {
+        if (o.detectedAt.isBefore(cutoff) || !seen.add(o.productId)) continue;
+        // No price, or one too old to buy at: leave it out.
+        if (o.bestPrice <= 0 || o.priceDate.isBefore(oldest)) continue;
+        final watched = watchlist
+            .where((w) => w.commodityId == o.productId)
+            .firstOrNull;
+        if (watched == null) continue;
+        found.add((o, watched));
+      }
+      return found;
+    }
+
+    var picked = pick(oldestPrice);
+    if (picked.isEmpty) {
+      picked = pick(
+        DateTime(today.year, today.month, today.day).subtract(_staleFallback),
+      );
     }
     picked.sort((a, b) => b.$1.savingsPercent.compareTo(a.$1.savingsPercent));
     return [

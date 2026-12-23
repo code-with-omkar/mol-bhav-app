@@ -61,10 +61,8 @@ class HomeNumbersStrip extends StatelessWidget {
                 accent: c.inkMuted,
                 label: l10n.homeNumUpdated,
                 value: formatIndian(updated),
-                caption: updated == 0
-                    ? ''
-                    : last == null
-                    ? l10n.homeNumUpdatedToday
+                caption: last == null
+                    ? (updated == 0 ? '' : l10n.homeNumUpdatedToday)
                     : context.updatedAt(last),
               ),
             ),

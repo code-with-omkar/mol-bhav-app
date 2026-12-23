@@ -17,5 +17,9 @@
   "reportFreeUnlockHint": "ಉಚಿತ ಯೋಜನೆ: ಸಣ್ಣ ಜಾಹೀರಾತುಗಳನ್ನು ನೋಡಿ ದಿನಕ್ಕೆ ಕೆಲವು ಬಾರಿ ಬೆಲೆ ಇತಿಹಾಸ ಅನ್‌ಲಾಕ್ ಮಾಡಿ. Pro: ಅನಿಯಮಿತ.",
   "adsPersonalisedTitle": "ವೈಯಕ್ತಿಕ ಜಾಹೀರಾತುಗಳು",
   "adsPersonalisedSubtitle": "ನೀವು MolBhav ಬಳಸುವ ರೀತಿಯ ಆಧಾರದ ಮೇಲೆ ಜಾಹೀರಾತುಗಳನ್ನು ತೋರಿಸಿ. ಆಫ್ ಆಗಿದ್ದರೂ ಜಾಹೀರಾತುಗಳು ಬರುತ್ತವೆ, ಆದರೆ ನಿಮ್ಮ ಆಧಾರದ ಮೇಲೆ ಅಲ್ಲ.",
-  "promotionSponsored": "ಪ್ರಾಯೋಜಿತ"
+  "promotionSponsored": "ಪ್ರಾಯೋಜಿತ",
+  "dataSourcesTitle": "Data sources & disclaimer",
+  "dataSourcesDisclaimer": "MolBhav is an independent app. It does not represent any government body, and it is not run by, affiliated with or endorsed by one.",
+  "dataSourcesNote": "Mandi prices shown in this app come from public data published by the Government of India (Agmarknet). Check the official sources below.",
+  "dataSourcesOfficial": "Official sources"
 }

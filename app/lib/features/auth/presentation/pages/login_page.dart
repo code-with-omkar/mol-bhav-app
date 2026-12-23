@@ -23,6 +23,7 @@ import '../../../../shared/widgets/mb_layout.dart';
 import '../../../../shared/widgets/mb_state_views.dart';
 import '../../../../shared/widgets/mb_text_field.dart';
 import '../../../../shared/widgets/mb_wordmark.dart';
+import '../../../catalog/presentation/data_sources_page.dart';
 import '../../domain/auth_failures.dart';
 import '../../../../shared/widgets/google/google_sign_in_button.dart';
 import '../cubit/google_login_cubit.dart';
@@ -101,6 +102,11 @@ class LoginPage extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+              TextButton(
+                key: const ValueKey('data-sources'),
+                onPressed: () => DataSourcesPage.open(context),
+                child: Text(l10n.dataSourcesTitle),
               ),
               // Debug builds: fix "No internet connection" caused by the PC's
               // address having changed, without rebuilding the app.
