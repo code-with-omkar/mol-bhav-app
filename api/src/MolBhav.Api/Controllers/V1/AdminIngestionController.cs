@@ -129,7 +129,7 @@ public sealed class AdminIngestionController(ISender sender, ICurrentUser curren
     private const long UploadRequestLimitBytes = 11 * 1024 * 1024;
 
     /// <summary>Every price source with its category, schedule (IST), next run and most recent job — grouped by category.</summary>
-    /// <param name="category">Optional procurement category code (e.g. <c>construction</c>) to list only its sources.</param>
+    /// <param name="category">Optional procurement category code (e.g. <c>agriculture</c>) to list only its sources.</param>
     /// <param name="cancellationToken">Request cancellation.</param>
     [HttpGet("schedules")]
     [ProducesResponseType<ApiResponse<IReadOnlyList<AdminIngestionScheduleResponse>>>(StatusCodes.Status200OK)]

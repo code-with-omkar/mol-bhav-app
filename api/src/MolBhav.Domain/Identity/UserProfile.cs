@@ -15,7 +15,7 @@ public sealed class UserProfile
     {
     }
 
-    /// <summary>E.g. Cloud Kitchen, Caterer, Retail Trader (agriculture) or General Civil Contractor, Interior Decorator (construction) — BRD §7. Free-form until the Catalog module owns a controlled list per category.</summary>
+    /// <summary>E.g. Cloud Kitchen, Caterer, Retail Trader — BRD §7. Free-form until the Catalog module owns a controlled list per category.</summary>
     public string? BusinessType { get; private set; }
 
     /// <summary>Operating region/state (BRD §7). Free text until the Market module's location master exists.</summary>

@@ -7,7 +7,7 @@ namespace MolBhav.Api.Contracts.Pricing;
 
 /// <param name="Code">Immutable, e.g. <c>agmarknet</c>.</param>
 /// <param name="Name">Display name.</param>
-/// <param name="CategoryCode">Procurement category this source prices, e.g. <c>agriculture</c> or <c>construction</c>.</param>
+/// <param name="CategoryCode">Procurement category this source prices, e.g. <c>agriculture</c>.</param>
 public sealed record CreatePriceSourceRequest(string? Code, string? Name, string? CategoryCode);
 
 /// <param name="Name">Display name.</param>

@@ -4,7 +4,7 @@ using MolBhav.Domain.Common.Results;
 namespace MolBhav.Domain.SharedKernel;
 
 /// <summary>
-/// Code of a procurement category (e.g. <c>agriculture</c>, <c>construction</c>) — the key other modules use to reference
+/// Code of a procurement category (e.g. <c>agriculture</c>) — the key other modules use to reference
 /// a catalog category. The value object validates shape only; which categories exist and are active is catalog data
 /// (admin-managed, no fixed whitelist here), checked via <c>IProcurementCategoryLookup</c> and enforced by FKs.
 /// </summary>
