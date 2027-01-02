@@ -5,7 +5,7 @@ using MolBhav.Infrastructure.Support;
 namespace MolBhav.Api.Setup;
 
 /// <summary>
-/// The two public web pages an app store asks for: the privacy policy and how to delete an account. English only.
+/// The public web pages: the privacy policy and account deletion an app store asks for, and the photo credits. English only.
 /// The wording is a draft for the owner's review: it must match what the app really collects, so change it together
 /// with the code.
 /// </summary>
@@ -20,10 +20,14 @@ internal static class LegalPages
 
         endpoints.MapGet("/account-deletion", (HttpContext context, IOptions<SupportOptions> support) =>
             Page(context, "Delete your MolBhav account", Deletion(support.Value.Email))).AllowAnonymous().ExcludeFromDescription();
+
+        endpoints.MapGet("/photo-credits", (HttpContext context) =>
+            Page(context, "MolBhav photo credits", PhotoCredits.Body, showUpdated: false)).AllowAnonymous().ExcludeFromDescription();
     }
 
-    private static IResult Page(HttpContext context, string title, string body)
+    private static IResult Page(HttpContext context, string title, string body, bool showUpdated = true)
     {
+        var updated = showUpdated ? $"<p class=\"updated\">Last updated: {Updated}</p>" : string.Empty;
         // The API's policy forbids everything; these pages need only their own style block.
         context.Response.Headers.ContentSecurityPolicy = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; frame-ancestors 'none'";
         var html = $$"""
@@ -41,7 +45,7 @@ internal static class LegalPages
                 header { background: var(--bg); border-bottom: 1px solid var(--line); }
                 .bar { max-width: 46rem; margin: 0 auto; padding: .75rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
                 .brand img { display: block; height: 46px; width: auto; }
-                nav { display: flex; gap: .5rem; }
+                nav { display: flex; gap: .5rem; flex-wrap: wrap; }
                 nav a { color: var(--green-dark); text-decoration: none; font-size: .9rem; font-weight: 600; padding: .4rem .85rem; border-radius: 999px; border: 1px solid var(--line); background: #fff; }
                 nav a:hover { background: var(--soft); border-color: var(--green); }
                 main { max-width: 46rem; margin: 1.5rem auto; padding: 0 1rem 2rem; }
@@ -58,11 +62,11 @@ internal static class LegalPages
             <body>
             <header><div class="bar">
               <a class="brand" href="/privacy"><img src="{{LegalLogo.DataUri}}" alt="MolBhav, Market &amp; Procurement Intelligence"></a>
-              <nav><a href="/privacy">Privacy policy</a><a href="/account-deletion">Delete account</a></nav>
+              <nav><a href="/privacy">Privacy policy</a><a href="/account-deletion">Delete account</a><a href="/photo-credits">Photo credits</a></nav>
             </div></header>
             <main><div class="card">
             <h1>{{title}}</h1>
-            <p class="updated">Last updated: {{Updated}}</p>
+            {{updated}}
             {{body}}
             </div></main>
             <footer>&copy; JagTech &middot; MolBhav</footer>
