@@ -206,6 +206,7 @@ class MarketsRepositoryImpl implements MarketsRepository {
             MarketPrice(
               marketId: r.str('locationId'),
               marketName: r.str('locationName'),
+              districtName: r.strOrNull('districtName') ?? '',
               price: r.number('modalPrice'),
               minPrice: r.numberOrNull('minPrice'),
               maxPrice: r.numberOrNull('maxPrice'),

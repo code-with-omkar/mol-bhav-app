@@ -12,7 +12,6 @@ import '../../../core/theme/mb_dimens.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/statuses.dart';
 import '../../../shared/widgets/mb_app_bar.dart';
-import '../../../shared/widgets/mb_icons.dart';
 import '../../../shared/widgets/mb_price.dart';
 import '../../../shared/widgets/mb_select_field.dart';
 import '../../../shared/widgets/mb_state_views.dart';
@@ -22,6 +21,8 @@ import '../../monetization/presentation/ads/native_ad_slot.dart';
 import '../../promotions/domain/promotions.dart';
 import '../../promotions/presentation/ad_slot.dart';
 import '../../watchlist/presentation/watch_star.dart';
+import '../../../shared/widgets/mb_appear.dart';
+import '../../../shared/widgets/mb_icon.dart';
 import 'mandi_prices_cubit.dart';
 import 'share/price_share.dart';
 import 'share/price_share_data.dart';
@@ -135,10 +136,25 @@ class _Prices extends StatelessWidget {
     final locale = Localizations.localeOf(context).languageCode;
 
     if (state.mandiId == null) {
-      return Text(
-        l10n.mandiPricesHint,
-        textAlign: TextAlign.center,
-        style: context.mbText.body.copyWith(color: c.inkMuted),
+      return MbAppear(
+        child: Padding(
+          padding: const EdgeInsets.only(top: MbSpacing.s6),
+          child: Column(
+            children: [
+              CircleAvatar(
+                radius: 32,
+                backgroundColor: c.surfaceGreen,
+                child: MbIcon(MbIcons.market, size: 28, color: c.primaryText),
+              ),
+              const SizedBox(height: MbSpacing.s3),
+              Text(
+                l10n.mandiPricesHint,
+                textAlign: TextAlign.center,
+                style: context.mbText.body.copyWith(color: c.inkMuted),
+              ),
+            ],
+          ),
+        ),
       );
     }
     final prices = state.prices;

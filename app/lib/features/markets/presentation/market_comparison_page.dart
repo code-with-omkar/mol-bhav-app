@@ -12,6 +12,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/utils/statuses.dart';
 import '../../../core/utils/timestamps.dart';
 import '../../../shared/widgets/category_visuals.dart';
+import '../../../shared/widgets/mb_appear.dart';
 import '../../../shared/widgets/mb_app_bar.dart';
 import '../../../shared/widgets/mb_chip_group.dart';
 import '../../../shared/widgets/mb_icons.dart';
@@ -94,6 +95,21 @@ class _Content extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final cubit = context.read<MarketComparisonCubit>();
+    final watchedIds = context.select<WatchlistCubit, Set<String>>(
+      (w) => {for (final i in w.state.items) i.commodityId},
+    );
+    // Watched products first, each group in its usual order.
+    final products = [
+      ...state.visibleCommodities.where((c) => watchedIds.contains(c.id)),
+      ...state.visibleCommodities.where((c) => !watchedIds.contains(c.id)),
+    ];
+    final district = state.district;
+    final rows = district.isEmpty
+        ? comparison.rows
+        : [
+            for (final r in comparison.rows)
+              if (r.districtName == district) r,
+          ];
     final best = comparison.rowFor(comparison.bestMarketId);
     final home = comparison.rowFor(comparison.homeMarketId);
     final saving = best != null && home != null && best != home
@@ -128,8 +144,11 @@ class _Content extends StatelessWidget {
               value: state.commodityId,
               onChanged: cubit.selectCommodity,
               items: [
-                for (final c in state.visibleCommodities)
-                  MbSelectItem(value: c.id, label: c.name),
+                for (final c in products)
+                  MbSelectItem(
+                    value: c.id,
+                    label: watchedIds.contains(c.id) ? '★ ${c.name}' : c.name,
+                  ),
               ],
             ),
             gap,
@@ -146,74 +165,92 @@ class _Content extends StatelessWidget {
               ],
             ),
             gap,
+            if (state.stateId != null && state.districts.isNotEmpty) ...[
+              MbSearchSelectField<String>(
+                icon: MbIcons.market,
+                searchHint: l10n.searchItemsHint,
+                label: l10n.districtLabel,
+                value: district,
+                onChanged: cubit.selectDistrict,
+                items: [
+                  MbSelectItem(value: '', label: l10n.allDistricts),
+                  for (final d in state.districts)
+                    MbSelectItem(value: d, label: d),
+                ],
+              ),
+              gap,
+            ],
             MarketPicker(
               markets: comparison.availableMarkets,
               selected: comparison.selectedMarketIds.toSet(),
               onChanged: cubit.selectMarkets,
             ),
             gap,
-            if (comparison.rows.isEmpty)
+            if (rows.isEmpty)
               MbEmptyView(message: l10n.comparisonEmpty)
             else
               _FilterableMarkets(
-                rows: comparison.rows,
-                builder: (visible) => _CollapsibleTable(
-                  nameHeader: l10n.columnMarket,
-                  priceHeader: l10n.columnPricePer(comparison.unit),
-                  changeHeader: l10n.columnChange,
-                  // Always visible when collapsed: the best and the user's own
-                  // market, and the one a shared link pointed at.
-                  pinned: {
-                    ?comparison.bestMarketId,
-                    ?comparison.homeMarketId,
-                    ?state.highlightMarketId,
-                  },
-                  rows: [
-                    for (final row in visible)
-                      (
-                        row.marketId,
-                        MbPriceRow(
-                          name: row.marketName,
-                          meta: row.arrivals == null
-                              ? null
-                              : l10n.arrivals(row.arrivals!),
-                          price: formatInr(row.price),
-                          change: row.change,
-                          changeCurrency: false,
-                          best: row.marketId == comparison.bestMarketId,
-                          badge: row.marketId == state.highlightMarketId
-                              ? MbBadge(
-                                  label: l10n.fromLink,
-                                  tone: MbBadgeTone.opportunity,
-                                )
-                              : null,
-                          onShare: () => sharePriceCard(
-                            context,
-                            PriceShareData(
-                              productName: state.commodity?.name ?? '',
-                              mandiName: row.marketName,
-                              minPrice: row.minPrice,
-                              maxPrice: row.maxPrice,
-                              modalPrice: row.price,
-                              unitSymbol: comparison.unit,
-                              recordDate: row.recordDate,
-                              source: row.source,
-                              link: DeepLinkConfig.productLink(
+                key: ValueKey('${comparison.commodityId}|$district'),
+                rows: rows,
+                builder: (visible) => MbAppear(
+                  child: _CollapsibleTable(
+                    nameHeader: l10n.columnMarket,
+                    priceHeader: l10n.columnPricePer(comparison.unit),
+                    changeHeader: l10n.columnChange,
+                    // Always visible when collapsed: the best and the user's own
+                    // market, and the one a shared link pointed at.
+                    pinned: {
+                      ?comparison.bestMarketId,
+                      ?comparison.homeMarketId,
+                      ?state.highlightMarketId,
+                    },
+                    rows: [
+                      for (final row in visible)
+                        (
+                          row.marketId,
+                          MbPriceRow(
+                            name: row.marketName,
+                            meta: row.arrivals == null
+                                ? null
+                                : l10n.arrivals(row.arrivals!),
+                            price: formatInr(row.price),
+                            change: row.change,
+                            changeCurrency: false,
+                            best: row.marketId == comparison.bestMarketId,
+                            badge: row.marketId == state.highlightMarketId
+                                ? MbBadge(
+                                    label: l10n.fromLink,
+                                    tone: MbBadgeTone.opportunity,
+                                  )
+                                : null,
+                            onShare: () => sharePriceCard(
+                              context,
+                              PriceShareData(
+                                productName: state.commodity?.name ?? '',
+                                mandiName: row.marketName,
+                                minPrice: row.minPrice,
+                                maxPrice: row.maxPrice,
+                                modalPrice: row.price,
+                                unitSymbol: comparison.unit,
+                                recordDate: row.recordDate,
+                                source: row.source,
+                                link: DeepLinkConfig.productLink(
+                                  comparison.commodityId,
+                                  mandiId: row.marketId,
+                                ),
+                              ),
+                            ),
+                            shareLabel: l10n.sharePrice,
+                            onTap: () => context.go(
+                              AppRoutes.trendsFor(
                                 comparison.commodityId,
-                                mandiId: row.marketId,
+                                row.marketId,
                               ),
                             ),
                           ),
-                          shareLabel: l10n.sharePrice,
-                          onTap: () => context.go(
-                            AppRoutes.trendsFor(
-                              comparison.commodityId,
-                              row.marketId,
-                            ),
-                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             if (best != null) ...[
@@ -248,7 +285,11 @@ class _Content extends StatelessWidget {
 
 /// Search, sort and filter over the markets of a comparison.
 class _FilterableMarkets extends StatelessWidget {
-  const _FilterableMarkets({required this.rows, required this.builder});
+  const _FilterableMarkets({
+    super.key,
+    required this.rows,
+    required this.builder,
+  });
 
   final List<MarketPrice> rows;
   final Widget Function(List<MarketPrice> visible) builder;

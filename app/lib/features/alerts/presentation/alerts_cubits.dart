@@ -14,9 +14,37 @@ class AlertsState extends Equatable {
   const AlertsState({
     this.filter = AlertFilter.all,
     this.data = const DataState(),
+    this.stateName,
+    this.homeState = '',
+    this.homeDistrict = '',
   });
 
   final AlertFilter filter;
+
+  /// State being shown; `null` shows every state.
+  final String? stateName;
+
+  /// Where the user registered.
+  final String homeState;
+  final String homeDistrict;
+
+  /// States that can be picked: the user's own and any with an alert.
+  List<String> get stateNames => {
+    if (homeState.isNotEmpty) homeState,
+    for (final a in data.data ?? const <AlertItem>[])
+      if (a.stateName != null) a.stateName!,
+  }.toList()..sort();
+
+  bool inHomeDistrict(AlertItem a) =>
+      homeDistrict.isNotEmpty && a.districtName == homeDistrict;
+
+  /// Alerts without a known state are always shown.
+  List<AlertItem> _inState(List<AlertItem> items) => stateName == null
+      ? items
+      : [
+          for (final a in items)
+            if (a.stateName == null || a.stateName == stateName) a,
+        ];
 
   /// Every alert and opportunity; the tabs filter it on the device, so
   /// switching tabs is instant and never refetches.
@@ -25,10 +53,11 @@ class AlertsState extends Equatable {
   /// The items for the selected tab, or null while nothing is loaded.
   List<AlertItem>? get visible {
     final all = data.data;
-    return all == null ? null : applyFilter(all, filter);
+    return all == null ? null : applyFilter(_inState(all), filter);
   }
 
-  int count(AlertFilter f) => applyFilter(data.data ?? const [], f).length;
+  int count(AlertFilter f) =>
+      applyFilter(_inState(data.data ?? const []), f).length;
 
   static List<AlertItem> applyFilter(List<AlertItem> items, AlertFilter f) =>
       switch (f) {
@@ -44,36 +73,75 @@ class AlertsState extends Equatable {
       };
 
   @override
-  List<Object?> get props => [filter, data];
+  List<Object?> get props => [filter, data, stateName, homeState, homeDistrict];
 }
 
 @injectable
 class AlertsCubit extends Cubit<AlertsState> {
-  AlertsCubit(this._getAlerts) : super(const AlertsState());
+  AlertsCubit(this._getAlerts, [this._profile]) : super(const AlertsState());
 
   final GetAlerts _getAlerts;
+  final ProfileCubit? _profile;
+
+  /// Set once the state is preselected or picked, so a reload keeps it.
+  bool _stateChosen = false;
 
   Future<void> load() async {
-    emit(
-      AlertsState(
-        filter: state.filter,
-        data: DataState.loading(data: state.data.data),
-      ),
-    );
+    _emit(data: DataState.loading(data: state.data.data));
+    final profileCubit = _profile;
+    if (profileCubit != null && !_stateChosen) {
+      await profileCubit.ensureLoaded();
+      if (isClosed) return;
+      final profile = profileCubit.state.data;
+      if (profile != null && profile.stateName.isNotEmpty) {
+        _stateChosen = true;
+        emit(
+          AlertsState(
+            filter: state.filter,
+            data: state.data,
+            stateName: profile.stateName,
+            homeState: profile.stateName,
+            homeDistrict: profile.districtName,
+          ),
+        );
+      }
+    }
     // Saved alerts show at once; the live list replaces them when it lands.
     await for (final result in _getAlerts(AlertFilter.all)) {
       if (isClosed) return;
-      emit(
-        AlertsState(filter: state.filter, data: DataState.fromResult(result)),
-      );
+      _emit(data: DataState.fromResult(result));
     }
   }
 
   /// Only changes what is shown: the full list is already loaded.
   void selectFilter(AlertFilter filter) {
     if (filter == state.filter) return;
-    emit(AlertsState(filter: filter, data: state.data));
+    _emit(filter: filter);
   }
+
+  /// `null` shows every state.
+  void selectState(String? name) {
+    _stateChosen = true;
+    emit(
+      AlertsState(
+        filter: state.filter,
+        data: state.data,
+        stateName: name,
+        homeState: state.homeState,
+        homeDistrict: state.homeDistrict,
+      ),
+    );
+  }
+
+  void _emit({AlertFilter? filter, DataState<List<AlertItem>>? data}) => emit(
+    AlertsState(
+      filter: filter ?? state.filter,
+      data: data ?? state.data,
+      stateName: state.stateName,
+      homeState: state.homeState,
+      homeDistrict: state.homeDistrict,
+    ),
+  );
 }
 
 class CreateAlertState extends Equatable {

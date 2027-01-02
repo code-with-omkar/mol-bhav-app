@@ -3809,13 +3809,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get editQuantityHelper => 'इस मात्रा के लिए बचत फिर से गिनता है।';
 
   @override
-  String get photoCredits => 'फ़ोटो श्रेय';
-
-  @override
-  String get photoCreditsNote =>
-      'कुछ उत्पाद फ़ोटो विकिमीडिया कॉमन्स से हैं, जिन्हें काटकर छोटा किया गया है। स्रोत और लाइसेंस देखने के लिए फ़ोटो पर टैप करें।';
-
-  @override
   String get dataSourcesTitle => 'डेटा स्रोत और अस्वीकरण';
 
   @override
@@ -3828,4 +3821,66 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get dataSourcesOfficial => 'आधिकारिक स्रोत';
+
+  @override
+  String get allDistricts => 'सभी ज़िले';
+
+  @override
+  String get homeStartTitle => 'अपनी वॉचलिस्ट शुरू करें';
+
+  @override
+  String get homeStartBody =>
+      'आप जो सामान खरीदते हैं उन्हें जोड़ें, उनके भाव और सबसे अच्छी मंडियाँ यहाँ दिखेंगी।';
+
+  @override
+  String get sortWatchlistFirst => 'मेरी वॉचलिस्ट पहले';
+
+  @override
+  String get alertsStateEmpty => 'इस राज्य के लिए अभी कोई अलर्ट नहीं है।';
+
+  @override
+  String get alertsShowAllStates => 'सभी राज्य दिखाएँ';
+
+  @override
+  String get allStatesLabel => 'सभी राज्य';
+
+  @override
+  String get whatsNewTitle => 'नया क्या है';
+
+  @override
+  String get whatsNewWatchlist => 'वॉचलिस्ट के सामान अब पहले दिखते हैं';
+
+  @override
+  String get whatsNewLocation => 'मंडी और अलर्ट आपके इलाके पर खुलते हैं';
+
+  @override
+  String get whatsNewHome => 'होम स्क्रीन पर आसान शुरुआत';
+
+  @override
+  String get whatsNewEstimator => 'लागत अनुमान अब पढ़ने में आसान';
+
+  @override
+  String get whatsNewAds => 'विज्ञापन देखकर और सुविधाएँ खोलें';
+
+  @override
+  String unlockWatchlistBodyAdsOnly(int slots) {
+    return '$slots और आइटम जोड़ने के लिए एक छोटा विज्ञापन देखें।';
+  }
+
+  @override
+  String unlockAlertsBodyAdsOnly(int slots) {
+    return '$slots और अलर्ट जोड़ने के लिए एक छोटा विज्ञापन देखें।';
+  }
+
+  @override
+  String get unlockReportBodyAdsOnly =>
+      'यह रिपोर्ट मुफ़्त पाने के लिए छोटे विज्ञापन देखें।';
+
+  @override
+  String get unlockLimitUsedAdsOnly =>
+      'अभी मुफ़्त सीमा पूरी हो गई है। कृपया बाद में फिर कोशिश करें।';
+
+  @override
+  String get reportFreeUnlockHintAdsOnly =>
+      'फ़्री प्लान: छोटे विज्ञापन देखकर दिन में कुछ बार प्राइस हिस्ट्री अनलॉक करें।';
 }

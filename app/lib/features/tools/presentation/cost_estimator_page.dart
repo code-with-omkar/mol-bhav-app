@@ -183,35 +183,22 @@ class _Form extends StatelessWidget {
           ],
         ),
         gap,
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: MbTextField(
-                label: l10n.freightLabel(material?.unit.name ?? ''),
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                ],
-                onChanged: cubit.freightChanged,
-              ),
-            ),
-            const SizedBox(width: MbSpacing.s3),
-            Expanded(
-              child: MbTextField(
-                label: l10n.handlingLabel,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                ],
-                onChanged: cubit.handlingChanged,
-              ),
-            ),
+        MbTextField(
+          label: l10n.freightLabel(material?.unit.name ?? ''),
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
           ],
+          onChanged: cubit.freightChanged,
+        ),
+        gap,
+        MbTextField(
+          label: l10n.handlingLabel,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+          ],
+          onChanged: cubit.handlingChanged,
         ),
         const SizedBox(height: MbSpacing.s1),
         Text(

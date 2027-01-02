@@ -147,6 +147,22 @@ void main() {
     await cubit.close();
   });
 
+  test('still unlocks when the ad was watched but never confirmed', () async {
+    when(() => player.play(userId: 'u1', customData: 's1'))
+        .thenAnswer((_) async => RewardedAdOutcome.earned);
+    when(() => getSession('s1')).thenAnswer((_) async => Ok(_session()));
+    when(() => noFill('s1'))
+        .thenAnswer((_) async => Ok(_session(granted: true)));
+
+    final cubit = build();
+    await cubit.load(LimitedFeature.watchlist);
+    await cubit.watchAds();
+
+    expect(cubit.state.step, UnlockStep.granted);
+    verify(() => noFill('s1')).called(1);
+    await cubit.close();
+  });
+
   test('returns to the offer when the ad is closed early', () async {
     when(() => player.play(userId: 'u1', customData: 's1'))
         .thenAnswer((_) async => RewardedAdOutcome.dismissed);

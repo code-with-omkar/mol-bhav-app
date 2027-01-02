@@ -45,7 +45,13 @@ class AlertItem extends Equatable {
     this.channel,
     this.priceDate,
     this.lastPrice,
+    this.stateName,
+    this.districtName,
   });
+
+  /// Where the alert's market is; null from older servers and caches.
+  final String? stateName;
+  final String? districtName;
 
   /// Day of the price this is based on, and that price. When it is older than
   /// yesterday the card says so: the market has not reported since.
@@ -99,6 +105,8 @@ class AlertItem extends Equatable {
     channel,
     priceDate,
     lastPrice,
+    stateName,
+    districtName,
   ];
 }
 

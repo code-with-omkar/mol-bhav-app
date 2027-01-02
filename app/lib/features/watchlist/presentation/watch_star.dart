@@ -47,7 +47,10 @@ void showWatchlistResult(
   WatchlistItem? removed,
 }) {
   final l10n = context.l10n;
-  final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+  // Only the newest message: drop the one showing and any waiting behind it.
+  final messenger = ScaffoldMessenger.of(context)
+    ..clearSnackBars()
+    ..removeCurrentSnackBar();
   switch (result) {
     case Err(failure: AlreadyWatchedFailure()):
       messenger.showSnackBar(SnackBar(content: Text(l10n.alreadyInWatchlist)));
@@ -57,6 +60,8 @@ void showWatchlistResult(
       final cubit = context.read<WatchlistCubit>();
       messenger.showSnackBar(
         SnackBar(
+          // With an action a message would otherwise stay until dismissed.
+          persist: false,
           content: Text(l10n.removedFromWatchlist(removed.name)),
           action: SnackBarAction(
             label: l10n.undo,

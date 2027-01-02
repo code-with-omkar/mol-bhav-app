@@ -5,6 +5,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../../core/error/result.dart';
 import '../../../core/utils/data_state.dart';
+import '../../account/presentation/profile_cubit.dart';
 import '../domain/mandi_prices.dart';
 
 class MandiPricesState extends Equatable {
@@ -62,13 +63,53 @@ class MandiPricesState extends Equatable {
 
 @injectable
 class MandiPricesCubit extends Cubit<MandiPricesState> {
-  MandiPricesCubit(this._get) : super(const MandiPricesState());
+  MandiPricesCubit(this._get, [this._profile])
+    : super(const MandiPricesState());
 
   final GetMandiPrices _get;
+  final ProfileCubit? _profile;
 
   Future<void> load() async {
     emit(state.copyWith(states: const DataState.loading()));
     emit(state.copyWith(states: DataState.fromResult(await _get.states())));
+    await _openOnHome();
+  }
+
+  /// Preselects the state and district chosen at registration, then the
+  /// district's first mandi. Never overrides a choice already made.
+  Future<void> _openOnHome() async {
+    final profileCubit = _profile;
+    if (profileCubit == null) return;
+    await profileCubit.ensureLoaded();
+    final profile = profileCubit.state.data;
+    if (isClosed || profile == null || state.stateId != null) return;
+    final home = _match(state.states.data, profile.stateId, profile.stateName);
+    if (home == null) return;
+    await selectState(home);
+    if (isClosed || state.stateId != home || state.districtId != null) return;
+    final district = _match(
+      state.districts.data,
+      profile.districtId,
+      profile.districtName,
+    );
+    if (district == null) return;
+    await selectDistrict(district);
+    if (isClosed || state.districtId != district || state.mandiId != null) {
+      return;
+    }
+    final first = state.mandis.data?.firstOrNull;
+    if (first != null) await selectMandi(first.id);
+  }
+
+  static String? _match(
+    List<LocationOption>? options,
+    String? id,
+    String name,
+  ) {
+    final all = options ?? const <LocationOption>[];
+    final wanted = name.toLowerCase();
+    return all.where((o) => o.id == id).firstOrNull?.id ??
+        all.where((o) => o.name.toLowerCase() == wanted).firstOrNull?.id;
   }
 
   Future<void> selectState(String id) async {

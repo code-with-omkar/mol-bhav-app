@@ -365,7 +365,10 @@ class AlertsRepositoryImpl implements AlertsRepository {
   /// market, shown as a negative move.
   static AlertItem _opportunityItem(Map<String, dynamic> json) {
     final o = OpportunitiesRepositoryImpl.parseOpportunity(json);
+    final best = json['best'] as Map<String, dynamic>?;
     return AlertItem(
+      stateName: best?.strOrNull('stateName'),
+      districtName: best?.strOrNull('districtName'),
       id: o.id,
       kind: AlertKind.opportunity,
       isUnread: !o.isRead,
@@ -391,6 +394,8 @@ class AlertsRepositoryImpl implements AlertsRepository {
     final percentChange = a.numberOrNull('percentChange') ?? 0;
     return AlertItem(
       id: a.str('id'),
+      stateName: a.strOrNull('stateName'),
+      districtName: a.strOrNull('districtName'),
       // An either-way rule takes its kind from the move itself.
       kind:
           thresholdType == 'PriceSpike' ||

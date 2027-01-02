@@ -6,7 +6,6 @@ import 'package:share_plus/share_plus.dart';
 import '../../../core/ads/ad_personalisation.dart';
 import '../../../core/di/injection.dart';
 import '../../catalog/presentation/data_sources_page.dart';
-import '../../catalog/presentation/photo_credits_page.dart';
 import '../../catalog/presentation/when_category.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/locale/app_language.dart';
@@ -31,6 +30,7 @@ import 'account_cubits.dart';
 import '../../billing/presentation/widgets/subscription_badge.dart';
 import 'google_link_tile.dart';
 import 'profile_text.dart';
+import 'whats_new_page.dart';
 
 /// Account hub: profile, plan, categories, language, notifications, help.
 class MorePage extends StatelessWidget {
@@ -265,12 +265,10 @@ class _Content extends StatelessWidget {
               onTap: () => DataSourcesPage.open(context),
             ),
             MbListItem(
-              icon: MbIcons.report,
-              title: l10n.photoCredits,
+              icon: MbIcons.info,
+              title: l10n.whatsNewTitle,
               onTap: () => Navigator.of(context, rootNavigator: true).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const PhotoCreditsPage(),
-                ),
+                MaterialPageRoute<void>(builder: (_) => const WhatsNewPage()),
               ),
             ),
             MbListItem(

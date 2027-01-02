@@ -6726,18 +6726,6 @@ abstract class AppLocalizations {
   /// **'Recalculates the saving for this quantity.'**
   String get editQuantityHelper;
 
-  /// No description provided for @photoCredits.
-  ///
-  /// In en, this message translates to:
-  /// **'Photo credits'**
-  String get photoCredits;
-
-  /// No description provided for @photoCreditsNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Some product photos are from Wikimedia Commons, cropped and resized. Tap a photo to see its source and licence.'**
-  String get photoCreditsNote;
-
   /// No description provided for @dataSourcesTitle.
   ///
   /// In en, this message translates to:
@@ -6761,6 +6749,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Official sources'**
   String get dataSourcesOfficial;
+
+  /// No description provided for @allDistricts.
+  ///
+  /// In en, this message translates to:
+  /// **'All districts'**
+  String get allDistricts;
+
+  /// No description provided for @homeStartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start your watchlist'**
+  String get homeStartTitle;
+
+  /// No description provided for @homeStartBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the products you buy to see their prices and the best markets here.'**
+  String get homeStartBody;
+
+  /// No description provided for @sortWatchlistFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'My watchlist first'**
+  String get sortWatchlistFirst;
+
+  /// No description provided for @alertsStateEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No alerts for this state yet.'**
+  String get alertsStateEmpty;
+
+  /// No description provided for @alertsShowAllStates.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all states'**
+  String get alertsShowAllStates;
+
+  /// No description provided for @allStatesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'All states'**
+  String get allStatesLabel;
+
+  /// No description provided for @whatsNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get whatsNewTitle;
+
+  /// No description provided for @whatsNewWatchlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Watchlist products now show first'**
+  String get whatsNewWatchlist;
+
+  /// No description provided for @whatsNewLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Markets and alerts open on your location'**
+  String get whatsNewLocation;
+
+  /// No description provided for @whatsNewHome.
+  ///
+  /// In en, this message translates to:
+  /// **'A simpler start on the home screen'**
+  String get whatsNewHome;
+
+  /// No description provided for @whatsNewEstimator.
+  ///
+  /// In en, this message translates to:
+  /// **'Easier to read cost estimator'**
+  String get whatsNewEstimator;
+
+  /// No description provided for @whatsNewAds.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch an ad to unlock more'**
+  String get whatsNewAds;
+
+  /// No description provided for @unlockWatchlistBodyAdsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch a short ad to add {slots} more items.'**
+  String unlockWatchlistBodyAdsOnly(int slots);
+
+  /// No description provided for @unlockAlertsBodyAdsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch a short ad to add {slots} more alerts.'**
+  String unlockAlertsBodyAdsOnly(int slots);
+
+  /// No description provided for @unlockReportBodyAdsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch short ads to get this report free.'**
+  String get unlockReportBodyAdsOnly;
+
+  /// No description provided for @unlockLimitUsedAdsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve reached the free limit for now. Please try again later.'**
+  String get unlockLimitUsedAdsOnly;
+
+  /// No description provided for @reportFreeUnlockHintAdsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Free plan: unlock price history by watching short ads, a few times a day.'**
+  String get reportFreeUnlockHintAdsOnly;
 }
 
 class _AppLocalizationsDelegate

@@ -84,8 +84,10 @@ class MarketPrice extends Equatable {
     this.maxPrice,
     this.change,
     this.arrivals,
+    this.districtName = '',
   });
 
+  final String districtName;
   final String marketId;
   final String marketName;
 
@@ -118,6 +120,7 @@ class MarketPrice extends Equatable {
     source,
     change,
     arrivals,
+    districtName,
   ];
 }
 

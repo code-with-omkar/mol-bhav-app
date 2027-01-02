@@ -141,16 +141,23 @@ class _UnlockSheet extends StatelessWidget {
     final l10n = context.l10n;
     final entitlements = state.entitlements;
     if (entitlements != null && !entitlements.canUnlockWithAds(state.feature)) {
-      return l10n.unlockLimitUsed;
+      return offerPro ? l10n.unlockLimitUsed : l10n.unlockLimitUsedAdsOnly;
     }
     if (!state.canWatchAds) {
-      return offerPro ? l10n.unlockProOnly : l10n.unlockLimitUsed;
+      return offerPro ? l10n.unlockProOnly : l10n.unlockLimitUsedAdsOnly;
     }
     final slots = entitlements?.slotsPerUnlock(state.feature) ?? 1;
     return switch (state.feature) {
-      LimitedFeature.watchlist => l10n.unlockWatchlistBody(slots),
-      LimitedFeature.alertRules => l10n.unlockAlertsBody(slots),
-      LimitedFeature.proReport => l10n.unlockReportBody,
+      LimitedFeature.watchlist =>
+        offerPro
+            ? l10n.unlockWatchlistBody(slots)
+            : l10n.unlockWatchlistBodyAdsOnly(slots),
+      LimitedFeature.alertRules =>
+        offerPro
+            ? l10n.unlockAlertsBody(slots)
+            : l10n.unlockAlertsBodyAdsOnly(slots),
+      LimitedFeature.proReport =>
+        offerPro ? l10n.unlockReportBody : l10n.unlockReportBodyAdsOnly,
     };
   }
 

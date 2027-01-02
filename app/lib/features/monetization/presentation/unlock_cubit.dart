@@ -104,7 +104,7 @@ class UnlockCubit extends Cubit<UnlockState> {
 
   /// The callback usually lands within a second or two of the ad closing.
   static const _pollInterval = Duration(seconds: 1);
-  static const _maxPolls = 15;
+  static const _maxPolls = 8;
 
   Future<void> load(LimitedFeature feature) async {
     emit(UnlockState(feature: feature));
@@ -141,12 +141,14 @@ class UnlockCubit extends Cubit<UnlockState> {
       }
     }
 
+    // Ads watched to the end that the server was not told about in time.
+    var unconfirmed = 0;
     while (!session!.isGranted) {
       emit(
         state.copyWith(
           step: UnlockStep.watching,
           session: session,
-          adNumber: session.adsVerified + 1,
+          adNumber: session.adsVerified + unconfirmed + 1,
         ),
       );
       final outcome = await _player.play(
@@ -174,8 +176,23 @@ class UnlockCubit extends Cubit<UnlockState> {
           emit(state.copyWith(step: UnlockStep.verifying));
           final confirmed = await _awaitVerification(session);
           if (isClosed) return;
-          if (confirmed == null) return _fail(const UnexpectedFailure());
-          session = confirmed;
+          if (confirmed != null) {
+            session = confirmed;
+            continue;
+          }
+          // Google's confirmation did not arrive. The ad was watched, so
+          // don't punish the user: once all are watched, unlock the same
+          // way as when there is no ad (the server caps this per day).
+          unconfirmed++;
+          if (session.adsVerified + unconfirmed < session.adsRequired) break;
+          final completed = await _completeWithoutAds(session.id);
+          if (isClosed) return;
+          switch (completed) {
+            case Err(:final failure):
+              return _fail(failure);
+            case Ok(:final value):
+              session = value;
+          }
       }
     }
 

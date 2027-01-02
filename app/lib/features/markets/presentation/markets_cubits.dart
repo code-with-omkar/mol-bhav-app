@@ -10,6 +10,7 @@ import '../../../core/utils/data_state.dart';
 import '../../../core/utils/statuses.dart';
 import '../../account/presentation/profile_cubit.dart';
 import '../../catalog/domain/catalog.dart';
+import '../../watchlist/presentation/watchlist_cubit.dart';
 import '../domain/mandi_prices.dart';
 import '../domain/markets_entities.dart';
 import '../domain/markets_repository.dart';
@@ -27,7 +28,28 @@ class MarketComparisonState extends Equatable {
     this.highlightMarketId,
     this.states = const [],
     this.stateId,
+    this.districtChoice,
+    this.homeDistrict = '',
   });
+
+  /// District picked on screen; `null` follows the profile, `''` shows all.
+  final String? districtChoice;
+
+  /// The district the user registered with.
+  final String homeDistrict;
+
+  /// Districts that have a price in the current comparison.
+  List<String> get districts => {
+    for (final r in comparison?.rows ?? const <MarketPrice>[])
+      if (r.districtName.isNotEmpty) r.districtName,
+  }.toList()..sort();
+
+  /// The district shown: the choice, else the user's own when it has prices.
+  String get district {
+    if (stateId == null) return '';
+    final wanted = (districtChoice ?? homeDistrict).toLowerCase();
+    return districts.where((d) => d.toLowerCase() == wanted).firstOrNull ?? '';
+  }
 
   final List<LocationOption> states;
 
@@ -77,7 +99,13 @@ class MarketComparisonState extends Equatable {
     List<LocationOption>? states,
     ValueGetter<String?>? stateId,
     bool clearComparison = false,
+    ValueGetter<String?>? districtChoice,
+    String? homeDistrict,
   }) => MarketComparisonState(
+    districtChoice: districtChoice != null
+        ? districtChoice()
+        : this.districtChoice,
+    homeDistrict: homeDistrict ?? this.homeDistrict,
     status: status ?? this.status,
     failure: failure,
     commodities: commodities ?? this.commodities,
@@ -104,6 +132,8 @@ class MarketComparisonState extends Equatable {
     highlightMarketId,
     states,
     stateId,
+    districtChoice,
+    homeDistrict,
   ];
 }
 
@@ -115,6 +145,7 @@ class MarketComparisonCubit extends Cubit<MarketComparisonState> {
     this._catalog,
     this._profile,
     this._locations,
+    this._watchlist,
   ) : super(const MarketComparisonState()) {
     // The Markets tab stays alive between visits: follow profile category
     // changes instead of showing the categories it was first opened with.
@@ -126,6 +157,7 @@ class MarketComparisonCubit extends Cubit<MarketComparisonState> {
   final CatalogRepository _catalog;
   final ProfileCubit _profile;
   final GetMandiPrices _locations;
+  final WatchlistCubit _watchlist;
   late final StreamSubscription<Object?> _profileSub;
 
   /// The profile's categories the chips were last built from.
@@ -166,7 +198,7 @@ class MarketComparisonCubit extends Cubit<MarketComparisonState> {
         highlightMarketId: highlightMarketId,
       ),
     );
-    await _profile.ensureLoaded();
+    await Future.wait([_profile.ensureLoaded(), _watchlist.ensureLoaded()]);
     final (result, categoryResult) = await (
       _getCommodities(),
       _catalog.getCategories(),
@@ -210,11 +242,24 @@ class MarketComparisonCubit extends Cubit<MarketComparisonState> {
       for (final c in catalog)
         if (allowed.contains(c.code)) c,
     ], scoped);
+    // A watched product opens first: of the asked category, else any.
+    final watchedIds = {for (final i in _watchlist.state.items) i.commodityId};
+    final watched = scoped
+        .where(
+          (c) =>
+              watchedIds.contains(c.id) &&
+              (categoryCode == null || c.categoryCode == categoryCode),
+        )
+        .firstOrNull;
     // The route's category wins, then the opened commodity's, then the user's own.
     var selected =
-        categoryCode ?? requested?.categoryCode ?? categories.firstOrNull?.code;
+        categoryCode ??
+        requested?.categoryCode ??
+        watched?.categoryCode ??
+        categories.firstOrNull?.code;
     final initial =
         requested ??
+        watched ??
         scoped.where((c) => c.categoryCode == selected).firstOrNull ??
         scoped.firstOrNull;
     // A category with nothing in it would show an empty picker: fall back to All.
@@ -281,7 +326,13 @@ class MarketComparisonCubit extends Cubit<MarketComparisonState> {
                       .firstOrNull
                       ?.id
             : state.stateId);
-    emit(state.copyWith(states: states, stateId: () => chosen));
+    emit(
+      state.copyWith(
+        states: states,
+        stateId: () => chosen,
+        homeDistrict: profile?.districtName ?? '',
+      ),
+    );
   }
 
   /// `null` compares the cheapest markets of all states.
@@ -292,11 +343,16 @@ class MarketComparisonCubit extends Cubit<MarketComparisonState> {
       state.copyWith(
         status: LoadStatus.loading,
         stateId: () => stateId,
+        districtChoice: () => null,
         clearComparison: true,
       ),
     );
     await _compare(id, null);
   }
+
+  /// `''` shows every district of the state.
+  void selectDistrict(String district) =>
+      emit(state.copyWith(districtChoice: () => district));
 
   /// `null` selects every category. Moves to that category's first product
   /// when the current one isn't in it.

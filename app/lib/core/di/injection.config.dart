@@ -47,7 +47,7 @@ import 'package:mol_bhav/features/account/presentation/change_password_cubit.dar
 import 'package:mol_bhav/features/account/presentation/delete_account_cubit.dart'
     as _i519;
 import 'package:mol_bhav/features/account/presentation/profile_cubit.dart'
-    as _i737;
+    as _i736;
 import 'package:mol_bhav/features/admin/data/admin_ads_data.dart' as _i580;
 import 'package:mol_bhav/features/admin/data/admin_audit_data.dart' as _i740;
 import 'package:mol_bhav/features/admin/data/admin_billing_data.dart' as _i1051;
@@ -101,7 +101,7 @@ import 'package:mol_bhav/features/admin/presentation/admin_banners_cubit.dart'
 import 'package:mol_bhav/features/admin/presentation/admin_campaign_cubit.dart'
     as _i237;
 import 'package:mol_bhav/features/admin/presentation/admin_campaign_form_cubit.dart'
-    as _i736;
+    as _i737;
 import 'package:mol_bhav/features/admin/presentation/admin_campaign_list_cubit.dart'
     as _i32;
 import 'package:mol_bhav/features/admin/presentation/admin_categories_cubit.dart'
@@ -600,6 +600,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i538.AdminStatesCubit>(
       () => _i538.AdminStatesCubit(gh<_i590.AdminStatesRepository>()),
     );
+    gh.factory<_i804.MandiPricesCubit>(
+      () => _i804.MandiPricesCubit(
+        gh<_i995.GetMandiPrices>(),
+        gh<_i736.ProfileCubit>(),
+      ),
+    );
     gh.factory<_i83.AdminDashboardCubit>(
       () => _i83.AdminDashboardCubit(gh<_i602.AdminDashboardRepository>()),
     );
@@ -727,9 +733,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i756.ResponseCache>(),
       ),
     );
-    gh.factory<_i804.MandiPricesCubit>(
-      () => _i804.MandiPricesCubit(gh<_i995.GetMandiPrices>()),
-    );
     gh.lazySingleton<_i524.WeatherRepository>(
       () => _i735.WeatherRepositoryImpl(
         gh<_i321.WeatherRemoteDataSource>(),
@@ -761,8 +764,8 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i195.AdminCommoditiesRepository>(),
       ),
     );
-    gh.factory<_i736.AdminCampaignFormCubit>(
-      () => _i736.AdminCampaignFormCubit(
+    gh.factory<_i737.AdminCampaignFormCubit>(
+      () => _i737.AdminCampaignFormCubit(
         gh<_i826.AdminCampaignsRepository>(),
         gh<_i919.AdminIngestionRepository>(),
       ),
@@ -839,9 +842,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i791.AdminMandisRepository>(),
       ),
     );
-    gh.factory<_i644.AlertsCubit>(
-      () => _i644.AlertsCubit(gh<_i1045.GetAlerts>()),
-    );
     gh.factory<_i339.GetSupportFaq>(
       () => _i339.GetSupportFaq(gh<_i339.SupportRepository>()),
     );
@@ -869,6 +869,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i760.MyTicketsCubit>(
       () => _i760.MyTicketsCubit(gh<_i339.GetSupportTickets>()),
     );
+    gh.factory<_i644.AlertsCubit>(
+      () => _i644.AlertsCubit(gh<_i1045.GetAlerts>(), gh<_i736.ProfileCubit>()),
+    );
     gh.lazySingleton<_i894.HomePrefetcher>(
       () => _i894.HomePrefetcher(gh<_i1045.AlertsRepository>()),
     );
@@ -888,8 +891,8 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i98.LocaleRepository>(),
       ),
     );
-    gh.lazySingleton<_i737.ProfileCubit>(
-      () => _i737.ProfileCubit(
+    gh.lazySingleton<_i736.ProfileCubit>(
+      () => _i736.ProfileCubit(
         gh<_i695.WatchAccountProfile>(),
         gh<_i695.InvalidateAccountProfile>(),
         gh<_i115.SessionManager>(),
@@ -903,7 +906,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i297.GetAdUnlockSession>(),
         gh<_i297.CompleteUnlockWithoutAds>(),
         gh<_i537.RewardedAdPlayer>(),
-        gh<_i737.ProfileCubit>(),
+        gh<_i736.ProfileCubit>(),
       ),
     );
     gh.factory<_i760.HelpSupportCubit>(
@@ -929,12 +932,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i992.MobileAdsBootstrap>(),
         gh<_i969.AdRequestFactory>(),
         gh<_i1056.InterstitialPacer>(),
-        gh<_i737.ProfileCubit>(),
+        gh<_i736.ProfileCubit>(),
       ),
     );
     gh.factory<_i957.MoreCubit>(
       () => _i957.MoreCubit(
-        gh<_i737.ProfileCubit>(),
+        gh<_i736.ProfileCubit>(),
         gh<_i695.SignOut>(),
         gh<_i552.NotificationService>(),
         gh<_i243.LocaleCubit>(),
@@ -988,7 +991,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i61.SubscriptionCubit>(
       () => _i61.SubscriptionCubit(
         gh<_i690.BillingRepository>(),
-        gh<_i737.ProfileCubit>(),
+        gh<_i736.ProfileCubit>(),
         gh<_i550.TokenRenewal>(),
       ),
     );
@@ -997,17 +1000,8 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i17.ReportsRepository>(),
         gh<_i169.CatalogRepository>(),
         gh<_i995.MandiPricesRepository>(),
-        gh<_i737.ProfileCubit>(),
+        gh<_i736.ProfileCubit>(),
         gh<_i98.LocaleRepository>(),
-      ),
-    );
-    gh.factory<_i333.MarketComparisonCubit>(
-      () => _i333.MarketComparisonCubit(
-        gh<_i806.GetCommodities>(),
-        gh<_i806.GetMarketComparison>(),
-        gh<_i169.CatalogRepository>(),
-        gh<_i737.ProfileCubit>(),
-        gh<_i995.GetMandiPrices>(),
       ),
     );
     gh.lazySingleton<_i312.WatchlistCubit>(
@@ -1024,21 +1018,31 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i692.WatchlistPickerCubit>(
       () => _i692.WatchlistPickerCubit(
         gh<_i169.CatalogRepository>(),
-        gh<_i737.ProfileCubit>(),
+        gh<_i736.ProfileCubit>(),
       ),
     );
     gh.factory<_i85.ChangePasswordCubit>(
       () => _i85.ChangePasswordCubit(
         gh<_i695.AccountRepository>(),
-        gh<_i737.ProfileCubit>(),
+        gh<_i736.ProfileCubit>(),
         gh<_i552.NotificationService>(),
       ),
     );
     gh.factory<_i519.DeleteAccountCubit>(
       () => _i519.DeleteAccountCubit(
         gh<_i695.AccountRepository>(),
-        gh<_i737.ProfileCubit>(),
+        gh<_i736.ProfileCubit>(),
         gh<_i552.NotificationService>(),
+      ),
+    );
+    gh.factory<_i333.MarketComparisonCubit>(
+      () => _i333.MarketComparisonCubit(
+        gh<_i806.GetCommodities>(),
+        gh<_i806.GetMarketComparison>(),
+        gh<_i169.CatalogRepository>(),
+        gh<_i736.ProfileCubit>(),
+        gh<_i995.GetMandiPrices>(),
+        gh<_i312.WatchlistCubit>(),
       ),
     );
     gh.factory<_i825.CostEstimatorCubit>(
@@ -1046,7 +1050,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i17.EstimatorRepository>(),
         gh<_i169.CatalogRepository>(),
         gh<_i995.MandiPricesRepository>(),
-        gh<_i737.ProfileCubit>(),
+        gh<_i736.ProfileCubit>(),
       ),
     );
     gh.factory<_i644.CreateAlertCubit>(
@@ -1055,12 +1059,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1045.GetAlertMarkets>(),
         gh<_i1045.GetCurrentPrice>(),
         gh<_i1045.CreateAlert>(),
-        gh<_i737.ProfileCubit>(),
+        gh<_i736.ProfileCubit>(),
       ),
     );
     gh.factory<_i197.HomeCubit>(
       () => _i197.HomeCubit(
-        gh<_i737.ProfileCubit>(),
+        gh<_i736.ProfileCubit>(),
         gh<_i312.WatchlistCubit>(),
         gh<_i169.CatalogRepository>(),
         gh<_i693.OpportunitiesRepository>(),

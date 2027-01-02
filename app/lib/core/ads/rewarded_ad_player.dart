@@ -36,9 +36,9 @@ class RewardedAdPlayer {
     required String userId,
     required String customData,
   }) async {
-    // Video is switched off (see AdsConfig.videoAdsEnabled): behave as "no ad
+    // Rewarded ads switched off for this build: behave as "no ad
     // available", so the unlock flow falls back to the server's no-fill grant.
-    if (!AdsConfig.isSupported || !AdsConfig.videoAdsEnabled) {
+    if (!AdsConfig.isSupported || !AdsConfig.rewardedAdsEnabled) {
       return RewardedAdOutcome.noFill;
     }
     await _bootstrap.ensureInitialized();

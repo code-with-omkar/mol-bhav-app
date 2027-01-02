@@ -10,13 +10,17 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/utils/statuses.dart';
 import '../../../core/utils/timestamps.dart';
 import '../../../shared/widgets/mb_app_bar.dart';
+import '../../../shared/widgets/mb_appear.dart';
 import '../../../shared/widgets/mb_button.dart';
 import '../../../shared/widgets/mb_cards.dart';
 import '../../../shared/widgets/mb_icons.dart';
 import '../../../shared/widgets/mb_panels.dart';
+import '../../../shared/widgets/mb_search_select_field.dart';
+import '../../../shared/widgets/mb_select_field.dart';
 import '../../../shared/widgets/mb_state_views.dart';
 import '../../monetization/presentation/ads/banner_ad_slot.dart';
 import '../../catalog/presentation/product_images.dart';
+import '../../watchlist/presentation/watchlist_cubit.dart';
 import '../domain/alerts.dart';
 import 'alerts_cubits.dart';
 
@@ -58,6 +62,13 @@ class AlertsPage extends StatelessWidget {
         builder: (context, state) {
           final cubit = context.read<AlertsCubit>();
           final alerts = state.visible;
+          final watched = context.select<WatchlistCubit, Set<String>>(
+            (w) => {for (final i in w.state.items) i.productCode},
+          );
+          // Watched products first, then the user's district, then newest.
+          int rank(AlertItem a) =>
+              (watched.contains(a.productCode) ? 0 : 2) +
+              (state.inHomeDistrict(a) ? 0 : 1);
           return RefreshIndicator(
             onRefresh: cubit.load,
             child: ListView(
@@ -96,10 +107,33 @@ class AlertsPage extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: MbSpacing.s3),
+                if (state.stateNames.isNotEmpty) ...[
+                  MbSearchSelectField<String>(
+                    label: l10n.stateLabel,
+                    icon: MbIcons.market,
+                    searchHint: l10n.searchItemsHint,
+                    value: state.stateName ?? '',
+                    onChanged: (v) => cubit.selectState(v.isEmpty ? null : v),
+                    items: [
+                      MbSelectItem(value: '', label: l10n.allStatesLabel),
+                      for (final s in state.stateNames)
+                        MbSelectItem(value: s, label: s),
+                    ],
+                  ),
+                  const SizedBox(height: MbSpacing.s3),
+                ],
                 if (state.data.status == LoadStatus.failure)
                   MbErrorView(failure: state.data.failure!, onRetry: cubit.load)
                 else if (alerts == null)
                   const SizedBox(height: 240, child: MbLoadingView())
+                else if (alerts.isEmpty &&
+                    state.stateName != null &&
+                    (state.data.data?.isNotEmpty ?? false))
+                  MbEmptyView(
+                    message: l10n.alertsStateEmpty,
+                    actionLabel: l10n.alertsShowAllStates,
+                    onAction: () => cubit.selectState(null),
+                  )
                 else if (alerts.isEmpty)
                   MbEmptyView(
                     message: state.filter == AlertFilter.opportunities
@@ -114,6 +148,12 @@ class AlertsPage extends StatelessWidget {
                     searchHint: l10n.searchMarketsHint,
                     minItems: 2,
                     sorts: [
+                      MbSort(l10n.sortWatchlistFirst, (a, b) {
+                        final byRank = rank(a).compareTo(rank(b));
+                        return byRank != 0
+                            ? byRank
+                            : b.createdAt.compareTo(a.createdAt);
+                      }),
                       MbSort(
                         l10n.sortNewest,
                         (a, b) => b.createdAt.compareTo(a.createdAt),
@@ -145,8 +185,12 @@ class AlertsPage extends StatelessWidget {
                     builder: (_, visible) => Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        for (final alert in visible) ...[
-                          _AlertTile(alert: alert),
+                        for (final (i, alert) in visible.indexed) ...[
+                          MbAppear(
+                            key: ValueKey(alert.id),
+                            index: i,
+                            child: _AlertTile(alert: alert),
+                          ),
                           const SizedBox(height: MbSpacing.s3),
                         ],
                       ],

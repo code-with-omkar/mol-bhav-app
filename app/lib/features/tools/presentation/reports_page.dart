@@ -21,13 +21,16 @@ import '../../../shared/widgets/mb_panels.dart';
 import '../../../shared/widgets/mb_price.dart';
 import '../../../shared/widgets/mb_select_field.dart';
 import '../../../shared/widgets/mb_state_views.dart';
+import '../../app_features/domain/app_features.dart';
+import '../../app_features/presentation/feature_switches_cubit.dart';
 import '../../billing/presentation/widgets/subscription_guard.dart';
 import '../../monetization/presentation/ads/interstitial_ads.dart';
 import '../../monetization/presentation/unlock_sheet.dart';
 import '../domain/tools.dart';
 import 'tools_cubits.dart';
 
-/// Generate a weekly PDF summary or a price-history CSV, then download it.
+/// The user's reports, with a button that opens the choice of a weekly PDF
+/// summary or a price-history CSV to generate.
 class ReportsPage extends StatefulWidget {
   const ReportsPage({super.key});
 
@@ -88,6 +91,34 @@ class _ReportsPageState extends State<ReportsPage> {
     super.dispose();
   }
 
+  /// The report choice, in a sheet. It closes on Generate, so progress, errors
+  /// and the unlock offer show on this screen.
+  Future<void> _chooseReport() {
+    final cubit = context.read<ReportsCubit>();
+    // Read here: the sheet is built above the app's providers.
+    final isPro = context.isProSubscriber;
+    // Read here: the sheet is built above the app's providers.
+    final offerPro = context.featureOn(AppFeature.subscriptions);
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) => BlocProvider.value(
+        value: cubit,
+        child: BlocBuilder<ReportsCubit, ReportsState>(
+          builder: (_, state) => SingleChildScrollView(
+            child: _GenerateForm(
+              state: state,
+              isPro: isPro,
+              offerPro: offerPro,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _open(DownloadedFile file) async {
     _downloaded = true;
     final opened = await saveAndOpenFile(
@@ -122,6 +153,22 @@ class _ReportsPageState extends State<ReportsPage> {
       },
       child: Scaffold(
         appBar: MbAppBar(title: l10n.reportsTitle),
+        bottomNavigationBar: BlocBuilder<ReportsCubit, ReportsState>(
+          builder: (context, state) => SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(MbSpacing.s4),
+              child: MbButton(
+                label: state.isGenerating
+                    ? l10n.reportGenerating
+                    : l10n.generateReport,
+                icon: MbIcons.plus,
+                block: true,
+                isLoading: state.isGenerating,
+                onPressed: state.isGenerating ? null : _chooseReport,
+              ),
+            ),
+          ),
+        ),
         body: BlocConsumer<ReportsCubit, ReportsState>(
           listenWhen: (p, n) =>
               (n.failure != null && p.failure != n.failure) ||
@@ -144,16 +191,29 @@ class _ReportsPageState extends State<ReportsPage> {
           },
           builder: (context, state) {
             final cubit = context.read<ReportsCubit>();
+            final reports = state.reports.data;
+            final empty =
+                reports != null && reports.every((r) => r.kind == null);
             return RefreshIndicator(
               onRefresh: cubit.load,
-              child: ListView(
-                padding: MbSpacing.screenPadding,
-                children: [
-                  _GenerateForm(state: state),
-                  const SizedBox(height: MbSpacing.s6),
-                  MbSectionHeader(title: l10n.yourReports),
-                  const SizedBox(height: MbSpacing.s3),
-                  ..._list(context, state),
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  SliverPadding(
+                    padding: MbSpacing.screenPadding,
+                    sliver: SliverList.list(
+                      children: [
+                        MbSectionHeader(title: l10n.yourReports),
+                        const SizedBox(height: MbSpacing.s3),
+                        if (!empty) ..._list(context, state),
+                      ],
+                    ),
+                  ),
+                  if (empty)
+                    const SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: _NoReports(),
+                    ),
                 ],
               ),
             );
@@ -181,14 +241,6 @@ class _ReportsPageState extends State<ReportsPage> {
       for (final r in reports)
         if (r.kind != null) r,
     ];
-    if (known.isEmpty) {
-      return [
-        Text(
-          l10n.reportsEmpty,
-          style: context.mbText.body.copyWith(color: c.inkMuted),
-        ),
-      ];
-    }
     return [
       MbGroup(
         children: [
@@ -259,10 +311,45 @@ String _timings(BuildContext context, GeneratedReport report, String locale) {
   ].join('\n');
 }
 
+/// Shown in the middle of the screen while there are no reports.
+class _NoReports extends StatelessWidget {
+  const _NoReports();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.mbColors;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(MbSpacing.s6),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            MbIcon(MbIcons.report, size: 32, color: c.inkMuted),
+            const SizedBox(height: MbSpacing.s3),
+            Text(
+              context.l10n.reportsEmpty,
+              textAlign: TextAlign.center,
+              style: context.mbText.body.copyWith(color: c.inkMuted),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _GenerateForm extends StatelessWidget {
-  const _GenerateForm({required this.state});
+  const _GenerateForm({
+    required this.state,
+    required this.isPro,
+    required this.offerPro,
+  });
 
   final ReportsState state;
+  final bool isPro;
+
+  /// False while paid plans are not on sale: Pro is not mentioned.
+  final bool offerPro;
 
   Future<void> _pickRange(BuildContext context) async {
     final now = DateTime.now();
@@ -288,13 +375,13 @@ class _GenerateForm extends StatelessWidget {
     final period = state.period;
     final locale = Localizations.localeOf(context).languageCode;
     const gap = SizedBox(height: MbSpacing.s4);
-    final isPro = context.isProSubscriber;
 
-    return Container(
-      padding: const EdgeInsets.all(MbSpacing.s4),
-      decoration: BoxDecoration(
-        color: c.surfaceGreen,
-        borderRadius: BorderRadius.circular(MbRadius.lg),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        MbSpacing.s4,
+        0,
+        MbSpacing.s4,
+        MbSpacing.s4,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -352,7 +439,9 @@ class _GenerateForm extends StatelessWidget {
             // (the 403 opens the unlock sheet), so the form stays usable.
             if (!isPro) ...[
               Text(
-                l10n.reportFreeUnlockHint,
+                offerPro
+                    ? l10n.reportFreeUnlockHint
+                    : l10n.reportFreeUnlockHintAdsOnly,
                 style: t.caption.copyWith(color: c.inkMuted),
               ),
               const SizedBox(height: MbSpacing.s3),
@@ -376,7 +465,12 @@ class _GenerateForm extends StatelessWidget {
             icon: MbIcons.report,
             block: true,
             isLoading: state.isGenerating,
-            onPressed: state.canGenerate ? cubit.generate : null,
+            onPressed: state.canGenerate
+                ? () {
+                    Navigator.of(context).pop();
+                    cubit.generate();
+                  }
+                : null,
           ),
         ],
       ),
@@ -460,12 +554,14 @@ class _GenerateForm extends StatelessWidget {
       const SizedBox(height: MbSpacing.s2),
       Row(
         children: [
-          MbBadge(
-            label: l10n.proBadge,
-            tone: MbBadgeTone.pro,
-            icon: MbIcons.lock,
-          ),
-          const SizedBox(width: MbSpacing.s2),
+          if (offerPro) ...[
+            MbBadge(
+              label: l10n.proBadge,
+              tone: MbBadgeTone.pro,
+              icon: MbIcons.lock,
+            ),
+            const SizedBox(width: MbSpacing.s2),
+          ],
           Expanded(
             child: Text(
               l10n.csvProNote,

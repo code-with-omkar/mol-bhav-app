@@ -3814,13 +3814,6 @@ class AppLocalizationsTe extends AppLocalizations {
   String get editQuantityHelper => 'Recalculates the saving for this quantity.';
 
   @override
-  String get photoCredits => 'Photo credits';
-
-  @override
-  String get photoCreditsNote =>
-      'Some product photos are from Wikimedia Commons, cropped and resized. Tap a photo to see its source and licence.';
-
-  @override
   String get dataSourcesTitle => 'Data sources & disclaimer';
 
   @override
@@ -3833,4 +3826,66 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get dataSourcesOfficial => 'Official sources';
+
+  @override
+  String get allDistricts => 'All districts';
+
+  @override
+  String get homeStartTitle => 'Start your watchlist';
+
+  @override
+  String get homeStartBody =>
+      'Add the products you buy to see their prices and the best markets here.';
+
+  @override
+  String get sortWatchlistFirst => 'My watchlist first';
+
+  @override
+  String get alertsStateEmpty => 'No alerts for this state yet.';
+
+  @override
+  String get alertsShowAllStates => 'Show all states';
+
+  @override
+  String get allStatesLabel => 'All states';
+
+  @override
+  String get whatsNewTitle => 'What\'s new';
+
+  @override
+  String get whatsNewWatchlist => 'Watchlist products now show first';
+
+  @override
+  String get whatsNewLocation => 'Markets and alerts open on your location';
+
+  @override
+  String get whatsNewHome => 'A simpler start on the home screen';
+
+  @override
+  String get whatsNewEstimator => 'Easier to read cost estimator';
+
+  @override
+  String get whatsNewAds => 'Watch an ad to unlock more';
+
+  @override
+  String unlockWatchlistBodyAdsOnly(int slots) {
+    return 'Watch a short ad to add $slots more items.';
+  }
+
+  @override
+  String unlockAlertsBodyAdsOnly(int slots) {
+    return 'Watch a short ad to add $slots more alerts.';
+  }
+
+  @override
+  String get unlockReportBodyAdsOnly =>
+      'Watch short ads to get this report free.';
+
+  @override
+  String get unlockLimitUsedAdsOnly =>
+      'You\'ve reached the free limit for now. Please try again later.';
+
+  @override
+  String get reportFreeUnlockHintAdsOnly =>
+      'Free plan: unlock price history by watching short ads, a few times a day.';
 }

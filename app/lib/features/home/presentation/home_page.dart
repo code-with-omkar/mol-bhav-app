@@ -11,6 +11,8 @@ import '../../../core/utils/data_state.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/statuses.dart';
 import '../../../shared/widgets/category_visuals.dart';
+import '../../../shared/widgets/mb_appear.dart';
+import '../../../shared/widgets/mb_button.dart';
 import '../../../shared/widgets/mb_category_card.dart';
 import '../../../shared/widgets/mb_hero_header.dart';
 import '../../../shared/widgets/mb_icon.dart';
@@ -165,9 +167,9 @@ class _Dashboard extends StatelessWidget {
                           ),
                           gap,
                         ],
-                        HomeNumbersStrip(data: data),
+                        MbAppear(child: HomeNumbersStrip(data: data)),
                         gap,
-                        const _QuickActions(),
+                        const MbAppear(index: 1, child: _QuickActions()),
                         gap,
                         // One category is no choice to make, so the section only
                         // appears when there are two or more.
@@ -177,70 +179,129 @@ class _Dashboard extends StatelessWidget {
                           _CategoryGrid(categories: data.categories),
                           gap,
                         ],
-                        MbSectionHeader(
-                          title: l10n.homeTopOpportunities,
-                          actionLabel: l10n.viewAll,
-                          onAction: () => context.go(AppRoutes.alerts),
-                        ),
-                        gap,
-                        if (tops.isEmpty)
-                          Text(
-                            l10n.homeNoOpportunity,
-                            style: context.mbText.body.copyWith(
-                              color: c.inkMuted,
+                        // A new account gets one clear next step instead of
+                        // two empty sections.
+                        if (data.watchlist.isEmpty && tops.isEmpty)
+                          const MbAppear(index: 2, child: _StartCard())
+                        else ...[
+                          if (tops.isNotEmpty) ...[
+                            MbSectionHeader(
+                              title: l10n.homeTopOpportunities,
+                              actionLabel: l10n.viewAll,
+                              onAction: () => context.go(AppRoutes.alerts),
                             ),
-                          )
-                        else
-                          HomeOpportunitySlider(items: tops),
+                            gap,
+                            HomeOpportunitySlider(items: tops),
+                            gap,
+                          ],
+                          if (data.watchlist.isEmpty)
+                            const _StartCard()
+                          else ...[
+                            MbSectionHeader(
+                              title: l10n.homeMyWatchlist,
+                              actionLabel: l10n.viewAll,
+                              onAction: () => context.go(AppRoutes.watchlist),
+                            ),
+                            gap,
+                            MbAppear(
+                              index: 2,
+                              child: MbGroup(
+                                children: [
+                                  for (final item in data.watchlist)
+                                    MbPriceRow(
+                                      thumb: categoryIcon(item.categoryCode),
+                                      thumbTone: categoryTint(
+                                        item.categoryCode,
+                                      ),
+                                      thumbImage: productImageAsset(
+                                        item.productCode,
+                                      ),
+                                      name: item.name,
+                                      price: formatInr(item.price),
+                                      unit: item.unit,
+                                      percent: item.percent,
+                                      onTap: () => context.go(
+                                        item.marketId.isEmpty
+                                            ? AppRoutes.marketsFor(
+                                                commodityId: item.commodityId,
+                                              )
+                                            : AppRoutes.trendsFor(
+                                                item.commodityId,
+                                                item.marketId,
+                                              ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
+                          // Nothing to act on yet: say so below the prices.
+                          if (tops.isEmpty) ...[
+                            gap,
+                            Text(
+                              l10n.homeNoOpportunity,
+                              style: context.mbText.body.copyWith(
+                                color: c.inkMuted,
+                              ),
+                            ),
+                          ],
+                        ],
                         gap,
                         const BannerAdSlot(position: BannerPosition.middle),
                         const AdSlot(placement: PromotionPlacement.homeFeed),
-                        MbSectionHeader(
-                          title: l10n.homeMyWatchlist,
-                          actionLabel: l10n.viewAll,
-                          onAction: () => context.go(AppRoutes.watchlist),
-                        ),
-                        gap,
-                        if (data.watchlist.isEmpty)
-                          Text(
-                            l10n.watchlistEmpty,
-                            style: context.mbText.body.copyWith(
-                              color: c.inkMuted,
-                            ),
-                          )
-                        else
-                          MbGroup(
-                            children: [
-                              for (final item in data.watchlist)
-                                MbPriceRow(
-                                  thumb: categoryIcon(item.categoryCode),
-                                  thumbTone: categoryTint(item.categoryCode),
-                                  thumbImage: productImageAsset(
-                                    item.productCode,
-                                  ),
-                                  name: item.name,
-                                  price: formatInr(item.price),
-                                  unit: item.unit,
-                                  percent: item.percent,
-                                  onTap: () => context.go(
-                                    item.marketId.isEmpty
-                                        ? AppRoutes.marketsFor(
-                                            commodityId: item.commodityId,
-                                          )
-                                        : AppRoutes.trendsFor(
-                                            item.commodityId,
-                                            item.marketId,
-                                          ),
-                                  ),
-                                ),
-                            ],
-                          ),
                       ],
                     ),
                   ),
                 ],
               ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Shown while the watchlist is empty.
+class _StartCard extends StatelessWidget {
+  const _StartCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.mbColors;
+    final t = context.mbText;
+    final l10n = context.l10n;
+    return Container(
+      padding: const EdgeInsets.all(MbSpacing.s6),
+      decoration: BoxDecoration(
+        color: c.surfaceCard,
+        border: Border.all(color: c.border),
+        borderRadius: BorderRadius.circular(MbRadius.lg),
+      ),
+      child: Column(
+        children: [
+          CircleAvatar(
+            radius: 30,
+            backgroundColor: c.surfaceGreen,
+            child: MbIcon(MbIcons.watchlist, size: 28, color: c.primaryText),
+          ),
+          const SizedBox(height: MbSpacing.s3),
+          Text(
+            l10n.homeStartTitle,
+            textAlign: TextAlign.center,
+            style: t.body.copyWith(color: c.ink, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: MbSpacing.s2),
+          Text(
+            l10n.homeStartBody,
+            textAlign: TextAlign.center,
+            style: t.body.copyWith(color: c.inkMuted),
+          ),
+          const SizedBox(height: MbSpacing.s4),
+          MbButton(
+            label: l10n.addToWatchlist,
+            icon: MbIcons.plus,
+            onPressed: () => context.push(AppRoutes.watchlistAdd),
           ),
         ],
       ),
