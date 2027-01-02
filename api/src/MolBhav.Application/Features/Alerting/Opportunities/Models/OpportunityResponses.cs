@@ -9,7 +9,8 @@ public sealed record OpportunityMarketResponse(
     Guid LocationId,
     string Name,
     string DistrictName,
-    decimal Price);
+    decimal Price,
+    string? StateName = null);
 
 public sealed record MarketOpportunityResponse(
     Guid Id,

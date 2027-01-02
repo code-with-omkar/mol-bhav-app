@@ -98,6 +98,8 @@ internal sealed class MarketOpportunityReadService(IDbConnectionFactory connecti
                x.home_location_kind, COALESCE(x.home_mandi_id, x.home_supplier_id) AS home_location_id,
                COALESCE(hm.local_names->>@Lang, hm.name, hs.name) AS home_name,
                coalesce(hd.local_names->>@Lang, hd.name) AS home_district_name, x.home_price,
+               coalesce(hst.local_names->>@Lang, hst.name) AS home_state_name,
+               coalesce(bst.local_names->>@Lang, bst.name) AS best_state_name,
                x.best_location_kind, COALESCE(x.best_mandi_id, x.best_supplier_id) AS best_location_id,
                COALESCE(bm.local_names->>@Lang, bm.name, bs.name) AS best_name,
                coalesce(bd.local_names->>@Lang, bd.name) AS best_district_name, x.best_price,
@@ -117,6 +119,8 @@ internal sealed class MarketOpportunityReadService(IDbConnectionFactory connecti
         LEFT JOIN {Mandis} bm ON bm.id = x.best_mandi_id
         LEFT JOIN {Suppliers} bs ON bs.id = x.best_supplier_id
         LEFT JOIN {Districts} bd ON bd.id = COALESCE(bm.district_id, bs.district_id)
+        LEFT JOIN {States} hst ON hst.id = hd.state_id
+        LEFT JOIN {States} bst ON bst.id = bd.state_id
         {ProductName}
         {SubCategoryName}
         {UnitName}
@@ -259,9 +263,9 @@ internal sealed class MarketOpportunityReadService(IDbConnectionFactory connecti
         r.VariantId,
         r.VariantName,
         new OpportunityMarketResponse(
-            Enum.Parse<LocationKind>(r.HomeLocationKind), r.HomeLocationId, r.HomeName ?? string.Empty, r.HomeDistrictName ?? string.Empty, r.HomePrice),
+            Enum.Parse<LocationKind>(r.HomeLocationKind), r.HomeLocationId, r.HomeName ?? string.Empty, r.HomeDistrictName ?? string.Empty, r.HomePrice, r.HomeStateName),
         new OpportunityMarketResponse(
-            Enum.Parse<LocationKind>(r.BestLocationKind), r.BestLocationId, r.BestName ?? string.Empty, r.BestDistrictName ?? string.Empty, r.BestPrice),
+            Enum.Parse<LocationKind>(r.BestLocationKind), r.BestLocationId, r.BestName ?? string.Empty, r.BestDistrictName ?? string.Empty, r.BestPrice, r.BestStateName),
         r.LandedPrice,
         r.SavingsPercent,
         r.HomePrice - r.LandedPrice,
@@ -347,6 +351,10 @@ internal sealed class MarketOpportunityReadService(IDbConnectionFactory connecti
         public string? HomeName { get; init; }
 
         public string? HomeDistrictName { get; init; }
+
+        public string? HomeStateName { get; init; }
+
+        public string? BestStateName { get; init; }
 
         public decimal HomePrice { get; init; }
 

@@ -30,6 +30,9 @@ internal sealed class AlertingReadService(IDbConnectionFactory connectionFactory
     private const string Mandis = Schemas.Market + "." + MandiConfiguration.TableName;
     private const string Suppliers = Schemas.Market + "." + SupplierConfiguration.TableName;
 
+    private const string Districts = Schemas.Market + "." + DistrictConfiguration.TableName;
+    private const string States = Schemas.Market + "." + StateConfiguration.TableName;
+
     private static readonly string ProductName = NameLateral(ProductTranslations, "product_id", "p", "pn");
     private static readonly string SubCategoryName = NameLateral(SubCategoryTranslations, "sub_category_id", "s", "sn");
     private static readonly string UnitName = NameLateral(UnitTranslations, "unit_id", "u", "un");
@@ -74,7 +77,9 @@ internal sealed class AlertingReadService(IDbConnectionFactory connectionFactory
                u.id AS unit_id, u.code AS unit_code, u.symbol AS unit_symbol, un.name AS unit_name,
                p.image_key, vn.name AS variant_name,
                COALESCE(m.local_names->>@Lang, m.name, sup.name) AS location_name,
-               pr.record_date AS price_date
+               pr.record_date AS price_date,
+               COALESCE(st.local_names->>@Lang, st.name) AS state_name,
+               COALESCE(dt.local_names->>@Lang, dt.name) AS district_name
         FROM {Alerts} x
         JOIN {Products} p ON p.id = x.product_id
         JOIN {SubCategories} s ON s.id = p.sub_category_id
@@ -82,6 +87,8 @@ internal sealed class AlertingReadService(IDbConnectionFactory connectionFactory
         LEFT JOIN {Variants} v ON v.id = x.variant_id
         LEFT JOIN {PriceRecords} pr ON pr.id = x.price_record_id
         {LocationJoins}
+        LEFT JOIN {Districts} dt ON dt.id = COALESCE(m.district_id, sup.district_id)
+        LEFT JOIN {States} st ON st.id = dt.state_id
         {ProductName}
         {SubCategoryName}
         {UnitName}
@@ -168,7 +175,9 @@ internal sealed class AlertingReadService(IDbConnectionFactory connectionFactory
         Enum.Parse<AlertThresholdType>(r.ThresholdType),
         r.TriggeredAtUtc,
         r.IsRead,
-        r.PriceDate);
+        r.PriceDate,
+        r.StateName,
+        r.DistrictName);
 
     /// <summary>Best available name for one row: requested language, else the configured default, else English.</summary>
     private static string NameLateral(string translationTable, string ownerColumn, string ownerAlias, string alias) => $"""
@@ -283,6 +292,10 @@ internal sealed class AlertingReadService(IDbConnectionFactory connectionFactory
         public string? LocationName { get; init; }
 
         public DateOnly? PriceDate { get; init; }
+
+        public string? StateName { get; init; }
+
+        public string? DistrictName { get; init; }
     }
 #pragma warning restore CA1812
 }

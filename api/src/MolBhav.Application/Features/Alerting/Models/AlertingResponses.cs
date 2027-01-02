@@ -40,4 +40,6 @@ public sealed record AlertResponse(
     AlertThresholdType ThresholdType,
     DateTimeOffset TriggeredAtUtc,
     bool IsRead,
-    DateOnly? PriceDate = null);
+    DateOnly? PriceDate = null,
+    string? StateName = null,
+    string? DistrictName = null);
